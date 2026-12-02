@@ -384,15 +384,25 @@ body{background:#f4f7fb}
 </section>
 <section class="business-provider-panel" id="company-provider">
  <span class="public-kicker">FÖRETAG SOM VILL VARA MED FRÅN START</span><h2>Anmäl ert företagsintresse</h2>
- <p>Vill ni köpa tjänster, erbjuda tjänster eller båda delarna? Lämna företagets namn och en generell företagsadress så kan vi återkomma när NÄTVERKET öppnar.</p>
+ <p>Vill ni köpa tjänster, erbjuda tjänster eller både delar? Skicka en intresseanmälan så kontaktar vi er. Anmälan är kostnadsfri och innebär ingen beställning eller bindning.</p>
  <div class="prelaunch-panel" id="company-form">
-  <strong>Intresseanmälan är inte öppen ännu.</strong><p>Vi tar inte emot företagsuppgifter via webbplatsen i det här skedet. Följ NÄTVERKET på Instagram för uppdateringar om starten och erbjudandet till de 10 första samarbetspartnerna.</p>
- 
- 
- 
- 
+  <form class="intake-form" id="company-interest-form" onsubmit="submitPublicForm(event,'company')">
+   <label>Företagets namn *</label><input name="company_name" autocomplete="organization" maxlength="180" required>
+   <label>Kontaktperson *</label><input name="contact_name" autocomplete="name" maxlength="160" required>
+   <label>Företagets e-post *</label><input name="email" type="email" autocomplete="email" maxlength="254" required>
+   <div class="row"><div><label>Telefon (frivilligt)</label><input name="phone" type="tel" autocomplete="tel" maxlength="40"></div><div><label>Ort *</label><input name="city" value="Jönköping" maxlength="100" required></div></div>
+   <label>Vad är ni intresserade av? *</label><select name="interest_type" required><option value="">Välj ett alternativ</option><option value="buy">Köpa tjänster</option><option value="sell">Erbjuda tjänster</option><option value="both">Både köpa och erbjuda tjänster</option></select>
+   <label>Bransch (frivilligt)</label><input name="industry" maxlength="120">
+   <label>Vilka tjänster eller samarbeten är intressanta? (frivilligt)</label><textarea name="services" maxlength="2000" placeholder="Beskriv kort vad ni söker eller erbjuder."></textarea>
+   <label>Webbplats (frivilligt)</label><input name="company_website" type="url" placeholder="https://..." maxlength="300">
+   <label>Instagram (frivilligt)</label><input name="instagram" placeholder="@företag" maxlength="80">
+   <div class="hp-field" aria-hidden="true"><label>Lämna tomt</label><input name="website" tabindex="-1" autocomplete="off"></div>
+   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.45;margin:16px 0"><input type="checkbox" name="consent_given" required style="width:auto;margin:3px 0 0">Jag har läst informationen om personuppgifter nedan och samtycker till att NÄTVERKET behandlar kontaktuppgifterna för att hantera denna intresseanmälan och kontakta mig om den.</label>
+   <button type="submit">Skicka företagsintresse</button>
+   <p id="company-status" class="form-status" role="status" aria-live="polite">Fyll i formuläret för att anmäla företagets intresse.</p>
+  </form>
  </div>
- <p class="provider-closed"><strong>Ingen registrering, beställning eller personuppgiftsinsamling sker här under förlanseringen.</strong></p>
+ <p class="provider-closed"><strong>En inskickad intresseanmälan blir privat och måste granskas innan företaget eventuellt visas eller godkänns på NÄTVERKET.</strong></p>
 </section>help-actions">
    <a href="#behov" onclick="openRequestJourney('IT & teknisk hjälp','Hjälp med mobil eller dator');return false;">Jag behöver IT-hjälp hemma</a>
    <a href="#behov" class="easy-help-secondary" onclick="openRequestJourney('Hemservice & hantverk','Hjälp i hemmet');return false;">Jag behöver annan hjälp hemma</a>
@@ -561,7 +571,14 @@ body{background:#f4f7fb}
 <p class="legal-note">NÄTVERKET är avsett att vara en förmedlande plattform, inte byggfirma, hundpassare, bemanningsarbetsgivare eller utförare av de annonserade tjänsterna. Den faktiska ansvarsfördelningen avgörs dock av hur tjänsten drivs, vad parterna kommer överens om och tvingande lag. NÄTVERKETs egna skyldigheter för plattformen och personuppgifter kvarstår.</p>
 </section>
 <footer class="public-footer"><div>© <span id="year"></span> NÄTVERKET · Rätt kontakt. Fler möjligheter.</div><div class="links"><a href="#integritet" onclick="document.getElementById('integritet').scrollIntoView({behavior:'smooth'});return false">Integritet</a><a href="#villkor" onclick="document.getElementById('villkor').scrollIntoView({behavior:'smooth'});return false">Villkor</a><a href="/?admin=1">Administratör</a></div></footer>
-<section id="integritet" class="box"><h2>Integritet och personuppgifter</h2><p>Den här webbplatsens publika informationssidor samlar för närvarande inte in några förfrågningar via formulär. Administrationsdelen är separat och kräver inloggning. Personuppgifter får inte läggas in i testmiljön innan ansvarig person, ändamål, rättslig grund, lagringstider, behörigheter och rutiner har fastställts.</p><p class="legal-note">Före publik registrering måste informationen kompletteras med personuppgiftsansvarigs fullständiga namn och kontaktuppgifter, eventuellt dataskyddsombud, ändamål och rättsliga grunder, mottagare/personuppgiftsbiträden, överföringar, lagringstider samt information om registrerades rättigheter och klagomål till IMY. Detta är en förberedande text – inte en färdig integritetspolicy.</p></section>
+<section id="integritet" class="box"><h2>Integritet och personuppgifter</h2>
+<p><strong>Personuppgiftsansvarig:</strong> CK Investment Group AB, org.nr 559413-0923, Slottsgatan 42, 553 22 Jönköping. Kontakt i integritetsfrågor sker tills vidare via post till adressen ovan.</p>
+<p><strong>Vilka uppgifter samlas in?</strong> När ett företag skickar en intresseanmälan behandlas företagsnamn, kontaktpersonens namn och e-postadress samt de frivilliga uppgifter som lämnas, exempelvis telefon, ort, bransch, webbplats, Instagram och beskrivning av tjänster.</p>
+<p><strong>Ändamål och rättslig grund:</strong> Uppgifterna används för att ta emot, administrera och följa upp företagets intresseanmälan samt kontakta den angivna kontaktpersonen. Behandlingen av kontaktpersonens uppgifter grundas på samtycke. Samtycket är frivilligt och kan återkallas genom att kontakta bolaget via postadressen ovan. Återkallelse påverkar inte behandling som skett innan återkallelsen.</p>
+<p><strong>Mottagare och leverantörer:</strong> Uppgifterna är endast tillgängliga för behöriga administratörer och de tekniska leverantörer som behövs för drift av webbplats och databas, däribland Vercel och Supabase. Uppgifterna publiceras inte automatiskt och säljs inte vidare.</p>
+<p><strong>Lagring:</strong> Intresseanmälan sparas i högst 12 månader efter den senaste kontakten, om inte en fortsatt affärsdialog eller rättslig skyldighet motiverar längre lagring. Om samtycket återkallas avslutas fortsatt behandling för detta ändamål och uppgifterna raderas när det inte längre finns skäl att bevara dem.</p>
+<p><strong>Dina rättigheter:</strong> Kontaktpersonen kan begära tillgång, rättelse eller radering, begära begränsning, invända mot behandling och återkalla samtycke. Begäran skickas via post till CK Investment Group AB, Slottsgatan 42, 553 22 Jönköping. Du har även rätt att lämna klagomål till Integritetsskyddsmyndigheten (IMY).</p>
+<p class="legal-note">Skicka inte känsliga personuppgifter i formuläret. Intresseanmälan är inte en beställning, och företagsprofil eller kontaktuppgifter publiceras inte utan separat granskning och godkännande.</p></section>
 <section id="villkor" class="box"><h2>Användarvillkor – förberedande utkast</h2><p>NÄTVERKET är under uppbyggnad och webbplatsen tar för närvarande inte emot bindande beställningar eller betalningar. NÄTVERKETs avsedda roll är att förmedla kontakt och administrera matchning mellan kund och självständig leverantör. Leverantören ska identifieras innan kunden accepterar ett uppdrag. Tjänsteavtalet ska ingås mellan kunden och den namngivna leverantören, som ansvarar för tjänstens utförande, kvalitet, personal, tillstånd och försäkringar enligt avtal och tillämplig lag. NÄTVERKET lämnar inte någon generell garanti för leverantörens arbete.</p><p>NÄTVERKET kan ta ut en separat, i förväg redovisad förmedlingsavgift eller provision enligt avtal. Innan ett köp kan genomföras ska kunden få tydlig information om avtalspart, totalpris, eventuella avgifter, betalningsmottagare, avbokning, reklamation och kontaktvägar.</p><p class="legal-note">Detta är inte färdiga eller juridiskt granskade användarvillkor. De får inte användas som enda avtalsunderlag vid lansering. Slutversionen måste granskas mot den faktiska betalnings- och bokningsmodellen, konsumenträtt, skatteregler, plattformsregler, ansvar och försäkringar.</p></section>
 </section>
 <section id="setup" class="box hidden"><h2>Anslut Supabase</h2><p>Ange projektets URL och publika anon/publishable key. Använd aldrig service_role-nyckeln här.</p><label>Project URL</label><input id="url" placeholder="https://projekt.supabase.co"><label>Publik anon/publishable key</label><textarea id="key"></textarea><button onclick="connect()">Anslut</button><p id="setupmsg"></p></section>
@@ -591,7 +608,7 @@ body{background:#f4f7fb}
 let db;const $=x=>document.getElementById(x),msg=x=>$('msg').textContent=x;
 const adminMode=new URLSearchParams(location.search).get('admin')==='1';
 
-const PUBLIC_INTAKE_ENDPOINT = "";
+const PUBLIC_INTAKE_ENDPOINT = "https://xocavmntkdwwukcrrzml.supabase.co/functions/v1/public-intake";
 async function submitPublicForm(event,kind){
   event.preventDefault();
   const form=event.currentTarget;
@@ -605,7 +622,7 @@ async function submitPublicForm(event,kind){
   status.textContent='Skickar…';
   const payload=Object.fromEntries(new FormData(form).entries());
   payload.kind='company';
-  payload.privacy_notice_version='company-interest-minimal-2026-11-23-v1';
+  payload.privacy_notice_version='2026-12-02-company-v1';
   try{
     const response=await fetch(PUBLIC_INTAKE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const result=await response.json();
