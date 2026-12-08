@@ -666,7 +666,7 @@ async function submitPublicForm(event,kind){
   status.textContent='Skickar…';
   const payload=Object.fromEntries(new FormData(form).entries());
   payload.kind='company';
-  payload.privacy_notice_version='2026-12-02-company-v1';
+  payload.privacy_notice_version='2026-12-08-company-v2';
   try{
     const response=await fetch(PUBLIC_INTAKE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const result=await response.json();
