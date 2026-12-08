@@ -1,14 +1,18 @@
 # NÄTVERKET – GDPR- och säkerhetscheck inför lansering
 
-Status: arbetsdokument. Detta dokument är inte ett juridiskt utlåtande eller bevis på GDPR-efterlevnad.
+Status: **Nationell företagsintressepilot** (kontrollerad teknisk status 2026-12-08). Detta dokument är ett arbetsunderlag, inte ett juridiskt utlåtande eller bevis på full GDPR-efterlevnad.
 
-## 1. Nuvarande läge
-- Publik informationssida finns i `index.html`.
-- Administrationsdelen nås via `/?admin=1` och kräver Supabase-inloggning.
-- Publika förfrågnings- och intresseformulär är avsiktligt inte aktiverade.
-- Databasen innehåller register för personer, kunder, företag, uppdrag, matchningar och uppföljning.
-- Lägg inte in riktiga personuppgifter i testmiljön innan kontrollpunkterna nedan är genomförda.
-- Den publika webbplatsen är en informations-/förhandsversion, inte en fungerande öppen marknadsplats.
+## 1. Nuvarande läge – verifierat
+- Publik webbplats: `https://natverket-app.vercel.app/` (senaste GitHub-ändring väntar på Vercel-deploybekräftelse).
+- Öppet flöde: endast företagsintresseanmälan för företag som vill köpa tjänster, erbjuda tjänster eller båda.
+- Edge Function `public-intake` är aktiv. Den accepterar endast `kind=company`; privatkunds- och personansökningar avvisas.
+- Företagsanmälningar valideras på serversidan, har honeypot och hastighetsbegränsning (max fem försök per IP-hash och 15 minuter).
+- Rate-limitposter rensas av funktionen efter 24 timmar. En aktiv `pg_cron`-post kör `private.purge_expired_public_intake_data()` varje timme; funktionen raderar företagsansökningar och tillhörande integritets-/adminposter efter 12 månader samt rate-limitposter efter 24 timmar.
+- Företagsansökningstabellen hade 0 poster vid kontrollen 2026-12-08.
+- Supabase-projektet ligger i EU (Irland). RLS är aktiverat på de granskade publika tabellerna.
+- Kvarstående Supabase-varning: skydd mot läckta lösenord är avstängt. Ingen planuppgradering eller ny löpande kostnad görs utan separat godkännande.
+- Privatkundsformulär, personregistrering, bindande bokningar, betalningar, provision och öppen matchning är inte lanserade.
+- Den tekniska kontrollen ersätter inte oberoende juridisk granskning av rollfördelning, rättslig grund, leverantörsavtal, konsumentvillkor eller den slutliga förmedlingsmodellen.
 
 ## 2. Beslut som verksamhetsägaren måste fatta
 Fyll i innan publicering av formulär:
