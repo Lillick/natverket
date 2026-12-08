@@ -3,26 +3,26 @@
 Status: **Nationell företagsintressepilot** (kontrollerad teknisk status 2026-12-08). Detta dokument är ett arbetsunderlag, inte ett juridiskt utlåtande eller bevis på full GDPR-efterlevnad.
 
 ## 1. Nuvarande läge – verifierat
-- Publik webbplats: `https://natverket-app.vercel.app/` (senaste GitHub-ändring väntar på Vercel-deploybekräftelse).
+- Publik webbplats: `https://natverket-app.vercel.app/`. Vercel-kontrollen för senaste webbplatsändringen rapporterade `success` 2026-12-08.
 - Öppet flöde: endast företagsintresseanmälan för företag som vill köpa tjänster, erbjuda tjänster eller båda.
-- Edge Function `public-intake` är aktiv. Den accepterar endast `kind=company`; privatkunds- och personansökningar avvisas.
+- Edge Function `public-intake` är aktiv, version 13 (2026-12-08). Den accepterar endast `kind=company`; övriga formulärtyper avvisas före databasbehandling. Källkoden är synkad med GitHub.
 - Företagsanmälningar valideras på serversidan, har honeypot och hastighetsbegränsning (max fem försök per IP-hash och 15 minuter).
 - Rate-limitposter rensas av funktionen efter 24 timmar. En aktiv `pg_cron`-post kör `private.purge_expired_public_intake_data()` varje timme; funktionen raderar företagsansökningar och tillhörande integritets-/adminposter efter 12 månader samt rate-limitposter efter 24 timmar.
 - Företagsansökningstabellen hade 0 poster vid kontrollen 2026-12-08.
-- Supabase-projektet ligger i EU (Irland). RLS är aktiverat på de granskade publika tabellerna.
+- Supabase-projektet ligger i EU (Irland). RLS är aktiverat på samtliga 40 publika tabeller. En separat kontroll visade noll direkta tabellbehörigheter för rollen `anon`.
 - Kvarstående Supabase-varning: skydd mot läckta lösenord är avstängt. Ingen planuppgradering eller ny löpande kostnad görs utan separat godkännande.
-- Privatkundsformulär, personregistrering, bindande bokningar, betalningar, provision och öppen matchning är inte lanserade.
+- Privatkundsformulär, personregistrering, bindande bokningar, betalningar, provision och öppen matchning är inte lanserade. Företagsintresse är den enda öppna publika inmatningen.
 - Den tekniska kontrollen ersätter inte oberoende juridisk granskning av rollfördelning, rättslig grund, leverantörsavtal, konsumentvillkor eller den slutliga förmedlingsmodellen.
 
 ## 2. Beslut som verksamhetsägaren måste fatta
 Fyll i innan publicering av formulär:
-- Juridiskt ansvarig person/företag: **[MÅSTE FYLLAS I]**
-- Organisationsnummer (om bolag): **[MÅSTE FYLLAS I]**
-- Postadress och kontaktväg för integritetsfrågor: **[MÅSTE FYLLAS I]**
-- Personuppgiftsansvarig: **[MÅSTE FASTSTÄLLAS]**
+- Juridiskt ansvarig verksamhet för företagsintresse: **CK Investment Group AB** (anges i webbplatsens integritetsinformation; ska slutligt verifieras juridiskt).
+- Organisationsnummer: **559413-0923**.
+- Postadress för dataskyddsärenden: **Slottsgatan 42, 553 22 Jönköping**.
+- Personuppgiftsansvarig för företagsintresse: **CK Investment Group AB** anges i webbplatsens integritetsinformation; rollfördelningen i framtida tjänster måste bedömas separat.
 - Om NÄTVERKET agerar självständigt personuppgiftsansvarig, gemensamt ansvarig eller biträde i varje flöde: **[MÅSTE BEDÖMAS]**
-- Verksamhetsmodell: ren förmedling, rekrytering, bemanning eller flera roller: **[MÅSTE FASTSTÄLLAS]**
-- Geografisk lansering och målgrupper: Jönköping är planerad första marknad; bekräfta omfattning.
+- Verksamhetsmodell i nuvarande pilot: kostnadsfri, icke-bindande företagsintresseanmälan och manuell uppföljning. Framtida roll vid förmedling, rekrytering eller bemanning: **[MÅSTE FASTSTÄLLAS före sådana funktioner öppnas]**
+- Geografisk omfattning: **hela Sverige** för företagsintressepiloten. Jönköping är bolagets postadress, inte geografisk begränsning.
 - Avgifter/provision, vem som fakturerar och vem som är avtalspart: **[MÅSTE FASTSTÄLLAS]**
 
 ## 3. Behandlingsregister – första utkast
