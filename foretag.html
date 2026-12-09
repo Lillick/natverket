@@ -81,6 +81,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 @media(max-width:900px){.pro-price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.pro-price-grid,.pro-roadmap{grid-template-columns:1fr}.pro-price-card.featured{transform:none}.pro-offer{margin:26px auto 40px}}
 
+#contactSearch{max-width:520px;margin:6px 0 16px}
 </style>
 </head>
 <body>
@@ -166,7 +167,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 <section id="tab-contacts" class="panel hidden">
 <div class="topline"><h2>Kontakter</h2><button onclick="toggleForm('contactForm')">+ Ny kontakt</button></div>
 <form id="contactForm" class="hidden" onsubmit="saveContact(event)"><div class="row"><div><label>Namn *</label><input name="full_name" required maxlength="180"></div><div><label>Företag</label><input name="company_name" maxlength="180"></div></div><div class="row"><div><label>E-post</label><input name="email" type="email" maxlength="254"></div><div><label>Telefon</label><input name="phone" maxlength="40"></div></div><div class="row"><div><label>Ort</label><input name="city" maxlength="100"></div><div><label>Typ</label><select name="contact_type"><option value="customer">Kund</option><option value="prospect">Potentiell kund</option><option value="partner">Samarbetspartner</option><option value="supplier">Leverantör</option><option value="other">Övrig</option></select></div></div><label>Anteckningar</label><textarea name="notes" maxlength="3000"></textarea><button type="submit">Spara kontakt</button><span id="contactMsg" class="msg"></span></form>
-<div id="contactsTable" class="scroll"></div>
+<label for="contactSearch">Sök bland kontakter</label><input id="contactSearch" type="search" placeholder="Sök namn, företag, e-post eller ort…" oninput="filterContactRows(this.value)"><div id="contactsTable" class="scroll"></div>
 </section>
 <section id="tab-leads" class="panel hidden">
 <div class="topline"><h2>Affärsmöjligheter</h2><button onclick="toggleForm('leadForm')">+ Ny affär</button></div>
@@ -254,6 +255,12 @@ async function loadActivities(){
  $("activitiesTable").innerHTML=table(["Aktivitet","Typ","Datum"],(data||[]).map(x=>'<tr><td><b>'+esc(x.subject)+'</b><br>'+esc(x.details)+'</td><td>'+esc(({note:"Anteckning",call:"Samtal",email:"E-post",meeting:"Möte",status_change:"Status"})[x.activity_type])+'</td><td>'+new Date(x.created_at).toLocaleString("sv-SE")+'</td></tr>'));
 }
 async function saveActivity(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const {error}=await db.from("crm_activities").insert({...d,organization_id:org});setMsg("activityMsg",error?"Kunde inte spara aktiviteten.":"Aktiviteten sparades.");if(!error){f.reset();await loadActivities()}}
+function filterContactRows(query){
+ const q=String(query||"").trim().toLocaleLowerCase("sv");
+ document.querySelectorAll("#contactsTable tbody tr").forEach(row=>{
+  row.hidden=!!q&&!row.textContent.toLocaleLowerCase("sv").includes(q);
+ });
+}
 db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadMembership()}});
 </script>
 </body></html>
