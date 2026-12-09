@@ -49,13 +49,13 @@ Deno.serve(async (req) => {
   form.set("client_reference_id",organizationId);
   form.set("billing_address_collection","required");
   form.set("tax_id_collection[enabled]","true");
-  form.set("customer_creation","always");
   form.set("metadata[organization_id]",organizationId);
   form.set("metadata[plan]","pro");
   form.set("subscription_data[metadata][organization_id]",organizationId);
   form.set("subscription_data[metadata][plan]","pro");
-  form.set("success_url","https://natverket-app.vercel.app/foretag.html?checkout=success");
-  form.set("cancel_url","https://natverket-app.vercel.app/foretag.html?checkout=cancelled");
+  const siteBase=origin && allowedOrigins.has(origin) ? origin : "https://natverket-app.vercel.app";
+  form.set("success_url",siteBase+"/foretag.html?checkout=success");
+  form.set("cancel_url",siteBase+"/foretag.html?checkout=cancelled");
   if(org.stripe_customer_id) form.set("customer",org.stripe_customer_id);
   else if(user.email) form.set("customer_email",user.email);
   const response=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{Authorization:`Bearer ${secret}`,"Content-Type":"application/x-www-form-urlencoded"},body:form});
