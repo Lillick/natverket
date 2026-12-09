@@ -411,6 +411,17 @@ body{background:#f4f7fb}
 }
 .discovery-note strong{color:#10243b !important}
 
+
+/* Clickable discovery cards and clearer request path */
+.discovery-grid .discovery-card[role="button"]{cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.discovery-grid .discovery-card[role="button"]:hover{transform:translateY(-4px);border-color:#087f78;box-shadow:0 14px 30px rgba(16,36,59,.14)}
+.discovery-grid .discovery-card[role="button"]:focus-visible{outline:3px solid #f4b942;outline-offset:4px}
+.discovery-grid .discovery-cta{display:block;color:#075b61!important;font-weight:850;margin-top:16px}
+#request-form{scroll-margin-top:24px}
+#request-form textarea[name="description"]{min-height:145px;font-size:16px;color:#10243b;background:#fff;border:2px solid #9aafbf}
+#request-form textarea[name="description"]::placeholder{color:#53677a;opacity:1}
+#request-form .category-selection-note{background:#d8eeeb;border:1px solid #78bdb5;color:#173f42;padding:14px;border-radius:10px;font-weight:700}
+
 </style></head><body><header><div class="brand brand-wordmark"><div><div class="brand-name">NÄTVERKET</div><div class="brand-sub">En plattform. Fler möjligheter.</div></div></div></header><main>
 <section id="public-home" class="public-wrap">
 <nav class="public-nav" aria-label="Huvudmeny"><a class="nav-home" href="#public-home" aria-label="NÄTVERKET startsida">NÄTVERKET</a><div class="navlinks"><a href="#privat-start">Privatperson</a><a href="#foretag-start">Företag</a><a href="#upptack">Utforska</a><a href="#sa-fungerar">Så fungerar det</a><a href="/foretag.html">Företagsinloggning</a></div><a class="nav-cta" href="#company-provider">Anslut företag</a></nav>
@@ -435,9 +446,9 @@ body{background:#f4f7fb}
 <section class="discovery-section" id="upptack" aria-label="Upptäck NÄTVERKET">
  <div class="discovery-head"><div><div class="public-kicker">SÖK · UPPTÄCK · HITTA RÄTT</div><h2>Vad vill du ha hjälp med?</h2><p>Utforska tjänsteområden och hitta rätt typ av företag eller kompetens. NÄTVERKET bygger upp utbudet tillsammans med anslutna företag.</p></div></div>
  <div class="discovery-grid">
-  <article class="discovery-card"><div class="discovery-art art-home" aria-hidden="true"><span>HEM & VARDAG</span></div><div class="discovery-body"><div class="discovery-tag">HEM & VARDAG</div><h3>Hantverk, hemservice & IT</h3><p>Hitta hjälp med installation, reparation, städning, flytt, trädgård eller teknik.</p><a class="discovery-cta" href="#behov" onclick="openRequestJourney('Hemservice & hantverk','Hjälp hemma');return false;">Utforska &nbsp;→</a></div></article>
-  <article class="discovery-card"><div class="discovery-art art-event" aria-hidden="true"><span>EVENT & TJÄNSTER</span></div><div class="discovery-body"><div class="discovery-tag">EVENTTJÄNSTER</div><h3>Musik, event & catering</h3><p>DJ, artister, quiz, fotografer, eventpersonal, ljud, ljus och skärmlösningar.</p><a class="discovery-cta" href="#behov" onclick="openRequestJourney('Event & underhållning','Event eller artist');return false;">Utforska &nbsp;→</a></div></article>
-  <article class="discovery-card"><div class="discovery-art art-business" aria-hidden="true"><span>FÖRETAG & KOMPETENS</span></div><div class="discovery-body"><div class="discovery-tag">FÖRETAG & KOMPETENS</div><h3>Personal, uppdrag & samarbeten</h3><p>Hitta kompetens, leverantörer, bemanning, rekrytering eller nya affärskontakter.</p><a class="discovery-cta" href="#foretag-start">Utforska &nbsp;→</a></div></article>
+  <article class="discovery-card" role="button" tabindex="0" onclick="openRequestJourney('Hemservice & hantverk','Hem & vardag')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRequestJourney('Hemservice & hantverk','Hem & vardag')}"><div class="discovery-art art-home" aria-hidden="true"><span>HEM & VARDAG</span></div><div class="discovery-body"><div class="discovery-tag">HEM & VARDAG</div><h3>Hantverk, hemservice & IT</h3><p>Installation, reparation, städning, flytt, trädgård eller teknik.</p><span class="discovery-cta">Beskriv vad du behöver hjälp med&nbsp; →</span></div></article>
+  <article class="discovery-card" role="button" tabindex="0" onclick="openRequestJourney('Event & underhållning','Event & tjänster')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRequestJourney('Event & underhållning','Event & tjänster')}"><div class="discovery-art art-event" aria-hidden="true"><span>EVENT & TJÄNSTER</span></div><div class="discovery-body"><div class="discovery-tag">EVENTTJÄNSTER</div><h3>Musik, event & catering</h3><p>DJ, artister, quiz, fotografer, eventpersonal, ljud, ljus och skärmlösningar.</p><span class="discovery-cta">Beskriv vad du behöver hjälp med&nbsp; →</span></div></article>
+  <article class="discovery-card" role="button" tabindex="0" onclick="openRequestJourney('Personal & bemanning','Företag & kompetens')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openRequestJourney('Personal & bemanning','Företag & kompetens')}"><div class="discovery-art art-business" aria-hidden="true"><span>FÖRETAG & KOMPETENS</span></div><div class="discovery-body"><div class="discovery-tag">FÖRETAG & KOMPETENS</div><h3>Personal, uppdrag & samarbeten</h3><p>Bemanning, rekrytering, kompetens, leverantörer och företagstjänster.</p><span class="discovery-cta">Beskriv vad du behöver hjälp med&nbsp; →</span></div></article>
  </div><div class="discovery-note"><strong>Du behöver inte veta exakt vad du söker.</strong> Beskriv ditt behov med egna ord så hjälper vi dig vidare.</div>
 </section>
 <section class="public-section" id="grundpartner">
@@ -514,14 +525,14 @@ body{background:#f4f7fb}
  <div class="inspiration-progress"><span id="inspiration-progress"></span></div>
 </section>
 
-<section class="public-section" id="behov"><div class="public-kicker">EN ENKEL VÄG TILL RÄTT HJÄLP</div><h2>Beskriv ditt behov – hitta rätt väg vidare</h2><p class="public-intro">Beskriv vad du behöver hjälp med – hemma, på jobbet eller vid ett event. NÄTVERKET hjälper dig vidare till relevanta företag och leverantörer.</p><div class="audience-grid"><details class="audience-card"><summary><div class="eyebrow">FÖR PRIVATPERSONER & FÖRETAG</div><h3>Jag behöver hjälp eller söker en leverantör</h3><p>Allt från DJ och eventpersonal till hantverkare, bemanning, IT, hemservice och andra företagstjänster.</p><span class="card-action">Läs mer <b>＋</b></span></summary><div class="card-expanded"><p id="request-journey-context">Skicka din förfrågan kostnadsfritt. Avtal och betalning hanteras direkt mellan dig och leverantören.</p><form class="intake-form" id="request-form" onsubmit="submitPublicForm(event,'request')">
+<section class="public-section" id="behov"><div class="public-kicker">EN ENKEL VÄG TILL RÄTT HJÄLP</div><h2>Beskriv ditt behov – hitta rätt väg vidare</h2><p class="public-intro">Välj ett område så öppnar vi formuläret där du kan beskriva exakt vad du behöver hjälp med. Tjänstekatalogen med anslutna företag byggs fortfarande upp – du kan redan nu skicka en förfrågan så hjälper NÄTVERKET dig vidare.</p><div class="audience-grid"><details class="audience-card"><summary><div class="eyebrow">FÖR PRIVATPERSONER & FÖRETAG</div><h3>Jag behöver hjälp eller söker en leverantör</h3><p>Allt från DJ och eventpersonal till hantverkare, bemanning, IT, hemservice och andra företagstjänster.</p><span class="card-action">Läs mer <b>＋</b></span></summary><div class="card-expanded"><p id="request-journey-context">Skicka din förfrågan kostnadsfritt. Avtal och betalning hanteras direkt mellan dig och leverantören.</p><form class="intake-form" id="request-form" onsubmit="submitPublicForm(event,'request')">
 <label>Jag är</label><select name="customer_type" required><option value="private">Privatperson</option><option value="business">Företag</option></select>
 <label>Namn</label><input name="name" autocomplete="name" maxlength="160" required>
 <label>E-post</label><input name="email" type="email" autocomplete="email" maxlength="254" required>
 <label>Telefon (frivilligt)</label><input name="phone" type="tel" autocomplete="tel" maxlength="40">
 <label>Ort *</label><input name="city" autocomplete="address-level2" maxlength="100" placeholder="Ange ort" required>
 <label>Vilken typ av hjälp söker du?</label><select name="service_category" id="request-category"><option value="">Välj kategori</option><option>Hemservice & hantverk</option><option>Flytt & bärhjälp</option><option>Hund- & kattpassning</option><option>IT & teknisk hjälp</option><option>Personal & bemanning</option><option>Bartender, servering & restaurang</option><option>Event & underhållning</option><option>Skärm & display – uthyrning och köp</option><option>Entrévärdar & publikvärdar</option><option>Transport & leverans</option><option>Kurser & utbildning</option><option>Starta & utveckla företag</option><option>Annat / vet inte ännu</option></select><label>Vad behöver du hjälp med?</label><input name="title" maxlength="160" placeholder="Exempel: hitta DJ till fest, hitta en kock, få hjälp med IT eller anlita hantverkare" required>
-<label>Beskriv behovet</label><textarea name="description" maxlength="3000" placeholder="Berätta kort vad du behöver hjälp med."></textarea>
+<label>Beskriv behovet *</label><textarea name="description" maxlength="3000" required placeholder="Skriv med egna ord vad du behöver hjälp med. Berätta gärna var, när och hur omfattande det är. Du behöver inte veta exakt vilken tjänst eller leverantör du söker."></textarea>
 <label>Ungefärlig budget (frivilligt, kr)</label><input name="budget" type="number" min="0" max="99999999" step="1" inputmode="numeric" placeholder="Exempel: 5000">
 <div class="hp-field" aria-hidden="true"><label>Lämna detta fält tomt</label><input name="website" tabindex="-1" autocomplete="off"></div>
 <details class="privacy-details" style="margin:16px 0;padding:14px;border:1px solid #dce5ee;border-radius:10px;background:#f8fafc">
@@ -1036,8 +1047,12 @@ function openRequestJourney(category, title){
  if(note)note.textContent=title?'Valt område: '+title+'. '+journey.intro:'Beskriv vad du behöver hjälp med – vi hjälper dig hitta rätt kategori.';
  const context=document.getElementById('request-journey-context');
  if(context)context.textContent=journey.intro;
+ const note=document.getElementById('category-selection-note');
+ if(note)note.textContent='Valt område: '+(title||category||'Annat')+'. '+journey.intro+' Skriv gärna både vad du behöver, var och när.';
  const target=document.querySelector('#behov details.audience-card');
- target?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+ if(target)target.open=true;
+ const form=document.getElementById('request-form');
+ form?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 }
 function openProviderJourney(){
  document.getElementById('company-provider')?.scrollIntoView({behavior:'smooth'});
