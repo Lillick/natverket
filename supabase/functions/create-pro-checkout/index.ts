@@ -76,6 +76,7 @@ Deno.serve(async (req) => {
   form.set("line_items[0][price]", priceId);
   form.set("line_items[0][quantity]", "1");
   form.set("billing_address_collection", "required");
+  form.set("customer_update[address]", "auto");
   form.set("tax_id_collection[enabled]", "true");
   form.set("automatic_tax[enabled]", "true");
   form.set("success_url", "https://natverket-app.vercel.app/foretag.html?checkout=success");
