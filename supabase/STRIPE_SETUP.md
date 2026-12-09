@@ -25,7 +25,7 @@ Subscribe to:
 - `customer.subscription.created`
 - `customer.subscription.updated`
 - `customer.subscription.deleted`
-- `invoice.paid`
+- `invoice.payment_succeeded` (and `invoice.paid` when enabled)
 - `invoice.payment_failed`
 
 ## Commercial behavior
