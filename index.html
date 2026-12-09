@@ -527,7 +527,7 @@ body{background:#f4f7fb}
  <div class="inspiration-progress"><span id="inspiration-progress"></span></div>
 </section>
 
-<section class="public-section" id="behov"><div class="public-kicker">EN ENKEL VÄG TILL RÄTT HJÄLP</div><h2>Beskriv ditt behov – hitta rätt väg vidare</h2><p class="public-intro">Beskriv vad du behöver hjälp med direkt i formuläret nedan. Du behöver inte hitta ett företag först – NÄTVERKET tar emot din förfrågan och hjälper dig vidare till relevanta företag i hela Sverige.</p><a class="request-primary-cta" href="#request-form">Beskriv vad du behöver hjälp med <span aria-hidden="true">→</span></a><div class="audience-grid"><details class="audience-card" open><summary><div class="eyebrow">FÖR PRIVATPERSONER & FÖRETAG</div><h3>Jag behöver hjälp eller söker en leverantör</h3><p>Allt från DJ och eventpersonal till hantverkare, bemanning, IT, hemservice och andra företagstjänster.</p><span class="card-action">Läs mer <b>＋</b></span></summary><div class="card-expanded"><p id="request-journey-context">Skicka din förfrågan kostnadsfritt. Avtal och betalning hanteras direkt mellan dig och leverantören.</p><form class="intake-form" id="request-form" onsubmit="submitPublicForm(event,'request')">
+<section class="public-section" id="behov"><div class="public-kicker">EN ENKEL VÄG TILL RÄTT HJÄLP</div><h2>Beskriv ditt behov – hitta rätt väg vidare</h2><p class="public-intro">Beskriv vad du behöver hjälp med direkt i formuläret nedan. Du behöver inte hitta ett företag först – NÄTVERKET tar emot din förfrågan och hjälper dig vidare till relevanta företag i hela Sverige.</p><a class="request-primary-cta" href="#request-form" onclick="openRequestJourney('Annat / vet inte ännu','');return false;">Beskriv vad du behöver hjälp med <span aria-hidden="true">→</span></a><div class="audience-grid"><details class="audience-card" open><summary><div class="eyebrow">FÖR PRIVATPERSONER & FÖRETAG</div><h3>Jag behöver hjälp eller söker en leverantör</h3><p>Allt från DJ och eventpersonal till hantverkare, bemanning, IT, hemservice och andra företagstjänster.</p><span class="card-action">Läs mer <b>＋</b></span></summary><div class="card-expanded"><p id="request-journey-context">Skicka din förfrågan kostnadsfritt. Avtal och betalning hanteras direkt mellan dig och leverantören.</p><form class="intake-form" id="request-form" onsubmit="submitPublicForm(event,'request')">
 <label>Jag är</label><select name="customer_type" required><option value="private">Privatperson</option><option value="business">Företag</option></select>
 <label>Namn</label><input name="name" autocomplete="name" maxlength="160" required>
 <label>E-post</label><input name="email" type="email" autocomplete="email" maxlength="254" required>
@@ -952,8 +952,6 @@ window.addEventListener('load',async()=>{$('year').textContent=new Date().getFul
 
 /* Make every category card lead to a useful next step and preserve the selected category. */
 function openBusinessRequest(){
- document.getElementById('company-provider')?.scrollIntoView({behavior:'smooth'});
- return;
  const details=document.querySelector('#behov details.audience-card');
  if(details)details.open=true;
  const type=document.querySelector('#request-form select[name="customer_type"]');
@@ -962,7 +960,8 @@ function openBusinessRequest(){
  if(title)title.placeholder='Exempel: extra personal till event, IT-support eller löpande service';
  const context=document.getElementById('request-journey-context');
  if(context)context.textContent='Beskriv vad ert företag behöver hjälp med, till exempel personal, en leverantör eller en återkommande tjänst.';
- document.getElementById('behov')?.scrollIntoView({behavior:'smooth'});
+ const form=document.getElementById('request-form');
+ form?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function openRequestJourney(category, title){
  const details=document.querySelector('#behov details.audience-card');
@@ -1057,8 +1056,6 @@ function openRequestJourney(category, title){
  form?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
 }
 function openProviderJourney(){
- document.getElementById('company-provider')?.scrollIntoView({behavior:'smooth'});
- return;
  const details=document.getElementById('uppdrag');
  if(details)details.open=true;
  details?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
