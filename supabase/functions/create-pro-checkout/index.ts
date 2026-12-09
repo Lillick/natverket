@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     return json({ error: "Stripe är inte färdigkonfigurerat. Kontrollera Supabase Function Secrets." }, 503, origin);
   }
 
-  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "Du behöver logga in först." }, 401, origin);
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
   const { data: authData, error: authError } = await admin.auth.getUser(token);
