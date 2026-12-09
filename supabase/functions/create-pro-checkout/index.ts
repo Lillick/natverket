@@ -13,6 +13,7 @@ const json = (body: unknown, status = 200, origin: string | null = null) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
+  try {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
@@ -91,4 +92,8 @@ Deno.serve(async (req) => {
   const session = await response.json();
   if (!response.ok || !session.url) return json({ error: "Stripe kunde inte starta betalningen.", details: session.error?.message }, 502, origin);
   return json({ url: session.url });
+  } catch (error) {
+    console.error("create-pro-checkout unhandled error:", error);
+    return json({ error: "Ett internt fel uppstod när betalningen skulle startas.", details: error instanceof Error ? error.message : String(error) }, 500, req.headers.get("origin"));
+  }
 });
