@@ -489,13 +489,13 @@ body{background:#f4f7fb}
 <details class="privacy-details" style="margin:16px 0;padding:14px;border:1px solid #dce5ee;border-radius:10px;background:#f8fafc">
 <summary style="cursor:pointer;font-weight:750;color:#183653">Visa integritetsinformation</summary>
 <p><strong>Personuppgiftsansvarig:</strong> CK Investment Group AB, org.nr 559413-0923, Slottsgatan 42, 553 22 Jönköping. Dataskyddsfrågor: ckinvestmentgroupab@gmail.com.</p>
-<p><strong>Ändamål:</strong> Vi använder uppgifterna för att ta emot och hantera din tjänsteförfrågan, kontakta dig och förbereda en möjlig matchning med relevanta företag. Dina kontaktuppgifter eller behov delas inte med ett företag förrän du har godkänt den specifika kontakten.</p>
+<p><strong>Ändamål:</strong> Vi använder uppgifterna för att ta emot och hantera din tjänsteförfrågan, kontakta dig och förbereda en möjlig matchning med relevanta företag. Nödvändiga uppgifter delas endast med relevanta företag efter att NÄTVERKET har granskat och godkänt matchningen.</p>
 <p><strong>Uppgifter:</strong> Namn, e-post, telefon om du lämnar det, ort, kategori, beskrivning och eventuell budget.</p>
 <p><strong>Rättslig grund:</strong> Samtycke enligt artikel 6.1 a GDPR. Samtycket kan återkallas genom att kontakta oss. Uppgifterna används inte för marknadsföring.</p>
 <p><strong>Mottagare och lagring:</strong> Behöriga administratörer samt våra driftleverantörer Vercel och Supabase. Databasen är placerad inom EU (Irland). Förfrågan sparas i högst 12 månader om inte lagkrav eller en pågående kontakt kräver annat.</p>
 <p><strong>Dina rättigheter:</strong> Du kan begära tillgång, rättelse, radering eller begränsning och klaga hos Integritetsskyddsmyndigheten (IMY).</p>
 </details>
-<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.45;margin:16px 0"><input type="checkbox" name="consent_given" required style="width:auto;margin:3px 0 0">Jag har läst integritetsinformationen och samtycker till att NÄTVERKET behandlar mina uppgifter för att hantera denna förfrågan och kontakta mig. Mina uppgifter delas med ett matchat företag först efter mitt separata godkännande.</label>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.45;margin:16px 0"><input type="checkbox" name="consent_given" required style="width:auto;margin:3px 0 0">Jag har läst integritetsinformationen och samtycker till att NÄTVERKET behandlar mina uppgifter och delar nödvändiga uppgifter med relevanta företag för att hantera denna förfrågan.</label>
 <p class="category-selection-note" id="category-selection-note">Välj en kategori eller beskriv behovet med egna ord.</p><p class="form-status" id="request-status" role="status" aria-live="polite">Kundförfrågningar är öppna. Skicka in ditt behov så tar vi emot det.</p>
 <button type="submit">Skicka förfrågan</button>
 </form></div></details><details class="audience-card" id="uppdrag"><summary><div class="eyebrow">FÖR DIG SOM VILL ERBJUDA DIN KOMPETENS</div><h3>Jag söker jobb eller uppdrag</h3><p>Vill du hitta extrajobb, nya kunder eller anställning?</p><span class="card-action">Läs mer <b>＋</b></span></summary><div class="card-expanded"><p>NÄTVERKET ska hjälpa dig att synliggöra din erfarenhet och hitta relevanta möjligheter i nätverket.</p><form class="intake-form" id="person-form" onsubmit="submitPublicForm(event,'person')">
@@ -705,7 +705,7 @@ async function submitPublicForm(event,kind){
   status.textContent='Skickar…';
   const payload=Object.fromEntries(new FormData(form).entries());
   payload.kind=kind;
-  payload.privacy_notice_version=kind==='company'?'2026-12-08-company-v2':'2026-12-09-request-v1';
+  payload.privacy_notice_version=kind==='company'?'2026-12-08-company-v2':'2026-12-09-request-v2';
   try{
     const response=await fetch(PUBLIC_INTAKE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const result=await response.json();
