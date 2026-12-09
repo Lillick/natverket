@@ -237,9 +237,22 @@ async function loadStats(){
  $("statValue").textContent=money((l.data||[]).filter(x=>!["won","lost"].includes(x.pipeline_stage)).reduce((s,x)=>s+Number(x.estimated_value||0),0));
 }
 async function loadContacts(){
- const {data,error}=await db.from("crm_contacts").select("id,full_name,company_name,email,phone,city,contact_type,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(200);
+ const {data,error}=await db.from("crm_contacts").select("id,full_name,company_name,email,phone,city,contact_type,notes,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(200);
  if(error){$("contactsTable").textContent="Kunde inte läsa kontakter.";return}
- $("contactsTable").innerHTML=table(["Namn","Företag","Kontakt","Ort","Typ"],(data||[]).map(x=>'<tr><td><b>'+esc(x.full_name)+'</b></td><td>'+esc(x.company_name)+'</td><td>'+esc(x.email)+'<br>'+esc(x.phone)+'</td><td>'+esc(x.city)+'</td><td>'+esc(({customer:"Kund",prospect:"Prospekt",partner:"Partner",supplier:"Leverantör",other:"Övrig"})[x.contact_type])+'</td></tr>'));
+ const types={customer:"Kund",prospect:"Potentiell kund",partner:"Samarbetspartner",supplier:"Leverantör",other:"Övrig"};
+ const rows=(data||[]).map(x=>'<tr><td><b>'+esc(x.full_name)+'</b></td><td>'+esc(x.company_name)+'</td><td>'+esc(x.email)+'<br>'+esc(x.phone)+'</td><td>'+esc(x.city)+'</td><td>'+esc(types[x.contact_type]||"Övrig")+'</td><td><details><summary style="cursor:pointer">Redigera</summary><form onsubmit="saveContactEdit(event,\''+x.id+'\')" style="min-width:260px;padding:10px 0"><label>Namn *</label><input name="full_name" required maxlength="180" value="'+esc(x.full_name)+'"><label>Företag</label><input name="company_name" maxlength="180" value="'+esc(x.company_name)+'"><label>E-post</label><input name="email" type="email" maxlength="254" value="'+esc(x.email)+'"><label>Telefon</label><input name="phone" maxlength="40" value="'+esc(x.phone)+'"><label>Ort</label><input name="city" maxlength="100" value="'+esc(x.city)+'"><label>Typ</label><select name="contact_type">'+Object.entries(types).map(([k,v])=>'<option value="'+k+'" '+(x.contact_type===k?'selected':'')+'>'+v+'</option>').join("")+'</select><label>Anteckningar</label><textarea name="notes" maxlength="3000">'+esc(x.notes)+'</textarea><button type="submit">Spara ändringar</button><span class="msg"></span></form></details></td></tr>');
+ $("contactsTable").innerHTML=table(["Namn","Företag","Kontakt","Ort","Typ",""],rows);
+}
+async function saveContactEdit(e,id){
+ e.preventDefault();
+ const f=e.currentTarget,button=f.querySelector('button[type="submit"]'),msg=f.querySelector(".msg");
+ const d=Object.fromEntries(new FormData(f));
+ button.disabled=true;msg.textContent="Sparar…";
+ const {data,error}=await db.from("crm_contacts").update(d).eq("id",id).eq("organization_id",org).select("id");
+ button.disabled=false;
+ if(error){msg.textContent="Kunde inte spara ändringarna. Kontrollera behörigheten och försök igen.";return}
+ if(!data?.length){msg.textContent="Ingen kontakt ändrades. Kontrollera att kontakten fortfarande finns.";return}
+ await loadContacts();
 }
 async function saveContact(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const {error}=await db.from("crm_contacts").insert({...d,organization_id:org});setMsg("contactMsg",error?"Kunde inte spara kontakten.":"Kontakten sparades.");if(!error){f.reset();f.classList.add("hidden");await loadContacts();await loadStats()}}
 async function loadLeads(){
