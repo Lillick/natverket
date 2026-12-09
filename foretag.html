@@ -61,6 +61,26 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 @media(max-width:850px){.pro-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){main{margin:18px auto;padding:0 12px}.pro-login-card{padding:22px 17px}.pro-feature-grid{grid-template-columns:1fr 1fr}.pro-feature-grid>div{min-height:125px;padding:13px}.brand{font-size:19px}header nav{gap:9px!important}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* Pricing and product roadmap */
+.pro-offer{max-width:1120px;margin:34px auto 60px}
+.pro-offer h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin-bottom:8px}
+.pro-offer-intro{max-width:760px;font-size:16px;line-height:1.65}
+.pro-price-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.pro-price-card{background:#fff;border:1px solid #dfe7ef;border-radius:18px;padding:20px;box-shadow:0 10px 28px rgba(18,39,65,.045);display:flex;flex-direction:column;min-height:290px}
+.pro-price-card.featured{border:2px solid #12a89a;box-shadow:0 14px 34px rgba(18,140,130,.12);transform:translateY(-4px)}
+.pro-price-card h3{margin:0 0 7px;font-size:18px}.pro-price{font-size:31px;letter-spacing:-1px;font-weight:850;color:#10243b}.pro-price small{font-size:12px;letter-spacing:0;font-weight:600;color:#687b8e}
+.pro-price-card ul{padding-left:18px;color:#4f6277;font-size:13px;line-height:1.8;flex:1}
+.pro-price-card a{display:block;text-align:center;text-decoration:none;background:#10243b;color:white;padding:11px 14px;border-radius:9px;font-weight:750}
+.pro-price-card.featured a{background:#087f78}
+.pro-phase{display:inline-flex;align-self:flex-start;border-radius:20px;background:#eef5f7;color:#486275;font-size:10px;font-weight:850;letter-spacing:.8px;padding:5px 9px;margin-bottom:12px}
+.pro-roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:22px}
+.pro-roadmap article{padding:18px;border:1px solid #dfe7ef;background:rgba(255,255,255,.82);border-radius:15px}
+.pro-roadmap h3{font-size:15px;margin:8px 0 5px}.pro-roadmap p{font-size:13px;margin:0;line-height:1.6}
+.pro-disclaimer{font-size:12px;color:#65798b;line-height:1.6;margin-top:14px}
+@media(max-width:900px){.pro-price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.pro-price-grid,.pro-roadmap{grid-template-columns:1fr}.pro-price-card.featured{transform:none}.pro-offer{margin:26px auto 40px}}
+
 </style>
 </head>
 <body>
@@ -84,6 +104,47 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 <p><button id="loginBtn" onclick="login()">Logga in</button></p><div id="loginMsg" class="msg" role="status"></div>
 <a class="pro-register-link" href="/#company-provider">Ansök om företagskonto <span aria-hidden="true">→</span></a>
 </section>
+
+<section class="pro-offer" aria-labelledby="pro-pricing-title">
+ <div class="pro-eyebrow">ENKLARE FÖRETAGSVARDAG · UTAN ONÖDIGA MODULKOSTNADER</div>
+ <h2 id="pro-pricing-title">Ett PRO som växer med företaget.</h2>
+ <p class="pro-offer-intro">Börja litet och lägg till funktioner när verksamheten växer. NÄTVERKETs företagsprofil och möjligheten att ta emot förfrågningar ska vara enkel att komma igång med. PRO samlar sedan företagets kunder, affärer och arbetsflöden.</p>
+ <div class="pro-price-grid">
+  <article class="pro-price-card">
+   <span class="pro-phase">FÖR ENSAMFÖRETAGAREN</span><h3>Solo</h3><div class="pro-price">99 kr <small>/ mån</small></div>
+   <ul><li>Kund- och kontaktregister</li><li>Affärsmöjligheter</li><li>Uppgifter och aktivitetslogg</li><li>En användare</li></ul>
+   <a href="/#company-provider">Visa intresse</a>
+  </article>
+  <article class="pro-price-card featured">
+   <span class="pro-phase">POPULÄRAST</span><h3>Plus</h3><div class="pro-price">199 kr <small>/ mån</small></div>
+   <ul><li>Allt i Solo</li><li>Uppföljningsflöden och påminnelser</li><li>Offerter och kundhistorik</li><li>Kalender och återkommande uppgifter</li><li>Upp till 3 användare</li></ul>
+   <a href="/#company-provider">Visa intresse</a>
+  </article>
+  <article class="pro-price-card">
+   <span class="pro-phase">FÖR SMÅ TEAM</span><h3>Team</h3><div class="pro-price">399 kr <small>/ mån</small></div>
+   <ul><li>Allt i Plus</li><li>Personalregister och introduktion</li><li>Arbetsscheman och tillgänglighet</li><li>Roller och behörigheter</li><li>Upp till 10 användare</li></ul>
+   <a href="/#company-provider">Visa intresse</a>
+  </article>
+  <article class="pro-price-card">
+   <span class="pro-phase">FÖR VÄXANDE FÖRETAG</span><h3>Business</h3><div class="pro-price">599 kr <small>/ mån</small></div>
+   <ul><li>Allt i Team</li><li>Tidrapportering och attestflöden</li><li>Rapporter och verksamhetsöversikt</li><li>Flera team och avdelningar</li><li>Prioriterad support</li></ul>
+   <a href="/#company-provider">Visa intresse</a>
+  </article>
+ </div>
+ <div class="note"><b>Viktigt om lanseringen:</b> Detta är föreslagna introduktionspriser. Vi tar inte betalt för en funktion innan den är färdig, testad och aktiverad. Bokföring och lönekörning ingår inte i dessa paket – målet är i stället att kunna koppla PRO till etablerade ekonomisystem när integrationerna är klara.</div>
+ <h2 style="margin-top:38px">Mer än ett kundregister.</h2>
+ <p class="pro-offer-intro">Vi bygger PRO som en praktisk kontrollpanel för småföretag – inspirerad av det bästa från CRM-, ekonomi-, schema- och HR-system, men med färre steg och ett mer begripligt gränssnitt.</p>
+ <div class="pro-roadmap">
+  <article><span class="pro-phase">UTVECKLAS STEGVIS</span><h3>Kunder, leads och försäljning</h3><p>Kundkort, historik, offertstatus, uppföljningar, påminnelser, pipeline och försäljningsöversikt.</p></article>
+  <article><span class="pro-phase">UTVECKLAS STEGVIS</span><h3>Personal och HR</h3><p>Personalregister, introduktion, dokument, kompetenser, frånvaro, tillgänglighet och behörigheter.</p></article>
+  <article><span class="pro-phase">UTVECKLAS STEGVIS</span><h3>Planering och arbetsledning</h3><p>Kalender, arbetsscheman, uppgifter, möten, rutiner, checklistor och tidrapportering.</p></article>
+  <article><span class="pro-phase">UTVECKLAS STEGVIS</span><h3>Offerter och uppdrag</h3><p>Skapa offertunderlag, följ upp svar, omvandla vunna affärer till uppdrag och samla kundkommunikation.</p></article>
+  <article><span class="pro-phase">SENARE INTEGRATION</span><h3>Ekonomi och Fortnox</h3><p>Förbered kopplingar för kund- och fakturaunderlag. Själva bokföringen och lönehanteringen lämnas till specialiserade system.</p></article>
+  <article><span class="pro-phase">SENARE FUNKTION</span><h3>AI-assistent för företagaren</h3><p>Hjälp att formulera kundsvar, sammanfatta aktiviteter, föreslå nästa steg och skapa checklistor – alltid med användarens godkännande.</p></article>
+ </div>
+ <p class="pro-disclaimer">Priserna är preliminära förslag exklusive moms och kan justeras innan kommersiell lansering. Funktioner i utvecklingsplanen är inte tillgängliga bara för att de visas här.</p>
+</section>
+
 <section id="workspace" class="hidden">
 <div class="panel">
 <div class="topline"><div><div style="font-size:12px;letter-spacing:1.6px;color:#087f78;font-weight:800">FÖRETAGETS ARBETSPLATS</div><h1 id="orgName" style="margin:5px 0">NÄTVERKET PRO</h1><p style="margin:0">Håll koll på relationer, nya affärer och det som behöver följas upp.</p></div><button class="secondary" onclick="logout()">Logga ut</button></div>
