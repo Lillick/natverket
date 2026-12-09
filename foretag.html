@@ -62,6 +62,8 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 @media(max-width:560px){main{margin:18px auto;padding:0 12px}.pro-login-card{padding:22px 17px}.pro-feature-grid{grid-template-columns:1fr 1fr}.pro-feature-grid>div{min-height:125px;padding:13px}.brand{font-size:19px}header nav{gap:9px!important}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
 
+
+.pro-buy-button{display:block;width:100%;text-align:center;text-decoration:none;background:#087f78;color:white;padding:12px 14px;border-radius:9px;font:inherit;font-weight:800;border:0;cursor:pointer}.pro-buy-button:hover{background:#066d68}
 /* Pricing and product roadmap */
 .pro-offer{max-width:1120px;margin:34px auto 60px}
 .pro-offer h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.8px;margin-bottom:8px}
@@ -114,12 +116,12 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
   <article class="pro-price-card">
    <span class="pro-phase">FÖR ENSAMFÖRETAGAREN</span><h3>Solo</h3><div class="pro-price">99 kr <small>/ mån</small></div>
    <ul><li>Kund- och kontaktregister</li><li>Affärsmöjligheter</li><li>Uppgifter och aktivitetslogg</li><li>En användare</li></ul>
-   <a href="/#company-provider">Visa intresse</a>
+   <button type="button" class="pro-buy-button" onclick="startCheckout()">Starta Solo · 99 kr/mån</button>
   </article>
   <article class="pro-price-card featured">
    <span class="pro-phase">POPULÄRAST</span><h3>Plus</h3><div class="pro-price">199 kr <small>/ mån</small></div>
    <ul><li>Allt i Solo</li><li>Uppföljningsflöden och påminnelser</li><li>Offerter och kundhistorik</li><li>Kalender och återkommande uppgifter</li><li>Upp till 3 användare</li></ul>
-   <a href="/#company-provider">Visa intresse</a>
+   <a href="/#company-provider">Kommer senare</a>
   </article>
   <article class="pro-price-card">
    <span class="pro-phase">FÖR SMÅ TEAM</span><h3>Team</h3><div class="pro-price">399 kr <small>/ mån</small></div>
@@ -148,7 +150,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 
 <section id="workspace" class="hidden">
 <div class="panel">
-<div class="topline"><div><div style="font-size:12px;letter-spacing:1.6px;color:#087f78;font-weight:800">FÖRETAGETS ARBETSPLATS</div><h1 id="orgName" style="margin:5px 0">NÄTVERKET PRO</h1><p style="margin:0">Håll koll på relationer, nya affärer och det som behöver följas upp.</p></div><button class="secondary" onclick="logout()">Logga ut</button></div>
+<div class="topline"><div><div style="font-size:12px;letter-spacing:1.6px;color:#087f78;font-weight:800">FÖRETAGETS ARBETSPLATS</div><h1 id="orgName" style="margin:5px 0">NÄTVERKET PRO</h1><p style="margin:0">Håll koll på relationer, nya affärer och det som behöver följas upp.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="openBillingPortal()">Hantera abonnemang</button><button class="secondary" onclick="logout()">Logga ut</button></div></div>
 </div>
 <div class="grid" style="margin-bottom:16px">
 <div class="stat"><b id="statContacts">0</b>Kontakter</div><div class="stat"><b id="statLeads">0</b>Affärsmöjligheter</div><div class="stat"><b id="statTasks">0</b>Öppna uppgifter</div><div class="stat"><b id="statValue">0 kr</b>Potentiellt affärsvärde</div>
@@ -261,6 +263,24 @@ function filterContactRows(query){
   row.hidden=!!q&&!row.textContent.toLocaleLowerCase("sv").includes(q);
  });
 }
-db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadMembership()}});
+
+async function startCheckout(){
+ if(!user||!org){setMsg("loginMsg","Logga in med ditt företagskonto för att starta abonnemanget.");$("login").scrollIntoView({behavior:"smooth",block:"center"});$("email").focus();return;}
+ const btn=document.querySelector(".pro-buy-button");if(btn){btn.disabled=true;btn.textContent="Öppnar säker betalning…";}
+ const {data,error}=await db.functions.invoke("create-pro-checkout",{body:{organization_id:org}});
+ if(error||!data?.url){setMsg("globalMsg","Kunde inte starta betalningen. Kontrollera att Stripe är aktiverat och försök igen.");if(btn){btn.disabled=false;btn.textContent="Starta Solo · 99 kr/mån";}return;}
+ location.href=data.url;
+}
+async function openBillingPortal(){
+ if(!user||!org){setMsg("loginMsg","Logga in först.");return;}
+ setMsg("globalMsg","Öppnar abonnemangshantering…");
+ const {data,error}=await db.functions.invoke("stripe-portal",{body:{organization_id:org}});
+ if(error||!data?.url){setMsg("globalMsg","Det finns inget aktivt Stripe-abonnemang att hantera ännu.");return;}
+ location.href=data.url;
+}
+const checkoutState=new URLSearchParams(location.search).get("checkout");
+if(checkoutState==="success")setMsg("loginMsg","Tack! Betalningen behandlas. Logga in igen om arbetsytan inte uppdateras direkt.");
+if(checkoutState==="cancelled")setMsg("loginMsg","Betalningen avbröts. Du kan försöka igen när du vill.");
+\ndb.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadMembership()}});
 </script>
 </body></html>
