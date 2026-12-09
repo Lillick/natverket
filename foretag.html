@@ -209,8 +209,17 @@ async function loadMembership(){
  if(!data?.length){await db.auth.signOut();setMsg("loginMsg","Kontot har ännu inget aktivt företagsutrymme. Kontakta NÄTVERKET.");return}
  if(data.length>1){setMsg("loginMsg","Kontot har fler än ett företagsutrymme. Kontakta supporten så väljer vi rätt arbetsyta.");await db.auth.signOut();return}
  if(!["owner","admin"].includes(data[0].member_role)){location.href="/personal.html";return}
- org=data[0].organization_id;$("orgName").textContent=data[0].tenant_organizations?.display_name||"Företagets arbetsyta";
- $("login").classList.add("hidden");$("workspace").classList.remove("hidden");await refreshAll();
+ org=data[0].organization_id;
+ const company=data[0].tenant_organizations||{};
+ const isPro=company.subscription_plan==="pro" && company.subscription_status==="active";
+ $("orgName").textContent=company.display_name||"Företagets arbetsyta";
+ // Aktiva abonnenter ska landa direkt i arbetsytan, inte passera säljsidan.
+ $("login").classList.add("hidden");
+ const offer=document.querySelector(".pro-offer");
+ if(offer) offer.classList.toggle("hidden",isPro);
+ $("workspace").classList.remove("hidden");
+ if(isPro) $("workspace").scrollIntoView({behavior:"instant",block:"start"});
+ await refreshAll();
 }
 async function logout(){await db.auth.signOut();user=null;org=null;location.reload()}
 function showTab(name,button){document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add("hidden"));$("tab-"+name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));button.classList.add("active")}
