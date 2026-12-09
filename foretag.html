@@ -283,6 +283,7 @@ async function openBillingPortal(){
 const checkoutState=new URLSearchParams(location.search).get("checkout");
 if(checkoutState==="success")setMsg("loginMsg","Tack! Betalningen behandlas. Logga in igen om arbetsytan inte uppdateras direkt.");
 if(checkoutState==="cancelled")setMsg("loginMsg","Betalningen avbröts. Du kan försöka igen när du vill.");
-\ndb.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadMembership()}});
+
+db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadMembership()}});
 </script>
 </body></html>
