@@ -16,7 +16,7 @@ Deno.serve(async(req)=>{
  const raw=await req.text(),signature=req.headers.get("stripe-signature")||"";
  if(!await verify(raw,signature,secret))return new Response("Invalid signature",{status:400});
  const event=JSON.parse(raw),url=Deno.env.get("SUPABASE_URL")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,admin=createClient(url,service);
- const {data:inserted,error:insertError}=await admin.from("stripe_webhook_events").insert({id:event.id,event_type:event.type}).select("id").maybeSingle();
+ const {data:inserted,error:insertError}=await admin.from("stripe_webhook_events").upsert({id:event.id,event_type:event.type},{onConflict:"id",ignoreDuplicates:true}).select("id").maybeSingle();
  if(insertError)return new Response("Could not record event",{status:500});
  if(!inserted)return new Response(JSON.stringify({received:true,duplicate:true}),{headers:{"Content-Type":"application/json"}});
  try{
