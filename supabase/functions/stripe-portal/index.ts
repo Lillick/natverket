@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const allowedOrigins=new Set(["https://natverket-app.vercel.app","https://natverket-59vimvjj8-naetverket.vercel.app"]);
+import { createClient } from "npm:@supabase/supabase-js@2";
+const allowedOrigins=new Set(["https://natverket-app.vercel.app","https://natverket-git-improve-marketplace-pro-flow-naetverket.vercel.app"]);
 const cors=(origin:string|null)=>({"Access-Control-Allow-Origin":origin&&allowedOrigins.has(origin)?origin:"https://natverket-app.vercel.app","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"});
 const json=(body:unknown,status=200,origin:string|null=null)=>new Response(JSON.stringify(body),{status,headers:{...cors(origin),"Content-Type":"application/json"}});
 Deno.serve(async(req)=>{
