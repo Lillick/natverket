@@ -270,7 +270,15 @@ async function startCheckout(){
  if(btn){btn.disabled=true;btn.textContent="Öppnar säker betalning…";}
  setMsg("checkoutMsg","Ansluter säkert till Stripe…");
  const {data,error}=await db.functions.invoke("create-pro-checkout",{body:{organization_id:org}});
- if(error||!data?.url){const message=data?.error||error?.message||"Okänt fel";setMsg("checkoutMsg","Betalningen kunde inte startas: "+message);if(btn){btn.disabled=false;btn.textContent="Starta Solo · 99 kr/mån + moms";}return;}
+ if(error||!data?.url){
+  let message=data?.details||data?.error||error?.message||"Okänt fel";
+  if(error?.context instanceof Response){
+   try{const body=await error.context.clone().json();message=body?.details||body?.error||message;}catch{}
+  }
+  setMsg("checkoutMsg","Betalningen kunde inte startas: "+message);
+  if(btn){btn.disabled=false;btn.textContent="Starta Solo · 99 kr/mån + moms";}
+  return;
+ }
  location.href=data.url;
 }
 async function openBillingPortal(){
