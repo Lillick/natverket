@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
 
     if (event.type.startsWith("customer.subscription.")) {
       sub = obj;
-    } else if (event.type === "checkout.session.completed" || event.type === "invoice.paid" || event.type === "invoice.payment_failed") {
+    } else if (event.type === "checkout.session.completed" || event.type === "invoice.paid" || event.type === "invoice.payment_succeeded" || event.type === "invoice.payment_failed") {
       const subId = typeof obj.subscription === "string" ? obj.subscription : obj.subscription?.id;
       if (subId) {
         const response = await fetch(`https://api.stripe.com/v1/subscriptions/${subId}`, {
