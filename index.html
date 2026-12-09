@@ -1047,8 +1047,8 @@ function openRequestJourney(category, title){
  if(note)note.textContent=title?'Valt område: '+title+'. '+journey.intro:'Beskriv vad du behöver hjälp med – vi hjälper dig hitta rätt kategori.';
  const context=document.getElementById('request-journey-context');
  if(context)context.textContent=journey.intro;
- const note=document.getElementById('category-selection-note');
- if(note)note.textContent='Valt område: '+(title||category||'Annat')+'. '+journey.intro+' Skriv gärna både vad du behöver, var och när.';
+ const finalNote=document.getElementById('category-selection-note');
+ if(finalNote)finalNote.textContent='Valt område: '+(title||category||'Annat')+'. '+journey.intro+' Skriv gärna både vad du behöver, var och när.';
  const target=document.querySelector('#behov details.audience-card');
  if(target)target.open=true;
  const form=document.getElementById('request-form');
