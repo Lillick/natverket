@@ -1,66 +1,94 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const allowedOrigins = new Set([
   "https://natverket-app.vercel.app",
-  "https://natverket-59vimvjj8-naetverket.vercel.app",
+  "https://natverket-git-improve-marketplace-pro-flow-naetverket.vercel.app",
 ]);
 function cors(origin: string | null) {
   const allowed = origin && allowedOrigins.has(origin) ? origin : "https://natverket-app.vercel.app";
   return { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 }
-const json = (body: unknown, status=200, origin: string|null=null) => new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type":"application/json" } });
+const json = (body: unknown, status = 200, origin: string | null = null) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
-  const origin=req.headers.get("origin");
-  if(req.method==="OPTIONS") return new Response("ok",{headers:cors(origin)});
-  if(req.method!=="POST") return json({error:"Method not allowed"},405,origin);
-  const secret=Deno.env.get("STRIPE_SECRET_KEY");
-  const taxRate=Deno.env.get("STRIPE_TAX_RATE_ID");
-  if(!secret || !taxRate) return json({error:"Stripe är inte färdigkonfigurerat. STRIPE_SECRET_KEY och STRIPE_TAX_RATE_ID krävs."},503,origin);
-  const auth=req.headers.get("Authorization");
-  if(!auth?.startsWith("Bearer ")) return json({error:"Unauthorized"},401,origin);
-  const url=Deno.env.get("SUPABASE_URL")!, anon=Deno.env.get("SUPABASE_ANON_KEY")!, service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const userClient=createClient(url,anon,{global:{headers:{Authorization:auth}}});
-  const {data:{user},error:userError}=await userClient.auth.getUser();
-  if(userError || !user) return json({error:"Unauthorized"},401,origin);
-  let body: {organization_id?:string};
-  try { body=await req.json(); } catch { return json({error:"Ogiltig begäran"},400,origin); }
-  const organizationId=body.organization_id;
-  if(!organizationId) return json({error:"Företagskonto saknas"},400,origin);
-  const admin=createClient(url,service);
-  const {data:membership,error:membershipError}=await admin.from("organization_memberships")
-    .select("member_role,status,tenant_organizations(id,display_name,stripe_customer_id,subscription_status,stripe_subscription_id)")
-    .eq("organization_id",organizationId).eq("user_id",user.id).eq("status","active").maybeSingle();
-  if(membershipError || !membership || !["owner","admin"].includes(membership.member_role))
-    return json({error:"Du saknar behörighet att starta abonnemang för företaget"},403,origin);
-  const org=membership.tenant_organizations as any;
-  if(org.stripe_subscription_id && ["active","past_due"].includes(org.subscription_status))
-    return json({error:"Företaget har redan ett abonnemang. Använd Hantera abonnemang."},409,origin);
-  const form=new URLSearchParams();
-  form.set("mode","subscription");
-  form.set("line_items[0][price_data][currency]","sek");
-  form.set("line_items[0][price_data][unit_amount]","9900");
-  form.set("line_items[0][price_data][tax_behavior]","exclusive");
-  form.set("line_items[0][price_data][recurring][interval]","month");
-  form.set("line_items[0][price_data][product_data][name]","NÄTVERKET PRO Solo");
-  form.set("line_items[0][price_data][product_data][description]","CRM för småföretag – kundregister, affärer och uppgifter.");
-  form.set("line_items[0][tax_rates][0]",taxRate);
-  form.set("client_reference_id",organizationId);
-  form.set("billing_address_collection","required");
-  form.set("tax_id_collection[enabled]","true");
-  form.set("metadata[organization_id]",organizationId);
-  form.set("metadata[plan]","pro");
-  form.set("subscription_data[metadata][organization_id]",organizationId);
-  form.set("subscription_data[metadata][plan]","pro");
-  const siteBase=origin && allowedOrigins.has(origin) ? origin : "https://natverket-app.vercel.app";
-  form.set("success_url",siteBase+"/foretag.html?checkout=success");
-  form.set("cancel_url",siteBase+"/foretag.html?checkout=cancelled");
-  if(org.stripe_customer_id) form.set("customer",org.stripe_customer_id);
-  else if(user.email) form.set("customer_email",user.email);
-  const response=await fetch("https://api.stripe.com/v1/checkout/sessions",{method:"POST",headers:{Authorization:`Bearer ${secret}`,"Content-Type":"application/x-www-form-urlencoded"},body:form});
-  const result=await response.json();
-  if(!response.ok || !result.url) return json({error:"Stripe kunde inte skapa betalningssessionen"},502,origin);
-  await admin.from("tenant_organizations").update({stripe_checkout_session_id:result.id}).eq("id",organizationId);
-  return json({url:result.url},200,origin);
+  const origin = req.headers.get("origin");
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405, origin);
+
+  const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+  const priceId = Deno.env.get("STRIPE_SOLO_PRICE_ID");
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!stripeKey || !priceId || !supabaseUrl || !serviceKey) {
+    return json({ error: "Stripe är inte färdigkonfigurerat. Kontrollera Supabase Function Secrets." }, 503, origin);
+  }
+
+  const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+  if (!token) return json({ error: "Du behöver logga in först." }, 401, origin);
+  const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
+  const { data: authData, error: authError } = await admin.auth.getUser(token);
+  if (authError || !authData.user) return json({ error: "Din inloggning är inte giltig. Logga in igen." }, 401, origin);
+
+  let body: { organization_id?: string };
+  try { body = await req.json(); } catch { return json({ error: "Ogiltig begäran." }, 400, origin); }
+  const orgId = body.organization_id;
+  if (!orgId) return json({ error: "Företagskonto saknas." }, 400, origin);
+
+  const { data: membership, error: membershipError } = await admin.from("organization_memberships")
+    .select("member_role,status").eq("organization_id", orgId).eq("user_id", authData.user.id).maybeSingle();
+  if (membershipError || !membership || membership.status !== "active" || !["owner", "admin"].includes(membership.member_role)) {
+    return json({ error: "Du saknar behörighet att starta abonnemang för företaget." }, 403, origin);
+  }
+
+  const { data: org, error: orgError } = await admin.from("tenant_organizations")
+    .select("id,legal_name,display_name,stripe_customer_id,stripe_subscription_id,subscription_status")
+    .eq("id", orgId).maybeSingle();
+  if (orgError || !org) return json({ error: "Företagskontot kunde inte hittas." }, 404, origin);
+  if (org.stripe_subscription_id && ["active", "trial", "past_due"].includes(org.subscription_status)) {
+    return json({ error: "Företaget har redan ett abonnemang. Välj Hantera abonnemang." }, 409, origin);
+  }
+
+  let customerId = org.stripe_customer_id;
+  if (!customerId) {
+    const customerForm = new URLSearchParams();
+    customerForm.set("name", org.legal_name || org.display_name || "NÄTVERKET PRO");
+    if (authData.user.email) customerForm.set("email", authData.user.email);
+    customerForm.set("metadata[organization_id]", orgId);
+    customerForm.set("metadata[owner_user_id]", authData.user.id);
+    const customerRes = await fetch("https://api.stripe.com/v1/customers", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${stripeKey}`, "Content-Type": "application/x-www-form-urlencoded" },
+      body: customerForm,
+    });
+    const customer = await customerRes.json();
+    if (!customerRes.ok || !customer.id) return json({ error: "Stripe kunde inte skapa kundkontot." }, 502, origin);
+    customerId = customer.id;
+    const { error: saveError } = await admin.from("tenant_organizations").update({ stripe_customer_id: customerId }).eq("id", orgId);
+    if (saveError) return json({ error: "Kundkontot kunde inte kopplas till företaget." }, 500, origin);
+  }
+
+  const form = new URLSearchParams();
+  form.set("mode", "subscription");
+  form.set("customer", customerId);
+  form.set("line_items[0][price]", priceId);
+  form.set("line_items[0][quantity]", "1");
+  form.set("billing_address_collection", "required");
+  form.set("tax_id_collection[enabled]", "true");
+  form.set("automatic_tax[enabled]", "true");
+  form.set("success_url", "https://natverket-app.vercel.app/foretag.html?checkout=success");
+  form.set("cancel_url", "https://natverket-app.vercel.app/foretag.html?checkout=cancelled");
+  form.set("client_reference_id", orgId);
+  form.set("metadata[organization_id]", orgId);
+  form.set("subscription_data[metadata][organization_id]", orgId);
+
+  const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${stripeKey}`, "Content-Type": "application/x-www-form-urlencoded" },
+    body: form,
+  });
+  const session = await response.json();
+  if (!response.ok || !session.url) return json({ error: "Stripe kunde inte starta betalningen.", details: session.error?.message }, 502, origin);
+  return json({ url: session.url });
 });
