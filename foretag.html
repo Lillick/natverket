@@ -116,7 +116,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
   <article class="pro-price-card">
    <span class="pro-phase">FÖR ENSAMFÖRETAGAREN</span><h3>Solo</h3><div class="pro-price">99 kr <small>/ mån</small></div>
    <ul><li>Kund- och kontaktregister</li><li>Affärsmöjligheter</li><li>Uppgifter och aktivitetslogg</li><li>En användare</li></ul>
-   <button type="button" class="pro-buy-button" onclick="startCheckout()">Starta Solo · 99 kr/mån</button>
+   <button type="button" class="pro-buy-button" id="soloCheckoutBtn" onclick="startCheckout()">Starta Solo · 99 kr/mån</button><p id="checkoutMsg" class="msg" role="status" aria-live="polite">Logga in med ett aktiverat företagskonto ovan för att kunna köpa Solo.</p>
   </article>
   <article class="pro-price-card featured">
    <span class="pro-phase">POPULÄRAST</span><h3>Plus</h3><div class="pro-price">199 kr <small>/ mån</small></div>
@@ -265,10 +265,12 @@ function filterContactRows(query){
 }
 
 async function startCheckout(){
- if(!user||!org){setMsg("loginMsg","Logga in med ditt företagskonto för att starta abonnemanget.");$("login").scrollIntoView({behavior:"smooth",block:"center"});$("email").focus();return;}
- const btn=document.querySelector(".pro-buy-button");if(btn){btn.disabled=true;btn.textContent="Öppnar säker betalning…";}
+ const btn=$("soloCheckoutBtn");
+ if(!user||!org){setMsg("checkoutMsg","För att köpa Solo behöver du först logga in med ett aktiverat företagskonto.");setMsg("loginMsg","Logga in här först – därefter kan du starta Solo-abonnemanget.");$("login").scrollIntoView({behavior:"smooth",block:"center"});$("email").focus();return;}
+ if(btn){btn.disabled=true;btn.textContent="Öppnar säker betalning…";}
+ setMsg("checkoutMsg","Ansluter säkert till Stripe…");
  const {data,error}=await db.functions.invoke("create-pro-checkout",{body:{organization_id:org}});
- if(error||!data?.url){setMsg("globalMsg","Kunde inte starta betalningen. Kontrollera att Stripe är aktiverat och försök igen.");if(btn){btn.disabled=false;btn.textContent="Starta Solo · 99 kr/mån";}return;}
+ if(error||!data?.url){const message=data?.error||error?.message||"Okänt fel";setMsg("checkoutMsg","Betalningen kunde inte startas: "+message);if(btn){btn.disabled=false;btn.textContent="Starta Solo · 99 kr/mån";}return;}
  location.href=data.url;
 }
 async function openBillingPortal(){
