@@ -47,6 +47,9 @@ Deno.serve(async (req) => {
   form.set("line_items[0][price_data][product_data][description]","CRM för småföretag – kundregister, affärer och uppgifter.");
   form.set("line_items[0][tax_rates][0]",taxRate);
   form.set("client_reference_id",organizationId);
+  form.set("billing_address_collection","required");
+  form.set("tax_id_collection[enabled]","true");
+  form.set("customer_creation","always");
   form.set("metadata[organization_id]",organizationId);
   form.set("metadata[plan]","pro");
   form.set("subscription_data[metadata][organization_id]",organizationId);
