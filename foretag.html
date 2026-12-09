@@ -114,9 +114,9 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
  <p class="pro-offer-intro">Börja litet och lägg till funktioner när verksamheten växer. NÄTVERKETs företagsprofil och möjligheten att ta emot förfrågningar ska vara enkel att komma igång med. PRO samlar sedan företagets kunder, affärer och arbetsflöden.</p>
  <div class="pro-price-grid">
   <article class="pro-price-card">
-   <span class="pro-phase">FÖR ENSAMFÖRETAGAREN</span><h3>Solo</h3><div class="pro-price">99 kr <small>/ mån</small></div>
+   <span class="pro-phase">FÖR ENSAMFÖRETAGAREN</span><h3>Solo</h3><div class="pro-price">99 kr <small>/ mån exkl. moms</small></div>
    <ul><li>Kund- och kontaktregister</li><li>Affärsmöjligheter</li><li>Uppgifter och aktivitetslogg</li><li>En användare</li></ul>
-   <button type="button" class="pro-buy-button" id="soloCheckoutBtn" onclick="startCheckout()">Starta Solo · 99 kr/mån</button><p id="checkoutMsg" class="msg" role="status" aria-live="polite">Logga in med ett aktiverat företagskonto ovan för att kunna köpa Solo.</p>
+   <button type="button" class="pro-buy-button" id="soloCheckoutBtn" onclick="startCheckout()">Starta Solo · 99 kr/mån + moms</button><p id="checkoutMsg" class="msg" role="status" aria-live="polite">99 kr/mån exkl. moms. Moms beräknas i kassan. Logga in med ett aktiverat företagskonto för att starta.</p>
   </article>
   <article class="pro-price-card featured">
    <span class="pro-phase">POPULÄRAST</span><h3>Plus</h3><div class="pro-price">199 kr <small>/ mån</small></div>
@@ -270,7 +270,7 @@ async function startCheckout(){
  if(btn){btn.disabled=true;btn.textContent="Öppnar säker betalning…";}
  setMsg("checkoutMsg","Ansluter säkert till Stripe…");
  const {data,error}=await db.functions.invoke("create-pro-checkout",{body:{organization_id:org}});
- if(error||!data?.url){const message=data?.error||error?.message||"Okänt fel";setMsg("checkoutMsg","Betalningen kunde inte startas: "+message);if(btn){btn.disabled=false;btn.textContent="Starta Solo · 99 kr/mån";}return;}
+ if(error||!data?.url){const message=data?.error||error?.message||"Okänt fel";setMsg("checkoutMsg","Betalningen kunde inte startas: "+message);if(btn){btn.disabled=false;btn.textContent="Starta Solo · 99 kr/mån + moms";}return;}
  location.href=data.url;
 }
 async function openBillingPortal(){
