@@ -101,7 +101,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 body.read-only #workspace form,body.read-only #workspace details,body.read-only #workspace button[onclick*="toggleForm"],body.read-only #workspace button[onclick*="completeTask"],body.read-only #workspace button[onclick*="deleteRecord"],body.read-only #workspace button[onclick*="addAssistantTask"],body.read-only #workspace select[onchange*="updateLeadStage"]{display:none!important}
 body.non-admin #workspace button[onclick*="openBillingPortal"]{display:none!important}
 .workspace-nav-link{display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;border-radius:9px;background:#e9f0f4;color:#10243b;text-decoration:none;font:inherit;font-weight:700}.workspace-nav-link:hover{background:#dce9ee;color:#087f78}.company-profile-panel{margin-bottom:16px}.company-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.company-profile-grid>div{min-width:0;padding:13px 15px;border:1px solid #e3ebf0;border-radius:12px;background:#f8fafc}.company-profile-grid small{display:block;color:#63758a;font-size:11px;font-weight:750;margin-bottom:4px}.company-profile-grid strong{display:block;color:#172b43;font-size:14px;overflow-wrap:anywhere}.company-profile-note{font-size:12px;margin:14px 0 0;line-height:1.55}@media(max-width:620px){.company-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.task-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.task-filters button.active{background:#087f78;color:#fff}.task-summary-card{background:linear-gradient(145deg,#fff,#f3f8fa);border:1px solid #e3ebf0;border-radius:13px;padding:13px 15px}.task-summary-card strong{display:block;font-size:25px;color:#10243b}.task-summary-card span{font-size:12px;color:#63758a}</style>
+.task-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.task-filters button.active{background:#087f78;color:#fff}.task-summary-card{background:linear-gradient(145deg,#fff,#f3f8fa);border:1px solid #e3ebf0;border-radius:13px;padding:13px 15px}.task-summary-card strong{display:block;font-size:25px;color:#10243b}.task-summary-card span{font-size:12px;color:#63758a}.team-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.team-metric{padding:16px;border:1px solid #dfe8ee;border-radius:14px;background:linear-gradient(145deg,#fff,#f6fafb)}.team-metric strong{display:block;font-size:26px;color:#10243b}.team-metric span{font-size:12px;color:#63758a}.team-overview-action{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:12px}@media(max-width:620px){.team-overview{grid-template-columns:1fr 1fr}}</style>
 </head>
 <body>
 <header><div class="brand">NÄTVERKET <small>PRO · Företagets arbetsyta</small></div><nav style="display:flex;gap:14px;align-items:center"><a href="/personal.html" style="color:#d6e8ef;text-decoration:none;font-size:13px">Personalportal ↗</a><a href="/" style="color:#d6e8ef;text-decoration:none;font-size:13px">Till webbplatsen ↗</a></nav></header>
@@ -185,7 +185,17 @@ body.non-admin #workspace button[onclick*="openBillingPortal"]{display:none!impo
  <p class="company-profile-note">Uppgifterna visas från företagets registrerade arbetsyta. Ändring av bolagsuppgifter aktiveras först när behörighetskontrollen för företagsinställningar är på plats.</p>
 </section>
 
-<div class="grid" style="margin-bottom:16px">
+<section class="panel" aria-labelledby="teamOverviewTitle">
+  <div class="topline"><div><h2 id="teamOverviewTitle" style="margin:0 0 4px">Personal & arbetsledning</h2><p style="margin:0">En samlad överblick över teamet, schemat och sådant som behöver hanteras.</p></div><a class="workspace-nav-link" href="/personal.html">Öppna personalytan →</a></div>
+  <div class="team-overview" aria-live="polite">
+   <div class="team-metric"><strong id="teamStaffCount">—</strong><span>Registrerade medarbetare</span></div>
+   <div class="team-metric"><strong id="teamDeviceCount">—</strong><span>Enheter som väntar på godkännande</span></div>
+   <div class="team-metric"><strong id="teamLeaveCount">—</strong><span>Ledighetsärenden att hantera</span></div>
+  </div>
+  <div class="team-overview-action"><span id="teamOverviewMsg" class="company-profile-note" role="status" aria-live="polite">Översikten hämtas från företagets personalyta. Endast behöriga företagskonton kan se uppgifterna.</span><a class="workspace-nav-link" href="/personal.html">Hantera personal, schema & uppgifter</a></div>
+ </section>
+
+ <div class="grid" style="margin-bottom:16px">
 <div class="stat"><b id="statContacts">0</b>Kontakter</div><div class="stat"><b id="statLeads">0</b>Affärsmöjligheter</div><div class="stat"><b id="statTasks">0</b>Öppna uppgifter</div><div class="stat"><b id="statValue">0 kr</b>Potentiellt affärsvärde</div>
 </div>
 <div class="tabs">
@@ -324,7 +334,13 @@ async function logout(){await db.auth.signOut();user=null;org=null;location.relo
 function showTab(name,button){document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add("hidden"));$("tab-"+name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));button.classList.add("active")}
 function toggleForm(id){$(id).classList.toggle("hidden")}
 function table(headers,rows){if(!rows.length)return '<p style="padding:14px;color:#63758a">Inget att visa ännu. Lägg till din första post.</p>';return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>'}
-async function refreshAll(){await Promise.all([loadCompanyProfile(),loadStats(),loadContacts(),loadLeads(),loadTasks(),loadActivities(),loadSalesAssistant()])}
+async function refreshAll(){await Promise.all([loadCompanyProfile(),loadTeamOverview(),loadStats(),loadContacts(),loadLeads(),loadTasks(),loadActivities(),loadSalesAssistant()])}
+async function loadTeamOverview(){
+ const targets=[['employee_profiles','teamStaffCount',null],['employee_devices','teamDeviceCount','pending'],['leave_requests','teamLeaveCount','pending']];
+ const results=await Promise.all(targets.map(async ([table,id,status])=>{let q=db.from(table).select('id',{count:'exact',head:true}).eq('organization_id',org);if(status)q=q.eq('status',status);return {id,...await q};}));
+ let failed=false;for(const result of results){const el=$(result.id);if(!el)continue;if(result.error){el.textContent='—';failed=true;}else{el.textContent=String(result.count??0);}}
+ const note=$('teamOverviewMsg');if(note)note.textContent=failed?'Vissa personaluppgifter kunde inte hämtas. Öppna personalytan för detaljer.':'Översikten är uppdaterad. Välj personalytan för att bjuda in medarbetare, hantera schema och följa upp ärenden.';
+}
 async function loadCompanyProfile(){
  const grid=$("companyProfileGrid"),status=$("companyProfileStatus");
  if(!org||!grid)return;
