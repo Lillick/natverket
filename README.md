@@ -4,7 +4,7 @@ NÄTVERKET är en statisk webb-MVP med publik informationssida, separat administ
 
 ## Lokal struktur
 - `index.html` – publik webbplats och befintlig admin-MVP.
-- `foretag.html` – inloggad företagsyta för kontakter, affärsmöjligheter, uppgifter och aktivitetslogg.
+- `foretag.html` – inloggad företagsyta för kontakter, affärsmöjligheter, uppgifter, aktivitetslogg, lösenordsåterställning och CSV-export.
 - `supabase/SECURITY_AUDIT.sql` – read-only SQL-kontroller av RLS, policyer, funktioner och privilegier.
 - `supabase/PRODUCTION_HARDENING.sql` – tidigare säkerhetsarbete för anonym åtkomst, RPC-behörigheter, GDPR-register och revisionslogg.
 - `docs/CRM_ARCHITECTURE.md` – datamodell, behörighetsmodell och begränsningar för NÄTVERKET PRO.
@@ -23,6 +23,6 @@ Publik intresseanmälan är fortsatt stängd. Supabase Edge Function `public-int
 
 NÄTVERKET PRO:s CRM-tabeller har RLS aktiverat. Anonyma användare saknar tabellåtkomst. Inloggade användare får endast åtkomst till organisationer där de har en aktiv medlemsrad; detta ska fortsatt verifieras med separata testkonton före extern pilot.
 
-Abonnemang, Stripe och betalningar är inte aktiverade. Första versionen är en intern/testbar grund utan nya löpande kostnader.
+Stripe Checkout och kundportal är konfigurerade i testläge. Inga livebetalningar eller publika abonnemang är aktiverade. Testbetalningar är inte bevis på att livebetalningar är klara. Kontrollera även `docs/LAUNCH_CHECKLIST.md` före pilot eller lansering.
 
 Se `docs/LAUNCH_CHECKLIST.md` och `docs/CRM_ARCHITECTURE.md` innan externa användare tas in.
