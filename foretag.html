@@ -194,22 +194,22 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 <div class="note" style="margin-top:16px"><b>Din arbetsdag i fokus.</b><br>Följ kundrelationer, affärsmöjligheter och uppgifter – och samla nästa steg på ett ställe. Börja i översikten och använd flikarna för att arbeta vidare.</div>
 </section>
 <section id="tab-contacts" class="panel hidden">
-<div class="topline"><h2>Kontakter</h2><button onclick="toggleForm('contactForm')">+ Ny kontakt</button></div>
+<div class="topline"><h2>Kontakter</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" onclick="exportCrmCsv('contacts')">Exportera CSV</button><button onclick="toggleForm('contactForm')">+ Ny kontakt</button></div></div>
 <form id="contactForm" class="hidden" onsubmit="saveContact(event)"><div class="row"><div><label>Namn *</label><input name="full_name" required maxlength="180"></div><div><label>Företag</label><input name="company_name" maxlength="180"></div></div><div class="row"><div><label>E-post</label><input name="email" type="email" maxlength="254"></div><div><label>Telefon</label><input name="phone" maxlength="40"></div></div><div class="row"><div><label>Ort</label><input name="city" maxlength="100"></div><div><label>Typ</label><select name="contact_type"><option value="customer">Kund</option><option value="prospect">Potentiell kund</option><option value="partner">Samarbetspartner</option><option value="supplier">Leverantör</option><option value="other">Övrig</option></select></div></div><label>Anteckningar</label><textarea name="notes" maxlength="3000"></textarea><button type="submit">Spara kontakt</button><span id="contactMsg" class="msg"></span></form>
 <label for="contactSearch">Sök bland kontakter</label><input id="contactSearch" type="search" placeholder="Sök namn, företag, e-post eller ort…" oninput="filterContactRows(this.value)"><div id="contactsTable" class="scroll"></div>
 </section>
 <section id="tab-leads" class="panel hidden">
-<div class="topline"><h2>Affärsmöjligheter</h2><button onclick="toggleForm('leadForm')">+ Ny affär</button></div>
+<div class="topline"><h2>Affärsmöjligheter</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" onclick="exportCrmCsv('leads')">Exportera CSV</button><button onclick="toggleForm('leadForm')">+ Ny affär</button></div></div>
 <form id="leadForm" class="hidden" onsubmit="saveLead(event)"><label>Rubrik *</label><input name="title" required maxlength="180"><label>Beskrivning</label><textarea name="description" maxlength="3000"></textarea><label>Koppla kontakt (valfritt)</label><select name="contact_id" id="leadContactSelect"><option value="">Ingen kopplad kontakt</option></select><div class="row"><div><label>Uppskattat värde (kr)</label><input name="estimated_value" type="number" min="0" step="0.01"></div><div><label>Förväntat avslut</label><input name="expected_close_date" type="date"></div></div><div class="row"><div><label>Källa</label><input name="source" placeholder="Ex. NÄTVERKET, rekommendation"></div><div><label>Steg</label><select name="pipeline_stage"><option value="new">Ny</option><option value="contacted">Kontaktad</option><option value="meeting">Möte bokat</option><option value="proposal">Offert skickad</option><option value="won">Vunnen</option><option value="lost">Förlorad</option></select></div></div><button type="submit">Spara affär</button><span id="leadMsg" class="msg"></span></form>
 <label for="leadSearch">Sök bland affärer</label><input id="leadSearch" type="search" placeholder="Sök rubrik eller beskrivning…" oninput="filterTableRows(\'leadsTable\',this.value)"><div id="leadsTable" class="scroll"></div>
 </section>
 <section id="tab-tasks" class="panel hidden">
-<div class="topline"><h2>Uppgifter och uppföljning</h2><button onclick="toggleForm('taskForm')">+ Ny uppgift</button></div>
+<div class="topline"><h2>Uppgifter och uppföljning</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" onclick="exportCrmCsv('tasks')">Exportera CSV</button><button onclick="toggleForm('taskForm')">+ Ny uppgift</button></div></div>
 <form id="taskForm" class="hidden" onsubmit="saveTask(event)"><label>Vad behöver göras? *</label><input name="title" required maxlength="180"><label>Beskrivning</label><textarea name="description" maxlength="2000"></textarea><div class="row"><div><label>Koppla kontakt (valfritt)</label><select name="contact_id" id="taskContactSelect"><option value="">Ingen kopplad kontakt</option></select></div><div><label>Koppla affär (valfritt)</label><select name="lead_id" id="taskLeadSelect"><option value="">Ingen kopplad affär</option></select></div></div><label>Deadline</label><input name="due_at" type="datetime-local"><button type="submit">Spara uppgift</button><span id="taskMsg" class="msg"></span></form>
 <label for="taskSearch">Sök bland uppgifter</label><input id="taskSearch" type="search" placeholder="Sök uppgift eller beskrivning…" oninput="filterTableRows(\'tasksTable\',this.value)"><div id="tasksTable" class="scroll"></div>
 </section>
 <section id="tab-activities" class="panel hidden">
-<h2>Aktivitetslogg</h2><form onsubmit="saveActivity(event)"><label>Rubrik *</label><input name="subject" required maxlength="180" placeholder="Ex. Ringde kunden"><div class="row"><div><label>Koppla kontakt (valfritt)</label><select name="contact_id" id="activityContactSelect"><option value="">Ingen kopplad kontakt</option></select></div><div><label>Koppla affär (valfritt)</label><select name="lead_id" id="activityLeadSelect"><option value="">Ingen kopplad affär</option></select></div></div><div class="row"><div><label>Typ</label><select name="activity_type"><option value="note">Anteckning</option><option value="call">Telefonsamtal</option><option value="email">E-post</option><option value="meeting">Möte</option></select></div><div><label>Detaljer</label><input name="details" maxlength="2000" placeholder="Kort sammanfattning"></div></div><button type="submit">Lägg till aktivitet</button><span id="activityMsg" class="msg"></span></form><div id="activitiesTable" class="scroll" style="margin-top:16px"></div>
+<div class="topline"><h2>Aktivitetslogg</h2><button type="button" class="secondary" onclick="exportCrmCsv('activities')">Exportera CSV</button></div><form onsubmit="saveActivity(event)"><label>Rubrik *</label><input name="subject" required maxlength="180" placeholder="Ex. Ringde kunden"><div class="row"><div><label>Koppla kontakt (valfritt)</label><select name="contact_id" id="activityContactSelect"><option value="">Ingen kopplad kontakt</option></select></div><div><label>Koppla affär (valfritt)</label><select name="lead_id" id="activityLeadSelect"><option value="">Ingen kopplad affär</option></select></div></div><div class="row"><div><label>Typ</label><select name="activity_type"><option value="note">Anteckning</option><option value="call">Telefonsamtal</option><option value="email">E-post</option><option value="meeting">Möte</option></select></div><div><label>Detaljer</label><input name="details" maxlength="2000" placeholder="Kort sammanfattning"></div></div><button type="submit">Lägg till aktivitet</button><span id="activityMsg" class="msg"></span></form><div id="activitiesTable" class="scroll" style="margin-top:16px"></div>
 </section>
 <div id="globalMsg" class="msg" role="status"></div>
 </section>
@@ -499,6 +499,25 @@ function filterContactRows(query){
  });
 }
 
+async function exportCrmCsv(kind){
+ const configs={
+  contacts:{table:"crm_contacts",columns:[["Namn","full_name"],["Företag","company_name"],["E-post","email"],["Telefon","phone"],["Ort","city"],["Typ","contact_type"],["Anteckningar","notes"],["Skapad","created_at"]]},
+  leads:{table:"crm_leads",columns:[["Affär","title"],["Beskrivning","description"],["Källa","source"],["Steg","pipeline_stage"],["Uppskattat värde","estimated_value"],["Förväntat avslut","expected_close_date"],["Skapad","created_at"]]},
+  tasks:{table:"crm_tasks",columns:[["Uppgift","title"],["Beskrivning","description"],["Deadline","due_at"],["Status","task_status"],["Skapad","created_at"]]},
+  activities:{table:"crm_activities",columns:[["Rubrik","subject"],["Detaljer","details"],["Typ","activity_type"],["Skapad","created_at"]]}
+ };
+ const config=configs[kind];if(!config||!org)return;
+ setMsg("globalMsg","Förbereder export…");
+ const {data,error}=await db.from(config.table).select(config.columns.map(c=>c[1]).join(",")).eq("organization_id",org).order("created_at",{ascending:false}).limit(5000);
+ if(error){setMsg("globalMsg","Exporten kunde inte hämtas. Kontrollera behörigheten.");return;}
+ const quote=value=>{let v=String(value??"");if(/^[=+@\\-\\t\\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+ const csv=[config.columns.map(c=>quote(c[0])).join(";"),...(data||[]).map(row=>config.columns.map(c=>quote(row[c[1]])).join(";"))].join("\r\n");
+ const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="natverket-pro-"+kind+"-"+new Date().toISOString().slice(0,10)+".csv";
+ document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ setMsg("globalMsg",(data||[]).length+" poster exporterades.");
+}
 async function sendPasswordReset(){
  if(!db){setMsg("loginMsg","Inloggningstjänsten är inte tillgänglig just nu.");return;}
  const email=$("email").value.trim();
