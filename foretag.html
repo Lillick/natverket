@@ -255,12 +255,27 @@ async function saveContactEdit(e,id){
  await loadContacts();
 }
 async function saveContact(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const {error}=await db.from("crm_contacts").insert({...d,organization_id:org});setMsg("contactMsg",error?"Kunde inte spara kontakten.":"Kontakten sparades.");if(!error){f.reset();f.classList.add("hidden");await loadContacts();await loadStats()}}
+function localDateTime(value){
+ if(!value)return "";
+ const d=new Date(value);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+ return d.toISOString().slice(0,16);
+}
 async function loadLeads(){
  const {data,error}=await db.from("crm_leads").select("id,title,description,pipeline_stage,estimated_value,expected_close_date,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(200);
  if(error){$("leadsTable").textContent="Kunde inte läsa affärsmöjligheter.";return}
  const stages={new:"Ny",contacted:"Kontaktad",meeting:"Möte",proposal:"Offert",won:"Vunnen",lost:"Förlorad"};
- $("leadsTable").innerHTML=table(["Affär","Värde","Steg","Förväntat avslut"],(data||[]).map(x=>'<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description)+'</td><td>'+money(x.estimated_value)+'</td><td><select aria-label="Ändra affärssteg" onchange="updateLeadStage(\''+x.id+'\',this.value)">'+Object.entries(stages).map(([k,v])=>'<option value="'+k+'" '+(x.pipeline_stage===k?'selected':'')+'>'+v+'</option>').join("")+'</select></td><td>'+esc(x.expected_close_date||"—")+'</td></tr>'));
+ const rows=(data||[]).map(x=>'<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description)+'</td><td>'+money(x.estimated_value)+'</td><td><select aria-label="Ändra affärssteg" onchange="updateLeadStage(\''+x.id+'\',this.value)">'+Object.entries(stages).map(([k,v])=>'<option value="'+k+'" '+(x.pipeline_stage===k?'selected':'')+'>'+v+'</option>').join("")+'</select></td><td>'+esc(x.expected_close_date||"—")+'</td><td><details><summary style="cursor:pointer">Redigera</summary><form onsubmit="saveLeadEdit(event,\''+x.id+'\')" style="min-width:260px;padding:10px 0"><label>Rubrik *</label><input name="title" required maxlength="180" value="'+esc(x.title)+'"><label>Beskrivning</label><textarea name="description" maxlength="3000">'+esc(x.description)+'</textarea><label>Uppskattat värde (kr)</label><input name="estimated_value" type="number" min="0" step="0.01" value="'+esc(x.estimated_value)+'"><label>Förväntat avslut</label><input name="expected_close_date" type="date" value="'+esc(x.expected_close_date)+'"><label>Steg</label><select name="pipeline_stage">'+Object.entries(stages).map(([k,v])=>'<option value="'+k+'" '+(x.pipeline_stage===k?'selected':'')+'>'+v+'</option>').join("")+'</select><button type="submit">Spara ändringar</button><span class="msg"></span></form></details></td></tr>');
+ $("leadsTable").innerHTML=table(["Affär","Värde","Steg","Förväntat avslut",""],rows);
  $("recentLeads").innerHTML=table(["Affär","Steg","Värde"],(data||[]).slice(0,5).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(stages[x.pipeline_stage])+'</td><td>'+money(x.estimated_value)+'</td></tr>'));
+}
+async function saveLeadEdit(e,id){
+ e.preventDefault();const f=e.currentTarget,button=f.querySelector('button[type="submit"]'),msg=f.querySelector(".msg");
+ const d=Object.fromEntries(new FormData(f));d.estimated_value=d.estimated_value===""?null:Number(d.estimated_value);d.expected_close_date=d.expected_close_date||null;
+ button.disabled=true;msg.textContent="Sparar…";
+ const {data,error}=await db.from("crm_leads").update(d).eq("id",id).eq("organization_id",org).select("id");button.disabled=false;
+ if(error){msg.textContent="Kunde inte spara affären. Kontrollera behörigheten.";return}
+ if(!data?.length){msg.textContent="Ingen affär ändrades.";return}
+ await loadLeads();await loadStats();
 }
 async function saveLead(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;const {error}=await db.from("crm_leads").insert({...d,organization_id:org});setMsg("leadMsg",error?"Kunde inte spara affären.":"Affären sparades.");if(!error){f.reset();f.classList.add("hidden");await loadLeads();await loadStats()}}
 async function updateLeadStage(id,stage){const {error}=await db.from("crm_leads").update({pipeline_stage:stage}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte ändra affärens status.");else{await loadLeads();await loadStats()}}
@@ -268,8 +283,18 @@ async function loadTasks(){
  const {data,error}=await db.from("crm_tasks").select("id,title,description,due_at,task_status,created_at").eq("organization_id",org).order("due_at",{ascending:true,nullsFirst:false}).limit(200);
  if(error){$("tasksTable").textContent="Kunde inte läsa uppgifter.";return}
  const label={open:"Öppen",in_progress:"Pågår",done:"Klar",cancelled:"Avbruten"};
- $("tasksTable").innerHTML=table(["Uppgift","Deadline","Status","Åtgärd"],(data||[]).map(x=>'<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description)+'</td><td>'+esc(x.due_at?new Date(x.due_at).toLocaleString("sv-SE"):"—")+'</td><td>'+esc(label[x.task_status])+'</td><td>'+(x.task_status!=="done"?'<button class="secondary" onclick="completeTask(\''+x.id+'\')">Markera klar</button>':"✓")+'</td></tr>'));
+ const rows=(data||[]).map(x=>'<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description)+'</td><td>'+esc(x.due_at?new Date(x.due_at).toLocaleString("sv-SE"):"—")+'</td><td>'+esc(label[x.task_status]||x.task_status)+'</td><td>'+(x.task_status!=="done"?'<button class="secondary" onclick="completeTask(\''+x.id+'\')">Markera klar</button>':"✓")+' <details><summary style="cursor:pointer">Redigera</summary><form onsubmit="saveTaskEdit(event,\''+x.id+'\')" style="min-width:260px;padding:10px 0"><label>Uppgift *</label><input name="title" required maxlength="180" value="'+esc(x.title)+'"><label>Beskrivning</label><textarea name="description" maxlength="2000">'+esc(x.description)+'</textarea><label>Deadline</label><input name="due_at" type="datetime-local" value="'+esc(localDateTime(x.due_at))+'"><label>Status</label><select name="task_status">'+Object.entries(label).map(([k,v])=>'<option value="'+k+'" '+(x.task_status===k?'selected':'')+'>'+v+'</option>').join("")+'</select><button type="submit">Spara ändringar</button><span class="msg"></span></form></details></td></tr>');
+ $("tasksTable").innerHTML=table(["Uppgift","Deadline","Status","Åtgärd"],rows);
  $("nextTasks").innerHTML=table(["Uppgift","Deadline"],(data||[]).filter(x=>x.task_status!=="done"&&x.task_status!=="cancelled").slice(0,5).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.due_at?new Date(x.due_at).toLocaleDateString("sv-SE"):"—")+'</td></tr>'));
+}
+async function saveTaskEdit(e,id){
+ e.preventDefault();const f=e.currentTarget,button=f.querySelector('button[type="submit"]'),msg=f.querySelector(".msg");
+ const d=Object.fromEntries(new FormData(f));d.due_at=d.due_at?new Date(d.due_at).toISOString():null;
+ button.disabled=true;msg.textContent="Sparar…";
+ const {data,error}=await db.from("crm_tasks").update(d).eq("id",id).eq("organization_id",org).select("id");button.disabled=false;
+ if(error){msg.textContent="Kunde inte spara uppgiften. Kontrollera behörigheten.";return}
+ if(!data?.length){msg.textContent="Ingen uppgift ändrades.";return}
+ await loadTasks();await loadStats();
 }
 async function saveTask(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.due_at=d.due_at?new Date(d.due_at).toISOString():null;const {error}=await db.from("crm_tasks").insert({...d,organization_id:org});setMsg("taskMsg",error?"Kunde inte spara uppgiften.":"Uppgiften sparades.");if(!error){f.reset();f.classList.add("hidden");await loadTasks();await loadStats()}}
 async function completeTask(id){const {error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte uppdatera uppgiften.");else{await loadTasks();await loadStats()}}
