@@ -58,8 +58,9 @@ db.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){$("passwordRec
 async function logout(){await db.auth.signOut();location.reload()}
 function tab(n,b){document.querySelectorAll('#managerArea section[id^="p-"],#employeeArea section[id^="p-"]').forEach(x=>x.classList.add("hidden"));$("p-"+n).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active")}
 async function boot(){
- const {data:m,error}=await db.from("organization_memberships").select("organization_id,member_role,tenant_organizations(display_name)").eq("user_id",user.id).eq("status","active").limit(1).maybeSingle();
+ const {data:m,error}=await db.from("organization_memberships").select("organization_id,member_role,tenant_organizations(display_name,subscription_plan,subscription_status)").eq("user_id",user.id).eq("status","active").limit(1).maybeSingle();
  if(error||!m){msg("loginMsg","Inget aktivt företagskonto hittades.");return}
+ if(m.tenant_organizations?.subscription_plan!=="pro"||m.tenant_organizations?.subscription_status!=="active"){await db.auth.signOut();msg("loginMsg","Personalytan kräver ett aktivt NÄTVERKET PRO-abonnemang. Kontrollera abonnemanget i företagsytan.");return}
  org=m.organization_id;role=m.member_role;$("orgName").textContent=m.tenant_organizations?.display_name||"Arbetsplats";$("welcome").textContent="Inloggad som "+(user.email||"användare");$("login").classList.add("hidden");$("app").classList.remove("hidden");
  if(["owner","admin"].includes(role)){ $("managerArea").classList.remove("hidden");await loadManager();return}
  const {data:e}=await db.from("employee_profiles").select("*").eq("organization_id",org).eq("user_id",user.id).maybeSingle();
