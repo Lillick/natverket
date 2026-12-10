@@ -429,7 +429,28 @@ async function saveTaskEdit(e,id){
  await loadTasks();await loadStats();await loadSalesAssistant();
 }
 async function saveTask(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.lead_id=d.lead_id||null;d.due_at=d.due_at?new Date(d.due_at).toISOString():null;const {error}=await db.from("crm_tasks").insert({...d,organization_id:org});setMsg("taskMsg",error?"Kunde inte spara uppgiften.":"Uppgiften sparades.");if(!error){f.reset();f.classList.add("hidden");await loadTasks();await loadStats();await loadSalesAssistant()}}
-async function completeTask(id){const {error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte uppdatera uppgiften.");else{await refreshAll()}}
+async function completeTask(id){
+ const {data:task,error:readError}=await db.from("crm_tasks").select("id,title,contact_id,lead_id").eq("id",id).eq("organization_id",org).maybeSingle();
+ if(readError||!task){setMsg("globalMsg","Kunde inte hitta uppgiften. Uppdatera sidan och försök igen.");return;}
+ const {data:updated,error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org).select("id");
+ if(error||!updated?.length){setMsg("globalMsg","Kunde inte uppdatera uppgiften.");return;}
+ const {error:activityError}=await db.from("crm_activities").insert({
+  organization_id:org,
+  contact_id:task.contact_id||null,
+  lead_id:task.lead_id||null,
+  subject:"Uppgift slutförd: "+task.title,
+  details:"Uppgiften markerades som klar.",
+  activity_type:"status_change",
+  created_by:user.id
+ });
+ if(activityError){
+  console.warn("Uppgiften slutfördes men kunde inte loggas:",activityError);
+  setMsg("globalMsg","Uppgiften markerades som klar, men händelsen kunde inte sparas i aktivitetsloggen.");
+ }else{
+  setMsg("globalMsg","Uppgiften markerades som klar och sparades i aktivitetsloggen.");
+ }
+ await refreshAll();
+}
 async function deleteRecord(tableName,id,label){
  if(!org||!["crm_contacts","crm_leads","crm_tasks"].includes(tableName))return;
  if(!confirm("Ta bort "+label+"? Åtgärden går inte att ångra."))return;
