@@ -15,8 +15,8 @@ NÄTVERKET PRO är en företagsarbetsyta i samma plattform som marknadsplatsen. 
 - RLS är aktiverat på samtliga sex CRM-tabeller.
 - `anon` saknar tabellåtkomst.
 - Inloggade användare ser bara organisationer där de har en aktiv medlemsrad.
-- Medlemmar kan arbeta med företagets CRM-poster. Viewer är skrivskyddad.
-- Företagsytan visar aktiv roll. Owner/admin får abonnemangshantering; member kan arbeta i CRM; viewer får ett skrivskyddat gränssnitt. Databasens RLS är fortsatt den faktiska säkerhetsgränsen.
+- Nuvarande CRM-RLS använder `is_org_manager()` för läsning och skrivning, vilket i nuläget begränsar CRM till owner/admin.
+- Roller `member` och `viewer` är definierade i medlemsmodellen men ska inte ges CRM-åtkomst förrän separata RLS-policyer för redigering respektive läsning har införts och testats. Gränssnittet skickar dem därför till personalportalen i nuläget.
 - Endast plattformsadministratör kan skapa organisationer och medlemskap.
 - Referenser mellan kontakter, affärer och uppgifter begränsas till samma organisation med sammansatta foreign keys.
 - Aktivitetsloggen är append-only för vanliga företagsanvändare.
