@@ -100,6 +100,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 .role-badge{display:inline-flex;align-items:center;margin-top:3px;padding:4px 9px;border-radius:20px;background:#e8f7f4;color:#087f78;font-size:11px;font-weight:850;letter-spacing:.3px}
 body.read-only #workspace form,body.read-only #workspace details,body.read-only #workspace button[onclick*="toggleForm"],body.read-only #workspace button[onclick*="completeTask"],body.read-only #workspace button[onclick*="deleteRecord"],body.read-only #workspace button[onclick*="addAssistantTask"],body.read-only #workspace select[onchange*="updateLeadStage"]{display:none!important}
 body.non-admin #workspace button[onclick*="openBillingPortal"]{display:none!important}
+.company-profile-panel{margin-bottom:16px}.company-profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.company-profile-grid>div{min-width:0;padding:13px 15px;border:1px solid #e3ebf0;border-radius:12px;background:#f8fafc}.company-profile-grid small{display:block;color:#63758a;font-size:11px;font-weight:750;margin-bottom:4px}.company-profile-grid strong{display:block;color:#172b43;font-size:14px;overflow-wrap:anywhere}.company-profile-note{font-size:12px;margin:14px 0 0;line-height:1.55}@media(max-width:620px){.company-profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .task-filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.task-filters button.active{background:#087f78;color:#fff}.task-summary-card{background:linear-gradient(145deg,#fff,#f3f8fa);border:1px solid #e3ebf0;border-radius:13px;padding:13px 15px}.task-summary-card strong{display:block;font-size:25px;color:#10243b}.task-summary-card span{font-size:12px;color:#63758a}</style>
 </head>
 <body>
@@ -175,6 +176,15 @@ body.non-admin #workspace button[onclick*="openBillingPortal"]{display:none!impo
 <div class="panel">
 <div class="topline"><div><div style="font-size:12px;letter-spacing:1.6px;color:#087f78;font-weight:800">FÖRETAGETS ARBETSPLATS</div><h1 id="orgName" style="margin:5px 0">NÄTVERKET PRO</h1><div id="roleBadge" class="role-badge" aria-live="polite"></div><p style="margin:0">Håll koll på relationer, nya affärer och det som behöver följas upp.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="openBillingPortal()">Hantera abonnemang</button><button class="secondary" onclick="logout()">Logga ut</button></div></div>
 </div>
+
+<section class="panel company-profile-panel" aria-labelledby="companyProfileTitle">
+ <div class="topline"><div><h2 id="companyProfileTitle" style="margin:0 0 4px">Företagsuppgifter</h2><p style="margin:0">Kontrollera att företagets grunduppgifter stämmer.</p></div><span id="companyProfileStatus" class="role-badge">Hämtar uppgifter…</span></div>
+ <div id="companyProfileGrid" class="company-profile-grid" aria-live="polite">
+  <div><small>Företagsnamn</small><strong>Hämtar…</strong></div>
+ </div>
+ <p class="company-profile-note">Uppgifterna visas från företagets registrerade arbetsyta. Ändring av bolagsuppgifter aktiveras först när behörighetskontrollen för företagsinställningar är på plats.</p>
+</section>
+
 <div class="grid" style="margin-bottom:16px">
 <div class="stat"><b id="statContacts">0</b>Kontakter</div><div class="stat"><b id="statLeads">0</b>Affärsmöjligheter</div><div class="stat"><b id="statTasks">0</b>Öppna uppgifter</div><div class="stat"><b id="statValue">0 kr</b>Potentiellt affärsvärde</div>
 </div>
@@ -314,7 +324,34 @@ async function logout(){await db.auth.signOut();user=null;org=null;location.relo
 function showTab(name,button){document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add("hidden"));$("tab-"+name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));button.classList.add("active")}
 function toggleForm(id){$(id).classList.toggle("hidden")}
 function table(headers,rows){if(!rows.length)return '<p style="padding:14px;color:#63758a">Inget att visa ännu. Lägg till din första post.</p>';return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>'}
-async function refreshAll(){await Promise.all([loadStats(),loadContacts(),loadLeads(),loadTasks(),loadActivities(),loadSalesAssistant()])}
+async function refreshAll(){await Promise.all([loadCompanyProfile(),loadStats(),loadContacts(),loadLeads(),loadTasks(),loadActivities(),loadSalesAssistant()])}
+async function loadCompanyProfile(){
+ const grid=$("companyProfileGrid"),status=$("companyProfileStatus");
+ if(!org||!grid)return;
+ const {data,error}=await db.from("tenant_organizations").select("legal_name,display_name,organization_number,industry,city,website,subscription_plan,subscription_status,subscription_current_period_end,subscription_cancel_at_period_end").eq("id",org).maybeSingle();
+ if(error||!data){
+  grid.textContent="Företagsuppgifterna kunde inte hämtas.";
+  if(status)status.textContent="Kunde inte läsa";
+  return;
+ }
+ const values=[
+  ["Visningsnamn",data.display_name],
+  ["Juridiskt företagsnamn",data.legal_name],
+  ["Organisationsnummer",data.organization_number],
+  ["Bransch",data.industry],
+  ["Ort",data.city],
+  ["Webbplats",data.website],
+  ["Abonnemang",data.subscription_plan==="pro"?"PRO":(data.subscription_plan||"—")],
+  ["Abonnemangsstatus",data.subscription_status==="active"?"Aktivt":(data.subscription_status||"—")],
+  ["Nästa periodslut",data.subscription_current_period_end?new Date(data.subscription_current_period_end).toLocaleDateString("sv-SE"):"—"]
+ ];
+ grid.replaceChildren();
+ values.forEach(([label,value])=>{
+  const item=document.createElement("div"),caption=document.createElement("small"),strong=document.createElement("strong");
+  caption.textContent=label;strong.textContent=value||"Ej angivet";item.append(caption,strong);grid.append(item);
+ });
+ if(status)status.textContent=data.subscription_status==="active"?"Abonnemang aktivt":"Kontrollera abonnemang";
+}
 let assistantLeadCache={};
 async function loadSalesAssistant(){
  const target=$("assistantRecommendations"),summary=$("assistantSummary");
