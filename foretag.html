@@ -514,11 +514,13 @@ async function saveTask(e){
  setMsg("taskMsg",logError?"Uppgiften sparades, men kunde inte läggas i aktivitetsloggen.":"Uppgiften sparades.");
  f.reset();f.classList.add("hidden");await Promise.all([loadTasks(),loadStats(),loadSalesAssistant(),loadActivities()]);
 }
-async function completeTask(id){
- const {data:task,error:readError}=await db.from("crm_tasks").select("id,title,contact_id,lead_id").eq("id",id).eq("organization_id",org).maybeSingle();
- if(readError||!task){setMsg("globalMsg","Kunde inte hitta uppgiften. Uppdatera sidan och försök igen.");return;}
- const {data:updated,error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org).select("id");
- if(error||!updated?.length){setMsg("globalMsg","Kunde inte uppdatera uppgiften.");return;}
+async function completeTask(id,button){
+ if(button){button.disabled=true;button.textContent="Sparar…";}
+ const {data:task,error:readError}=await db.from("crm_tasks").select("id,title,contact_id,lead_id,task_status").eq("id",id).eq("organization_id",org).maybeSingle();
+ if(readError||!task){if(button){button.disabled=false;button.textContent="Markera klar";}setMsg("globalMsg","Kunde inte hitta uppgiften. Uppdatera sidan och försök igen.");return;}
+ if(task.task_status==="done"){setMsg("globalMsg","Uppgiften är redan slutförd.");await refreshAll();return;}
+ const {data:updated,error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org).in("task_status",["open","in_progress"]).select("id");
+ if(error||!updated?.length){if(button){button.disabled=false;button.textContent="Markera klar";}setMsg("globalMsg","Uppgiften kunde inte ändras. Den kan redan vara uppdaterad.");return;}
  const {error:activityError}=await db.from("crm_activities").insert({
   organization_id:org,
   contact_id:task.contact_id||null,
