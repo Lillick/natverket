@@ -510,12 +510,12 @@ async function exportCrmCsv(kind){
  setMsg("globalMsg","Förbereder export…");
  const {data,error}=await db.from(config.table).select(config.columns.map(c=>c[1]).join(",")).eq("organization_id",org).order("created_at",{ascending:false}).limit(5000);
  if(error){setMsg("globalMsg","Exporten kunde inte hämtas. Kontrollera behörigheten.");return;}
- const quote=value=>{let v=String(value??"");if(/^[=+@\\-\\t\\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+ const quote=value=>{let v=String(value??"");if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
  const csv=[config.columns.map(c=>quote(c[0])).join(";"),...(data||[]).map(row=>config.columns.map(c=>quote(row[c[1]])).join(";"))].join("\r\n");
- const blob=new Blob(["\\uFEFF",csv],{type:"text/csv;charset=utf-8"});
+ const blob=new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="natverket-pro-"+kind+"-"+new Date().toISOString().slice(0,10)+".csv";
- document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+ document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  setMsg("globalMsg",(data||[]).length+" poster exporterades.");
 }
 async function sendPasswordReset(){
