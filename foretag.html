@@ -134,6 +134,7 @@ body.non-admin #workspace button[onclick*="openBillingPortal"]{display:none!impo
  <div class="pro-eyebrow">ENKLARE FÖRETAGSVARDAG · UTAN ONÖDIGA MODULKOSTNADER</div>
  <h2 id="pro-pricing-title">Ett PRO som växer med företaget.</h2>
  <p class="pro-offer-intro">Börja litet och lägg till funktioner när verksamheten växer. NÄTVERKETs företagsprofil och möjligheten att ta emot förfrågningar ska vara enkel att komma igång med. PRO samlar sedan företagets kunder, affärer och arbetsflöden.</p>
+ <div id="subscriptionGateNotice" class="note hidden" role="status" aria-live="polite" style="margin:18px 0">Ditt företagskonto är inloggat. Aktivera ett abonnemang för att öppna arbetsytan.</div>
  <div class="pro-price-grid">
   <article class="pro-price-card">
    <span class="pro-phase">FÖR ENSAMFÖRETAGAREN</span><h3>Solo</h3><div class="pro-price">99 kr <small>/ mån exkl. moms</small></div>
@@ -284,12 +285,21 @@ async function loadMembership(){
  const company=data[0].tenant_organizations||{};
  const isPro=company.subscription_plan==="pro" && company.subscription_status==="active";
  $("orgName").textContent=company.display_name||"Företagets arbetsyta";
- // Aktiva abonnenter ska landa direkt i arbetsytan, inte passera säljsidan.
  $("login").classList.add("hidden");
  const offer=document.querySelector(".pro-offer");
  if(offer) offer.classList.toggle("hidden",isPro);
+ if(!isPro){
+  $("workspace").classList.add("hidden");
+  const gate=$("subscriptionGateNotice");
+  if(gate)gate.classList.remove("hidden");
+  setMsg("checkoutMsg","Du är inloggad. Aktivera Solo för 99 kr/mån exkl. moms för att öppna företagsytan.");
+  if(offer)offer.scrollIntoView({behavior:"smooth",block:"start"});
+  return;
+ }
+ const gate=$("subscriptionGateNotice");
+ if(gate)gate.classList.add("hidden");
  $("workspace").classList.remove("hidden");
- if(isPro) $("workspace").scrollIntoView({behavior:"instant",block:"start"});
+ $("workspace").scrollIntoView({behavior:"instant",block:"start"});
  await refreshAll();
 }
 async function logout(){await db.auth.signOut();user=null;org=null;location.reload()}
