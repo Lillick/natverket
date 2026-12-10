@@ -111,6 +111,8 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 </div>
 <div class="topline" style="margin-top:12px"><button id="loginBtn" type="button" onclick="window.__natverketLoginClick(event)">Logga in</button><a class="pro-register-link" href="/#company-provider">Ansök om företagskonto <span aria-hidden="true">→</span></a></div>
 <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
+<button type="button" class="secondary" style="margin-top:4px" onclick="sendPasswordReset()">Glömt lösenord?</button>
+<section id="passwordRecovery" class="note hidden" style="margin-top:14px" aria-live="polite"><h3>Välj ett nytt lösenord</h3><label for="newPassword">Nytt lösenord</label><input id="newPassword" type="password" autocomplete="new-password" minlength="10" placeholder="Minst 10 tecken"><label for="confirmPassword">Upprepa lösenordet</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="10" placeholder="Skriv lösenordet igen"><button type="button" onclick="saveNewPassword()">Spara nytt lösenord</button><div id="recoveryMsg" class="msg" role="status"></div></section>
 <div class="note" style="margin-top:8px">Inloggning är tillgänglig för företag som har fått ett aktiverat konto av NÄTVERKET.</div>
 <div style="margin-top:28px">
  <h1>Få koll på kunder, affärer och nästa steg.</h1>
@@ -393,11 +395,17 @@ async function loadLeads(){
 async function saveLeadEdit(e,id){
  e.preventDefault();const f=e.currentTarget,button=f.querySelector('button[type="submit"]'),msg=f.querySelector(".msg");
  const d=Object.fromEntries(new FormData(f));d.estimated_value=d.estimated_value===""?null:Number(d.estimated_value);d.expected_close_date=d.expected_close_date||null;
+ const {data:before}=await db.from("crm_leads").select("title,pipeline_stage,contact_id").eq("id",id).eq("organization_id",org).maybeSingle();
  button.disabled=true;msg.textContent="Sparar…";
  const {data,error}=await db.from("crm_leads").update(d).eq("id",id).eq("organization_id",org).select("id");button.disabled=false;
  if(error){msg.textContent="Kunde inte spara affären. Kontrollera behörigheten.";return}
  if(!data?.length){msg.textContent="Ingen affär ändrades.";return}
- await loadLeads();await loadStats();await loadSalesAssistant();
+ if(before&&before.pipeline_stage!==d.pipeline_stage){
+  const names={new:"Ny",contacted:"Kontaktad",meeting:"Möte",proposal:"Offert",won:"Vunnen",lost:"Förlorad"};
+  const {error:logError}=await db.from("crm_activities").insert({organization_id:org,lead_id:id,contact_id:before.contact_id||null,subject:"Affärsstatus ändrad: "+(d.title||before.title),details:"Affären flyttades från "+(names[before.pipeline_stage]||before.pipeline_stage)+" till "+(names[d.pipeline_stage]||d.pipeline_stage)+".",activity_type:"status_change",created_by:user.id});
+  if(logError)msg.textContent="Affären sparades, men statusändringen kunde inte loggas.";
+ }
+ await Promise.all([loadLeads(),loadStats(),loadSalesAssistant(),loadActivities()]);
 }
 async function saveLead(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;const {error}=await db.from("crm_leads").insert({...d,organization_id:org});setMsg("leadMsg",error?"Kunde inte spara affären.":"Affären sparades.");if(!error){f.reset();f.classList.add("hidden");await loadLeads();await loadStats();await loadSalesAssistant()}}
 async function updateLeadStage(id,stage){
@@ -422,11 +430,17 @@ async function loadTasks(){
 async function saveTaskEdit(e,id){
  e.preventDefault();const f=e.currentTarget,button=f.querySelector('button[type="submit"]'),msg=f.querySelector(".msg");
  const d=Object.fromEntries(new FormData(f));d.due_at=d.due_at?new Date(d.due_at).toISOString():null;
+ const {data:before}=await db.from("crm_tasks").select("title,task_status,contact_id,lead_id").eq("id",id).eq("organization_id",org).maybeSingle();
  button.disabled=true;msg.textContent="Sparar…";
  const {data,error}=await db.from("crm_tasks").update(d).eq("id",id).eq("organization_id",org).select("id");button.disabled=false;
  if(error){msg.textContent="Kunde inte spara uppgiften. Kontrollera behörigheten.";return}
  if(!data?.length){msg.textContent="Ingen uppgift ändrades.";return}
- await loadTasks();await loadStats();await loadSalesAssistant();
+ if(before&&before.task_status!==d.task_status){
+  const names={open:"Öppen",in_progress:"Pågår",done:"Klar",cancelled:"Avbruten"};
+  const {error:logError}=await db.from("crm_activities").insert({organization_id:org,contact_id:before.contact_id||null,lead_id:before.lead_id||null,subject:"Uppgiftsstatus ändrad: "+(d.title||before.title),details:"Uppgiften ändrades från "+(names[before.task_status]||before.task_status)+" till "+(names[d.task_status]||d.task_status)+".",activity_type:"status_change",created_by:user.id});
+  if(logError)msg.textContent="Uppgiften sparades, men statusändringen kunde inte loggas.";
+ }
+ await Promise.all([loadTasks(),loadStats(),loadSalesAssistant(),loadActivities()]);
 }
 async function saveTask(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.lead_id=d.lead_id||null;d.due_at=d.due_at?new Date(d.due_at).toISOString():null;const {error}=await db.from("crm_tasks").insert({...d,organization_id:org});setMsg("taskMsg",error?"Kunde inte spara uppgiften.":"Uppgiften sparades.");if(!error){f.reset();f.classList.add("hidden");await loadTasks();await loadStats();await loadSalesAssistant()}}
 async function completeTask(id){
@@ -485,6 +499,25 @@ function filterContactRows(query){
  });
 }
 
+async function sendPasswordReset(){
+ if(!db){setMsg("loginMsg","Inloggningstjänsten är inte tillgänglig just nu.");return;}
+ const email=$("email").value.trim();
+ if(!email){setMsg("loginMsg","Skriv din e-postadress ovan först, så skickar vi en återställningslänk.");$("email").focus();return;}
+ setMsg("loginMsg","Skickar återställningslänk…");
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/foretag.html"});
+ setMsg("loginMsg",error?"Kunde inte skicka länken. Kontrollera e-postadressen eller kontakta support.":"Om adressen finns registrerad skickas en länk för att välja nytt lösenord. Kontrollera även skräpposten.");
+}
+async function saveNewPassword(){
+ const password=$("newPassword").value,confirmPassword=$("confirmPassword").value;
+ if(password.length<10){setMsg("recoveryMsg","Lösenordet måste innehålla minst 10 tecken.");return;}
+ if(password!==confirmPassword){setMsg("recoveryMsg","Lösenorden matchar inte.");return;}
+ const {error}=await db.auth.updateUser({password});
+ if(error){setMsg("recoveryMsg","Kunde inte uppdatera lösenordet. Öppna den senaste återställningslänken och försök igen.");return;}
+ await db.auth.signOut();$("passwordRecovery").classList.add("hidden");setMsg("loginMsg","Ditt lösenord är uppdaterat. Logga in med det nya lösenordet.");$("password").value="";
+}
+db?.auth.onAuthStateChange((event)=>{
+ if(event==="PASSWORD_RECOVERY"){$("passwordRecovery").classList.remove("hidden");$("passwordRecovery").scrollIntoView({behavior:"smooth",block:"center"});}
+});
 async function startCheckout(){
  const btn=$("soloCheckoutBtn");
  if(!user||!org){setMsg("checkoutMsg","För att köpa Solo behöver du först logga in med ett aktiverat företagskonto.");setMsg("loginMsg","Logga in här först – därefter kan du starta Solo-abonnemanget.");$("login").scrollIntoView({behavior:"smooth",block:"center"});$("email").focus();return;}
