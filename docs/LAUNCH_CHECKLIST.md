@@ -26,7 +26,7 @@ Publik intresseanmälan är avsiktligt stängd. Ingen publik registrering eller 
 ## Kvarvarande tekniska kontroller före pilot
 
 - [ ] Testa med två separata företagskonton och två organisationer: konto A får aldrig läsa, ändra eller se konto B:s kontakter, affärer, aktiviteter eller uppgifter.
-- [ ] Testa rollerna owner, admin, member och viewer med riktiga testkonton.
+- [ ] Testa rollerna owner, admin, member och viewer med riktiga testkonton. Aktuell CRM-policy tillåter endast owner/admin; member/viewer ska inte ges CRM-åtkomst förrän rollspecifika RLS-policyer har införts och testats.
 - [ ] Testa administratörsinloggning, utloggning, lösenordsåterställning, e-postbekräftelse och sessionsutgång med riktiga testkonton. Gränssnitt för lösenordsåterställning finns, men e-postflödet är inte verifierat.
 - [ ] Aktivera MFA för administratörskontot där det stöds.
 - [ ] Testa de sju SECURITY INVOKER-admin-RPC:erna med både admin och vanligt konto. is_admin() är fortsatt SECURITY DEFINER eftersom den måste läsa adminroll utan rekursiv RLS; funktionen returnerar endast sant/falskt och anon saknar EXECUTE.
@@ -49,6 +49,7 @@ Publik intresseanmälan är avsiktligt stängd. Ingen publik registrering eller 
 - [ ] Leaked Password Protection är avstängt. Supabase dokumenterar att skyddet mot kända läckta lösenord kräver Pro-plan eller högre. Aktivera om planen redan stöder det; uppgradera inte utan kostnadsbeslut.
 - [ ] Security Advisor varnar för åtta SECURITY DEFINER-funktioner som kan anropas av authenticated. Funktionerna är avsedda för adminflödet och innehåller admin-kontroller. De ska testas med vanligt konto och dokumenteras; varningen är inte ett bevis på sårbarhet men får inte ignoreras.
 - [ ] `public_intake_rate_limits` har RLS och saknar policyer/klientbehörigheter avsiktligt. Endast server-side service role ska använda tabellen.
+- [ ] Security Advisor flaggar även `stripe_webhook_events` för RLS utan policy. Detta är avsiktligt: aktuell privilegiekontroll visar endast `service_role` har tabellbehörighet; `anon` och `authenticated` saknar åtkomst. Kontrollera detta igen om webhook-arkitekturen ändras.
 
 ## GDPR och juridik – blockerar publik registrering
 
