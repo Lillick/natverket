@@ -93,9 +93,9 @@ async function loadTraining(){const {data}=await db.from("training_materials").s
 
 async function loadPeopleInputs(){
  const [a,s,p]=await Promise.all([
-  db.from("employee_availability").select("available_from,available_to,availability_kind,status,employee_profiles(full_name)").eq("organization_id",org).order("available_from"),
-  db.from("employee_suggestions").select("title,category,status,employee_profiles(full_name)").eq("organization_id",org).order("created_at",{ascending:false}),
-  db.from("employee_development_plans").select("title,desired_skills,status,target_date,employee_profiles(full_name)").eq("organization_id",org).order("created_at",{ascending:false})
+  db.from("employee_availability").select("id,available_from,available_to,availability_kind,status,employee_profiles(full_name)").eq("organization_id",org).order("available_from"),
+  db.from("employee_suggestions").select("id,title,category,status,employee_profiles(full_name)").eq("organization_id",org).order("created_at",{ascending:false}),
+  db.from("employee_development_plans").select("id,title,desired_skills,status,target_date,employee_profiles(full_name)").eq("organization_id",org).order("created_at",{ascending:false})
  ]);
  $("availabilityTable").innerHTML=table(["Medarbetare","Tillgänglig","Typ","Status"],(a.data||[]).map(x=>[esc(x.employee_profiles?.full_name),dt(x.available_from)+" – "+dt(x.available_to),esc(x.availability_kind),esc(x.status)+' <button class="alt" onclick="setAvailabilityStatus(\''+x.id+'\',\'offered\')">Markera erbjuden</button>']));
  $("suggestionsTable").innerHTML=table(["Medarbetare","Förslag","Kategori","Status"],(s.data||[]).map(x=>[esc(x.employee_profiles?.full_name),esc(x.title),esc(x.category),esc(x.status)+' <button class="alt" onclick="setSuggestionStatus(\''+x.id+'\',\'under_review\')">Ta upp</button> <button class="alt" onclick="replySuggestion(\''+x.id+'\')">Svara</button>']));
