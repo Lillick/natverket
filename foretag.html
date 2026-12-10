@@ -373,7 +373,14 @@ async function saveContactEdit(e,id){
  if(!data?.length){msg.textContent="Ingen kontakt ändrades. Kontrollera att kontakten fortfarande finns.";return}
  await loadContacts();
 }
-async function saveContact(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const {error}=await db.from("crm_contacts").insert({...d,organization_id:org});setMsg("contactMsg",error?"Kunde inte spara kontakten.":"Kontakten sparades.");if(!error){f.reset();f.classList.add("hidden");await loadContacts();await loadStats()}}
+async function saveContact(e){
+ e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));
+ const {data:created,error}=await db.from("crm_contacts").insert({...d,organization_id:org}).select("id,full_name").single();
+ if(error){setMsg("contactMsg","Kunde inte spara kontakten.");return;}
+ const {error:logError}=await db.from("crm_activities").insert({organization_id:org,contact_id:created.id,subject:"Ny kontakt skapad: "+created.full_name,details:"Kontakten lades till i kundregistret.",activity_type:"note",created_by:user.id});
+ setMsg("contactMsg",logError?"Kontakten sparades, men kunde inte läggas i aktivitetsloggen.":"Kontakten sparades.");
+ f.reset();f.classList.add("hidden");await Promise.all([loadContacts(),loadStats(),loadActivities()]);
+}
 function localDateTime(value){
  if(!value)return "";
  const d=new Date(value);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
@@ -407,7 +414,14 @@ async function saveLeadEdit(e,id){
  }
  await Promise.all([loadLeads(),loadStats(),loadSalesAssistant(),loadActivities()]);
 }
-async function saveLead(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;const {error}=await db.from("crm_leads").insert({...d,organization_id:org});setMsg("leadMsg",error?"Kunde inte spara affären.":"Affären sparades.");if(!error){f.reset();f.classList.add("hidden");await loadLeads();await loadStats();await loadSalesAssistant()}}
+async function saveLead(e){
+ e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;
+ const {data:created,error}=await db.from("crm_leads").insert({...d,organization_id:org}).select("id,title,contact_id").single();
+ if(error){setMsg("leadMsg","Kunde inte spara affären.");return;}
+ const {error:logError}=await db.from("crm_activities").insert({organization_id:org,lead_id:created.id,contact_id:created.contact_id||null,subject:"Ny affär skapad: "+created.title,details:"Affärsmöjligheten lades till i pipelinen.",activity_type:"note",created_by:user.id});
+ setMsg("leadMsg",logError?"Affären sparades, men kunde inte läggas i aktivitetsloggen.":"Affären sparades.");
+ f.reset();f.classList.add("hidden");await Promise.all([loadLeads(),loadStats(),loadSalesAssistant(),loadActivities()]);
+}
 async function updateLeadStage(id,stage){
  const lead=assistantLeadCache[id]||{};
  const {error}=await db.from("crm_leads").update({pipeline_stage:stage}).eq("id",id).eq("organization_id",org);
@@ -442,7 +456,14 @@ async function saveTaskEdit(e,id){
  }
  await Promise.all([loadTasks(),loadStats(),loadSalesAssistant(),loadActivities()]);
 }
-async function saveTask(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.lead_id=d.lead_id||null;d.due_at=d.due_at?new Date(d.due_at).toISOString():null;const {error}=await db.from("crm_tasks").insert({...d,organization_id:org});setMsg("taskMsg",error?"Kunde inte spara uppgiften.":"Uppgiften sparades.");if(!error){f.reset();f.classList.add("hidden");await loadTasks();await loadStats();await loadSalesAssistant()}}
+async function saveTask(e){
+ e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.lead_id=d.lead_id||null;d.due_at=d.due_at?new Date(d.due_at).toISOString():null;
+ const {data:created,error}=await db.from("crm_tasks").insert({...d,organization_id:org}).select("id,title,contact_id,lead_id").single();
+ if(error){setMsg("taskMsg","Kunde inte spara uppgiften.");return;}
+ const {error:logError}=await db.from("crm_activities").insert({organization_id:org,contact_id:created.contact_id||null,lead_id:created.lead_id||null,subject:"Ny uppgift skapad: "+created.title,details:"En ny uppgift lades till i arbetslistan.",activity_type:"note",created_by:user.id});
+ setMsg("taskMsg",logError?"Uppgiften sparades, men kunde inte läggas i aktivitetsloggen.":"Uppgiften sparades.");
+ f.reset();f.classList.add("hidden");await Promise.all([loadTasks(),loadStats(),loadSalesAssistant(),loadActivities()]);
+}
 async function completeTask(id){
  const {data:task,error:readError}=await db.from("crm_tasks").select("id,title,contact_id,lead_id").eq("id",id).eq("organization_id",org).maybeSingle();
  if(readError||!task){setMsg("globalMsg","Kunde inte hitta uppgiften. Uppdatera sidan och försök igen.");return;}
