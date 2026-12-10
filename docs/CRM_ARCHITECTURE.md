@@ -16,6 +16,7 @@ NÄTVERKET PRO är en företagsarbetsyta i samma plattform som marknadsplatsen. 
 - `anon` saknar tabellåtkomst.
 - Inloggade användare ser bara organisationer där de har en aktiv medlemsrad.
 - Medlemmar kan arbeta med företagets CRM-poster. Viewer är skrivskyddad.
+- Företagsytan visar aktiv roll. Owner/admin får abonnemangshantering; member kan arbeta i CRM; viewer får ett skrivskyddat gränssnitt. Databasens RLS är fortsatt den faktiska säkerhetsgränsen.
 - Endast plattformsadministratör kan skapa organisationer och medlemskap.
 - Referenser mellan kontakter, affärer och uppgifter begränsas till samma organisation med sammansatta foreign keys.
 - Aktivitetsloggen är append-only för vanliga företagsanvändare.
