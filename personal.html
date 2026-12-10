@@ -5,7 +5,7 @@
 </style></head><body>
 <header><div class="brand">NÄTVERKET <small style="display:block;letter-spacing:0;font-weight:500">PRO · Personal & arbetsledning</small></div><a href="/foretag.html" style="color:#d6e8ef">Till CRM</a></header>
 <main>
-<section id="login" class="panel" style="max-width:500px;margin:8vh auto"><h1>Personalportalen</h1><p class="muted">Personlig inloggning för chefer och medarbetare.</p><label>E-post</label><input id="email" type="email" autocomplete="username"><label>Lösenord</label><input id="password" type="password" autocomplete="current-password"><p><button id="loginBtn" onclick="login()">Logga in</button></p><div id="loginMsg" class="msg"></div></section>
+<section id="login" class="panel" style="max-width:500px;margin:8vh auto"><h1>Personalportalen</h1><p class="muted">Personlig inloggning för chefer och medarbetare.</p><label>E-post</label><input id="email" type="email" autocomplete="username"><label>Lösenord</label><input id="password" type="password" autocomplete="current-password"><p><button id="loginBtn" onclick="login()">Logga in</button> <button type="button" class="alt" onclick="sendPasswordReset()">Glömt lösenord?</button></p><div id="loginMsg" class="msg" role="status" aria-live="polite"></div><section id="passwordRecovery" class="notice hidden"><h3>Välj ett nytt lösenord</h3><label>Nytt lösenord</label><input id="newPassword" type="password" minlength="10" autocomplete="new-password"><label>Upprepa lösenordet</label><input id="confirmPassword" type="password" minlength="10" autocomplete="new-password"><button type="button" onclick="saveNewPassword()">Spara nytt lösenord</button><div id="recoveryMsg" class="msg"></div></section></section>
 <section id="app" class="hidden">
 <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><div class="pill">PERSONALPORTAL</div><h1 id="orgName" style="margin:6px 0">Arbetsplats</h1><p class="muted" id="welcome">Välkommen</p></div><button class="alt" onclick="logout()">Logga ut</button></div></div>
 <div id="deviceGate" class="panel hidden"><h2>Den här enheten väntar på godkännande</h2><p>Din chef behöver godkänna den här enheten innan du kan se schema och arbetsuppgifter. Använd ditt eget konto och din egen enhet.</p><div id="deviceStatus" class="msg"></div></div>
@@ -39,6 +39,22 @@ const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g
 const dt=s=>s?new Date(s).toLocaleString("sv-SE"):"—";
 function msg(id,s){$(id).textContent=s||""}
 async function login(){ $("loginBtn").disabled=true;const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){msg("loginMsg","Kontrollera e-post och lösenord.");return}user=data.user;await boot()}
+async function sendPasswordReset(){
+ const email=$("email").value.trim();
+ if(!email){msg("loginMsg","Skriv din e-postadress först.");$("email").focus();return;}
+ msg("loginMsg","Skickar återställningslänk…");
+ const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/personal.html"});
+ msg("loginMsg",error?"Kunde inte skicka länken. Kontrollera adressen eller kontakta support.":"Om adressen finns registrerad skickas en länk. Kontrollera även skräpposten.");
+}
+async function saveNewPassword(){
+ const password=$("newPassword").value,confirmPassword=$("confirmPassword").value;
+ if(password.length<10){msg("recoveryMsg","Lösenordet måste innehålla minst 10 tecken.");return;}
+ if(password!==confirmPassword){msg("recoveryMsg","Lösenorden matchar inte.");return;}
+ const {error}=await db.auth.updateUser({password});
+ if(error){msg("recoveryMsg","Kunde inte uppdatera lösenordet. Öppna den senaste återställningslänken och försök igen.");return;}
+ await db.auth.signOut();$("passwordRecovery").classList.add("hidden");msg("loginMsg","Lösenordet är uppdaterat. Logga in med det nya lösenordet.");
+}
+db.auth.onAuthStateChange(event=>{if(event==="PASSWORD_RECOVERY"){$("passwordRecovery").classList.remove("hidden");$("passwordRecovery").scrollIntoView({behavior:"smooth",block:"center"});}});
 async function logout(){await db.auth.signOut();location.reload()}
 function tab(n,b){document.querySelectorAll('#managerArea section[id^="p-"],#employeeArea section[id^="p-"]').forEach(x=>x.classList.add("hidden"));$("p-"+n).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active")}
 async function boot(){
