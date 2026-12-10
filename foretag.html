@@ -374,10 +374,10 @@ async function saveLeadEdit(e,id){
  const {data,error}=await db.from("crm_leads").update(d).eq("id",id).eq("organization_id",org).select("id");button.disabled=false;
  if(error){msg.textContent="Kunde inte spara affären. Kontrollera behörigheten.";return}
  if(!data?.length){msg.textContent="Ingen affär ändrades.";return}
- await loadLeads();await loadStats();
+ await loadLeads();await loadStats();await loadSalesAssistant();
 }
-async function saveLead(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;const {error}=await db.from("crm_leads").insert({...d,organization_id:org});setMsg("leadMsg",error?"Kunde inte spara affären.":"Affären sparades.");if(!error){f.reset();f.classList.add("hidden");await loadLeads();await loadStats()}}
-async function updateLeadStage(id,stage){const {error}=await db.from("crm_leads").update({pipeline_stage:stage}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte ändra affärens status.");else{await loadLeads();await loadStats()}}
+async function saveLead(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;const {error}=await db.from("crm_leads").insert({...d,organization_id:org});setMsg("leadMsg",error?"Kunde inte spara affären.":"Affären sparades.");if(!error){f.reset();f.classList.add("hidden");await loadLeads();await loadStats();await loadSalesAssistant()}}
+async function updateLeadStage(id,stage){const {error}=await db.from("crm_leads").update({pipeline_stage:stage}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte ändra affärens status.");else{await loadLeads();await loadStats();await loadSalesAssistant()}}
 async function loadTasks(){
  const {data,error}=await db.from("crm_tasks").select("id,title,description,due_at,task_status,created_at").eq("organization_id",org).order("due_at",{ascending:true,nullsFirst:false}).limit(200);
  if(error){$("tasksTable").textContent="Kunde inte läsa uppgifter.";return}
@@ -393,9 +393,9 @@ async function saveTaskEdit(e,id){
  const {data,error}=await db.from("crm_tasks").update(d).eq("id",id).eq("organization_id",org).select("id");button.disabled=false;
  if(error){msg.textContent="Kunde inte spara uppgiften. Kontrollera behörigheten.";return}
  if(!data?.length){msg.textContent="Ingen uppgift ändrades.";return}
- await loadTasks();await loadStats();
+ await loadTasks();await loadStats();await loadSalesAssistant();
 }
-async function saveTask(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.due_at=d.due_at?new Date(d.due_at).toISOString():null;const {error}=await db.from("crm_tasks").insert({...d,organization_id:org});setMsg("taskMsg",error?"Kunde inte spara uppgiften.":"Uppgiften sparades.");if(!error){f.reset();f.classList.add("hidden");await loadTasks();await loadStats()}}
+async function saveTask(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.due_at=d.due_at?new Date(d.due_at).toISOString():null;const {error}=await db.from("crm_tasks").insert({...d,organization_id:org});setMsg("taskMsg",error?"Kunde inte spara uppgiften.":"Uppgiften sparades.");if(!error){f.reset();f.classList.add("hidden");await loadTasks();await loadStats();await loadSalesAssistant()}}
 async function completeTask(id){const {error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte uppdatera uppgiften.");else{await refreshAll()}}
 async function deleteRecord(tableName,id,label){
  if(!org||!["crm_contacts","crm_leads","crm_tasks"].includes(tableName))return;
