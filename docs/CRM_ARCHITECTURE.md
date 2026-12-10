@@ -24,11 +24,13 @@ NÄTVERKET PRO är en företagsarbetsyta i samma plattform som marknadsplatsen. 
 - Företagsytan har inloggning men ingen öppen registrering.
 - Företagskonto och medlemskap måste provisioneras manuellt av plattformsadministratör innan användaren kan logga in.
 - Endast ett företagsutrymme per användare stöds i första gränssnittet.
-- Inga e-postutskick, betalningar, abonnemang eller externa integrationer är aktiverade.
+- CRM-grunden omfattar kontaktregister, affärspipeline, uppgifter, aktivitetslogg, regelbaserade uppföljningsförslag och CSV-export.
+- Lösenordsåterställning finns i gränssnittet men måste verifieras med konfigurerad Supabase Auth Redirect URL och riktig e-postleverans.
+- Stripe Checkout och kundportal är endast konfigurerade i testläge. Livebetalningar, skarp prisaktivering och publik försäljning är inte godkända.
 - Dataisolering är verifierad på policy- och privilegienivå, men ska även testas med två separata företagskonton före extern pilot.
 
 ## Planerade nästa steg
 1. Lägg till en säker administratörsfunktion för att godkänna företagsintresse och bjuda in företagskontakter.
 2. Testa två organisationer med separata konton och verifiera att ingen data läcker mellan dem.
-3. Lägg till export, redigering, arkivering och bättre sök/filter.
+3. CSV-export, redigering och grundläggande sök/filter finns. Arkivering, fullständig dataexport och återställning behöver planeras och testas.
 4. Först efter pilot: besluta om gratisnivå, PRO-abonnemang och eventuella betalningar.
