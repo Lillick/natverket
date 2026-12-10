@@ -17,9 +17,9 @@ label{display:block;font-size:13px;font-weight:700;color:#40566c;margin:10px 0 5
 input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ccd8e3;border-radius:9px;background:white;color:var(--ink);font:inherit}textarea{min-height:82px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{background:#f6f9fb;border:1px solid #e3ebf0;border-radius:12px;padding:15px;color:var(--muted);font-size:13px}.stat b{display:block;font-size:28px;color:var(--navy);line-height:1.2}
 .tabs{display:flex;gap:7px;overflow:auto;padding:7px;background:#e8eff4;border-radius:12px;margin-bottom:16px}.tabs button{white-space:nowrap}.tabs button.active{background:#087f78}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}.scroll{overflow:auto;border:1px solid #e5edf2;border-radius:10px}table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #e7edf2;vertical-align:top}th{background:#f5f8fa;color:#40566c}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.row>div{min-width:0;max-width:100%}.hidden{display:none!important}.scroll{display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;overflow-x:auto;border:1px solid #e5edf2;border-radius:10px}table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #e7edf2;vertical-align:top}th{background:#f5f8fa;color:#40566c}
 .note{background:#eef8f7;border:1px solid #d0ece8;border-radius:11px;padding:13px 15px;color:#315d5a;font-size:13px}.msg{font-weight:650;color:#087f78;min-height:22px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:1fr}main{margin:18px auto}.panel{padding:16px}header{padding:15px 17px}}
+@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:minmax(0,1fr)}main{margin:18px auto}.panel{padding:16px}header{padding:15px 17px}}
 
 /* NÄTVERKET PRO – polished SaaS workspace */
 :root{--navy:#101d35;--navy2:#1b3152;--teal:#13b8a6;--bg:#f4f7fb;--line:#dfe7ef}
@@ -188,7 +188,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
  <div id="assistantRecommendations" class="assistant-list"><div class="assistant-empty">Hämtar rekommendationer…</div></div>
  <p style="font-size:11px;margin:12px 0 0">Första versionen använder tydliga regler på dina egna CRM-poster. Den skickar inga meddelanden eller kontaktar kunder automatiskt.</p>
 </div>
-<h2>Försäljningspipeline</h2><div id="pipelineSummary" class="pipeline-grid" aria-live="polite"></div><h2 style="margin-top:24px">Din arbetsöversikt</h2><div class="row"><div><h3>Senaste affärsmöjligheter</h3><div id="recentLeads" class="scroll"></div></div><div><h3>Nästa uppgifter</h3><div id="nextTasks" class="scroll"></div></div></div>
+<h2>Försäljningspipeline</h2><div id="pipelineSummary" class="pipeline-grid" aria-live="polite"></div><h2 style="margin-top:24px">Din arbetsöversikt</h2><div class="row overview-columns"><div><h3>Senaste affärsmöjligheter</h3><div id="recentLeads" class="scroll"></div></div><div><h3>Nästa uppgifter</h3><div id="nextTasks" class="scroll"></div></div></div>
 <div class="note" style="margin-top:16px"><b>Din arbetsdag i fokus.</b><br>Följ kundrelationer, affärsmöjligheter och uppgifter – och samla nästa steg på ett ställe. Börja i översikten och använd flikarna för att arbeta vidare.</div>
 </section>
 <section id="tab-contacts" class="panel hidden">
