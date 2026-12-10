@@ -96,6 +96,10 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 .pipeline-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0 20px}.pipeline-card{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px solid #dfe8ee;border-radius:13px;background:linear-gradient(145deg,#fff,#f6fafb)}.pipeline-card span{font-size:11px;color:#607286;font-weight:750}.pipeline-card strong{font-size:25px;color:#10243b}.pipeline-card small{font-size:11px;color:#087f78;font-weight:800}@media(max-width:850px){.pipeline-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:460px){.pipeline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
  .assistant-empty{padding:16px;border:1px dashed #cbdedb;border-radius:12px;color:#526b70;background:#fff}
  @media(max-width:620px){.assistant-item{align-items:flex-start;flex-direction:column}.assistant-item button{width:100%}}
+
+.role-badge{display:inline-flex;align-items:center;margin-top:3px;padding:4px 9px;border-radius:20px;background:#e8f7f4;color:#087f78;font-size:11px;font-weight:850;letter-spacing:.3px}
+body.read-only #workspace form,body.read-only #workspace details,body.read-only #workspace button[onclick*="toggleForm"],body.read-only #workspace button[onclick*="completeTask"],body.read-only #workspace button[onclick*="deleteRecord"],body.read-only #workspace button[onclick*="addAssistantTask"],body.read-only #workspace select[onchange*="updateLeadStage"]{display:none!important}
+body.non-admin #workspace button[onclick*="openBillingPortal"]{display:none!important}
 </style>
 </head>
 <body>
@@ -168,7 +172,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 
 <section id="workspace" class="hidden">
 <div class="panel">
-<div class="topline"><div><div style="font-size:12px;letter-spacing:1.6px;color:#087f78;font-weight:800">FÖRETAGETS ARBETSPLATS</div><h1 id="orgName" style="margin:5px 0">NÄTVERKET PRO</h1><p style="margin:0">Håll koll på relationer, nya affärer och det som behöver följas upp.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="openBillingPortal()">Hantera abonnemang</button><button class="secondary" onclick="logout()">Logga ut</button></div></div>
+<div class="topline"><div><div style="font-size:12px;letter-spacing:1.6px;color:#087f78;font-weight:800">FÖRETAGETS ARBETSPLATS</div><h1 id="orgName" style="margin:5px 0">NÄTVERKET PRO</h1><div id="roleBadge" class="role-badge" aria-live="polite"></div><p style="margin:0">Håll koll på relationer, nya affärer och det som behöver följas upp.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary" onclick="openBillingPortal()">Hantera abonnemang</button><button class="secondary" onclick="logout()">Logga ut</button></div></div>
 </div>
 <div class="grid" style="margin-bottom:16px">
 <div class="stat"><b id="statContacts">0</b>Kontakter</div><div class="stat"><b id="statLeads">0</b>Affärsmöjligheter</div><div class="stat"><b id="statTasks">0</b>Öppna uppgifter</div><div class="stat"><b id="statValue">0 kr</b>Potentiellt affärsvärde</div>
@@ -218,7 +222,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 const SUPABASE_URL="https://xocavmntkdwwukcrrzml.supabase.co";
 const SUPABASE_KEY="sb_publishable_2iLhLhJ2I2gwHmLOYQg_LQ_VRsICg3D";
 const db=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
-let user=null,org=null;
+let user=null,org=null,memberRole=null;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=value=>new Intl.NumberFormat("sv-SE",{style:"currency",currency:"SEK",maximumFractionDigits:0}).format(Number(value)||0);
@@ -261,13 +265,22 @@ window.__natverketLoginClick = event => {
 };
 const loginButton=$("loginBtn");
 if(loginButton){loginButton.addEventListener("click",window.__natverketLoginClick);}
+function applyRolePermissions(){
+ const roleNames={owner:"Ägare",admin:"Administratör",member:"Medlem",viewer:"Läsbehörighet"};
+ document.body.classList.toggle("read-only",memberRole==="viewer");
+ document.body.classList.toggle("non-admin",!["owner","admin"].includes(memberRole));
+ const badge=$("roleBadge");
+ if(badge)badge.textContent=roleNames[memberRole]||"Företagskonto";
+}
 async function loadMembership(){
  const {data,error}=await db.from("organization_memberships").select("organization_id,member_role,tenant_organizations(display_name,subscription_plan,subscription_status)").eq("user_id",user.id).eq("status","active");
  if(error){setMsg("loginMsg","Kunde inte läsa företagsbehörigheten. Kontakta NÄTVERKET.");return}
  if(!data?.length){await db.auth.signOut();setMsg("loginMsg","Kontot har ännu inget aktivt företagsutrymme. Kontakta NÄTVERKET.");return}
  if(data.length>1){setMsg("loginMsg","Kontot har fler än ett företagsutrymme. Kontakta supporten så väljer vi rätt arbetsyta.");await db.auth.signOut();return}
- if(!["owner","admin"].includes(data[0].member_role)){location.href="/personal.html";return}
+ memberRole=data[0].member_role;
+ if(!["owner","admin","member","viewer"].includes(memberRole)){await db.auth.signOut();setMsg("loginMsg","Kontot har en okänd företagsroll. Kontakta supporten.");return;}
  org=data[0].organization_id;
+ applyRolePermissions();
  const company=data[0].tenant_organizations||{};
  const isPro=company.subscription_plan==="pro" && company.subscription_status==="active";
  $("orgName").textContent=company.display_name||"Företagets arbetsyta";
