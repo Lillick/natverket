@@ -197,11 +197,26 @@ const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;
 const money=value=>new Intl.NumberFormat("sv-SE",{style:"currency",currency:"SEK",maximumFractionDigits:0}).format(Number(value)||0);
 function setMsg(id,text){$(id).textContent=text||""}
 async function login(){
- const btn=$("loginBtn");btn.disabled=true;setMsg("loginMsg","Loggar in…");
- const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- btn.disabled=false;
- if(error){setMsg("loginMsg","Kunde inte logga in. Kontrollera e-post och lösenord.");return}
- user=data.user;await loadMembership();
+ const btn=$("loginBtn");
+ if(btn.disabled)return;
+ btn.disabled=true;
+ const originalText=btn.textContent;
+ btn.textContent="Loggar in…";
+ setMsg("loginMsg","Ansluter till säker inloggning…");
+ try{
+  if(!window.supabase?.createClient){throw new Error("Inloggningstjänsten kunde inte laddas. Ladda om sidan och försök igen.");}
+  const timeout=new Promise((_,reject)=>setTimeout(()=>reject(new Error("Anslutningen tog för lång tid. Kontrollera internetanslutningen och försök igen.")),15000));
+  const result=await Promise.race([db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value}),timeout]);
+  if(result.error){setMsg("loginMsg",result.error.message||"Inloggningen misslyckades. Kontrollera e-post och lösenord.");return}
+  user=result.data.user;
+  await loadMembership();
+ }catch(error){
+  console.error("NÄTVERKET PRO login error:",error);
+  setMsg("loginMsg",error?.message||"Ett tekniskt fel uppstod vid inloggningen. Försök igen.");
+ }finally{
+  btn.disabled=false;
+  btn.textContent=originalText;
+ }
 }
 async function loadMembership(){
  const {data,error}=await db.from("organization_memberships").select("organization_id,member_role,tenant_organizations(display_name,subscription_plan,subscription_status)").eq("user_id",user.id).eq("status","active");
