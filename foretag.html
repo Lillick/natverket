@@ -222,7 +222,7 @@ body.non-admin #workspace button[onclick*="openBillingPortal"]{display:none!impo
 <label for="taskSearch">Sök bland uppgifter</label><input id="taskSearch" type="search" placeholder="Sök uppgift eller beskrivning…" oninput="filterTaskList()"><div id="tasksTable" class="scroll"></div>
 </section>
 <section id="tab-activities" class="panel hidden">
-<div class="topline"><h2>Aktivitetslogg</h2><button type="button" class="secondary" onclick="exportCrmCsv('activities')">Exportera CSV</button></div><form onsubmit="saveActivity(event)"><label>Rubrik *</label><input name="subject" required maxlength="180" placeholder="Ex. Ringde kunden"><div class="row"><div><label>Koppla kontakt (valfritt)</label><select name="contact_id" id="activityContactSelect"><option value="">Ingen kopplad kontakt</option></select></div><div><label>Koppla affär (valfritt)</label><select name="lead_id" id="activityLeadSelect"><option value="">Ingen kopplad affär</option></select></div></div><div class="row"><div><label>Typ</label><select name="activity_type"><option value="note">Anteckning</option><option value="call">Telefonsamtal</option><option value="email">E-post</option><option value="meeting">Möte</option></select></div><div><label>Detaljer</label><input name="details" maxlength="2000" placeholder="Kort sammanfattning"></div></div><button type="submit">Lägg till aktivitet</button><span id="activityMsg" class="msg"></span></form><div id="activitiesTable" class="scroll" style="margin-top:16px"></div>
+<div class="topline"><h2>Aktivitetslogg</h2><button type="button" class="secondary" onclick="exportCrmCsv('activities')">Exportera CSV</button></div><form onsubmit="saveActivity(event)"><label>Rubrik *</label><input name="subject" required maxlength="180" placeholder="Ex. Ringde kunden"><div class="row"><div><label>Koppla kontakt (valfritt)</label><select name="contact_id" id="activityContactSelect"><option value="">Ingen kopplad kontakt</option></select></div><div><label>Koppla affär (valfritt)</label><select name="lead_id" id="activityLeadSelect"><option value="">Ingen kopplad affär</option></select></div></div><div class="row"><div><label>Typ</label><select name="activity_type"><option value="note">Anteckning</option><option value="call">Telefonsamtal</option><option value="email">E-post</option><option value="meeting">Möte</option></select></div><div><label>Detaljer</label><input name="details" maxlength="2000" placeholder="Kort sammanfattning"></div></div><button type="submit">Lägg till aktivitet</button><span id="activityMsg" class="msg"></span></form><div class="row" style="margin-top:14px"><div><label for="activitySearch">Sök i aktivitetsloggen</label><input id="activitySearch" type="search" placeholder="Sök rubrik, anteckning eller koppling…" oninput="filterActivities()"></div><div><label for="activityTypeFilter">Visa aktivitetstyp</label><select id="activityTypeFilter" onchange="filterActivities()"><option value="all">Alla typer</option><option value="note">Anteckningar</option><option value="call">Telefonsamtal</option><option value="email">E-post</option><option value="meeting">Möten</option><option value="status_change">Statusändringar</option></select></div></div><p id="activityCount" class="msg" aria-live="polite"></p><div id="activitiesTable" class="scroll" style="margin-top:16px"></div>
 </section>
 <div id="globalMsg" class="msg" role="status"></div>
 </section>
@@ -548,6 +548,15 @@ async function deleteRecord(tableName,id,label){
  setMsg("globalMsg","Posten har tagits bort.");
  await refreshAll();
 }
+function filterActivities(){
+ const q=String($("activitySearch")?.value||"").trim().toLocaleLowerCase("sv"),type=$("activityTypeFilter")?.value||"all";
+ let visible=0,total=0;
+ document.querySelectorAll("#activitiesTable tbody tr").forEach(row=>{
+  total++;const textMatch=!q||row.textContent.toLocaleLowerCase("sv").includes(q),typeMatch=type==="all"||row.dataset.activityType===type;
+  row.hidden=!(textMatch&&typeMatch);if(!row.hidden)visible++;
+ });
+ $("activityCount").textContent=visible+" av "+total+" aktiviteter visas (senaste 100).";
+}
 async function loadActivities(){
  const {data,error}=await db.from("crm_activities").select("id,subject,details,activity_type,created_at,contact_id,lead_id").eq("organization_id",org).order("created_at",{ascending:false}).limit(100);
  if(error){$("activitiesTable").textContent="Kunde inte läsa aktivitetsloggen.";return}
@@ -561,8 +570,9 @@ async function loadActivities(){
  $("activitiesTable").innerHTML=table(["Aktivitet","Koppling","Typ","Datum"],(data||[]).map(x=>{
   const contact=contacts[x.contact_id],lead=leads[x.lead_id];
   const links=[contact?contact.full_name+(contact.company_name?" · "+contact.company_name:""):null,lead?lead.title:null].filter(Boolean).map(esc).join("<br>");
-  return '<tr><td><b>'+esc(x.subject)+'</b><br>'+esc(x.details)+'</td><td>'+(links||"—")+'</td><td>'+esc(types[x.activity_type]||"Övrigt")+'</td><td>'+new Date(x.created_at).toLocaleString("sv-SE")+'</td></tr>';
+  return '<tr data-activity-type="'+esc(x.activity_type)+'"><td><b>'+esc(x.subject)+'</b><br>'+esc(x.details)+'</td><td>'+(links||"—")+'</td><td>'+esc(types[x.activity_type]||"Övrigt")+'</td><td>'+new Date(x.created_at).toLocaleString("sv-SE")+'</td></tr>';
  }));
+ filterActivities();
 }
 async function saveActivity(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.lead_id=d.lead_id||null;const {error}=await db.from("crm_activities").insert({...d,organization_id:org,created_by:user.id});setMsg("activityMsg",error?"Kunde inte spara aktiviteten.":"Aktiviteten sparades.");if(!error){f.reset();await loadActivities()}}
 function filterContactRows(query){
