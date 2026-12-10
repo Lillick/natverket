@@ -84,6 +84,17 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 @media(max-width:620px){.pro-price-grid,.pro-roadmap{grid-template-columns:1fr}.pro-price-card.featured{transform:none}.pro-offer{margin:26px auto 40px}}
 
 #contactSearch{max-width:520px;margin:6px 0 16px}
+ .sales-assistant{border:1px solid #cfe8e3;background:linear-gradient(135deg,#f3fbf9,#fff);border-radius:16px;padding:20px;margin:0 0 18px}
+ .sales-assistant-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+ .sales-assistant-kicker{font-size:11px;letter-spacing:1.2px;font-weight:900;color:#087f78}
+ .assistant-list{display:grid;gap:10px;margin-top:14px}
+ .assistant-item{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px;background:#fff;border:1px solid #e1eaef;border-radius:12px}
+ .assistant-item p{margin:4px 0 0;font-size:13px}
+ .assistant-item button{white-space:nowrap}
+ .assistant-priority{display:inline-flex;font-size:10px;font-weight:850;letter-spacing:.6px;padding:4px 8px;border-radius:20px;background:#fff1d6;color:#805400;margin-bottom:4px}
+ .assistant-priority.normal{background:#e8f4f2;color:#087f78}
+ .assistant-empty{padding:16px;border:1px dashed #cbdedb;border-radius:12px;color:#526b70;background:#fff}
+ @media(max-width:620px){.assistant-item{align-items:flex-start;flex-direction:column}.assistant-item button{width:100%}}
 </style>
 </head>
 <body>
@@ -167,6 +178,15 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 <button data-tab="activities" onclick="showTab('activities',this)">Aktiviteter</button>
 </div>
 <section id="tab-overview" class="panel">
+<div class="sales-assistant">
+ <div class="sales-assistant-head">
+  <div><div class="sales-assistant-kicker">NÄTVERKET PRO · SMART SÄLJSTÖD</div><h2 style="margin:5px 0 4px">Dagens rekommendationer</h2><p style="margin:0">Hjälp att prioritera uppföljningar utifrån dina affärer och uppgifter.</p></div>
+  <button type="button" class="secondary" onclick="loadSalesAssistant()">Uppdatera tips</button>
+ </div>
+ <div id="assistantSummary" class="msg" style="margin-top:12px" aria-live="polite">Analyserar företagets arbetslista…</div>
+ <div id="assistantRecommendations" class="assistant-list"><div class="assistant-empty">Hämtar rekommendationer…</div></div>
+ <p style="font-size:11px;margin:12px 0 0">Första versionen använder tydliga regler på dina egna CRM-poster. Den skickar inga meddelanden eller kontaktar kunder automatiskt.</p>
+</div>
 <h2>Din arbetsöversikt</h2><div class="row"><div><h3>Senaste affärsmöjligheter</h3><div id="recentLeads" class="scroll"></div></div><div><h3>Nästa uppgifter</h3><div id="nextTasks" class="scroll"></div></div></div>
 <div class="note" style="margin-top:16px"><b>Din arbetsdag i fokus.</b><br>Följ kundrelationer, affärsmöjligheter och uppgifter – och samla nästa steg på ett ställe. Börja i översikten och använd flikarna för att arbeta vidare.</div>
 </section>
@@ -244,7 +264,67 @@ async function logout(){await db.auth.signOut();user=null;org=null;location.relo
 function showTab(name,button){document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add("hidden"));$("tab-"+name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));button.classList.add("active")}
 function toggleForm(id){$(id).classList.toggle("hidden")}
 function table(headers,rows){if(!rows.length)return '<p style="padding:14px;color:#63758a">Inget att visa ännu. Lägg till din första post.</p>';return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>'}
-async function refreshAll(){await Promise.all([loadStats(),loadContacts(),loadLeads(),loadTasks(),loadActivities()])}
+async function refreshAll(){await Promise.all([loadStats(),loadContacts(),loadLeads(),loadTasks(),loadActivities(),loadSalesAssistant()])}
+let assistantLeadCache={};
+async function loadSalesAssistant(){
+ const target=$("assistantRecommendations"),summary=$("assistantSummary");
+ if(!org||!target||!summary)return;
+ target.innerHTML='<div class="assistant-empty">Analyserar affärer och uppgifter…</div>';
+ const [leadResult,taskResult]=await Promise.all([
+  db.from("crm_leads").select("id,title,description,pipeline_stage,estimated_value,expected_close_date,created_at,contact_id").eq("organization_id",org).order("created_at",{ascending:false}).limit(200),
+  db.from("crm_tasks").select("id,title,due_at,task_status,lead_id,contact_id").eq("organization_id",org).in("task_status",["open","in_progress"]).limit(300)
+ ]);
+ if(leadResult.error||taskResult.error){
+  summary.textContent="Kunde inte analysera CRM-uppgifterna just nu.";
+  target.innerHTML='<div class="assistant-empty">Kontrollera att arbetsytan har behörighet att läsa affärer och uppgifter.</div>';
+  return;
+ }
+ const leads=leadResult.data||[],tasks=taskResult.data||[];
+ assistantLeadCache=Object.fromEntries(leads.map(x=>[x.id,x]));
+ const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const items=[];
+ tasks.forEach(task=>{
+  if(!task.due_at)return;
+  const due=new Date(task.due_at),day=new Date(due.getFullYear(),due.getMonth(),due.getDate());
+  if(day<today)items.push({priority:100,type:"task",id:task.id,title:"Försenad uppgift: "+task.title,detail:"Deadline passerade "+due.toLocaleDateString("sv-SE")+". Slutför eller planera om uppgiften."});
+  else if(day.getTime()===today.getTime())items.push({priority:80,type:"task",id:task.id,title:"Att göra idag: "+task.title,detail:"Den här uppgiften har deadline idag."});
+ });
+ leads.filter(x=>!["won","lost"].includes(x.pipeline_stage)).forEach(lead=>{
+  const openTask=tasks.some(t=>t.lead_id===lead.id);
+  const ageDays=Math.floor((today-new Date(lead.created_at))/86400000);
+  const closeDate=lead.expected_close_date?new Date(lead.expected_close_date+"T00:00:00"):null;
+  if(closeDate&&closeDate>=today&&closeDate<=new Date(today.getTime()+7*86400000)&&!openTask){
+   items.push({priority:95,type:"lead",id:lead.id,title:"Affär närmar sig avslut: "+lead.title,detail:"Planerat avslut "+closeDate.toLocaleDateString("sv-SE")+". Lägg en uppföljning så att affären inte tappas."});
+  }else if(lead.pipeline_stage==="proposal"&&ageDays>=3&&!openTask){
+   items.push({priority:90,type:"lead",id:lead.id,title:"Följ upp offerten: "+lead.title,detail:"Offertstadiet har legat stilla i minst tre dagar och saknar öppen uppgift."});
+  }else if(["new","contacted"].includes(lead.pipeline_stage)&&ageDays>=2&&!openTask){
+   items.push({priority:65,type:"lead",id:lead.id,title:"Ta nästa kontakt: "+lead.title,detail:"Affären har saknat aktivitet i minst två dagar och har ingen öppen uppgift."});
+  }else if(Number(lead.estimated_value||0)>=15000&&!openTask){
+   items.push({priority:70,type:"lead",id:lead.id,title:"Skydda en större affär: "+lead.title,detail:"Affärsvärdet är "+money(lead.estimated_value)+". Planera nästa steg."});
+  }
+ });
+ items.sort((a,b)=>b.priority-a.priority);
+ const shown=items.slice(0,8);
+ summary.textContent=items.length?items.length+" rekommendation"+(items.length===1?"":"er")+" att gå igenom · sorterade efter prioritet":"Inget akut hittades. Dina affärer och uppgifter ser uppdaterade ut.";
+ if(!shown.length){target.innerHTML='<div class="assistant-empty">Bra jobbat! Det finns inga uppenbara försenade uppgifter eller affärer som saknar nästa steg.</div>';return;}
+ target.innerHTML=shown.map(item=>{
+  const priority=item.priority>=90?"HÖG PRIORITET":"ATT GÖRA";
+  const cls=item.priority>=90?"":"normal";
+  const button=item.type==="task"
+   ?'<button type="button" class="secondary" onclick="completeTask(\''+item.id+'\')">Markera klar</button>'
+   :'<button type="button" onclick="addAssistantTask(\''+item.id+'\')">Skapa uppföljning</button>';
+  return '<article class="assistant-item"><div><span class="assistant-priority '+cls+'">'+priority+'</span><strong>'+esc(item.title)+'</strong><p>'+esc(item.detail)+'</p></div>'+button+'</article>';
+ }).join("");
+}
+async function addAssistantTask(leadId){
+ const lead=assistantLeadCache[leadId];
+ if(!lead||!org)return;
+ const due=new Date();due.setDate(due.getDate()+1);due.setHours(9,0,0,0);
+ const {error}=await db.from("crm_tasks").insert({organization_id:org,lead_id:lead.id,contact_id:lead.contact_id||null,title:"Följ upp: "+lead.title,description:"Föreslagen uppföljning från NÄTVERKET PRO:s säljsstöd. Kontakta kunden och uppdatera affärens status.",due_at:due.toISOString(),task_status:"open"});
+ if(error){setMsg("globalMsg","Kunde inte skapa uppföljningen. Kontrollera behörigheten och försök igen.");return;}
+ setMsg("globalMsg","Uppföljningen har lagts till med deadline i morgon kl. 09.00.");
+ await refreshAll();
+}
 async function loadStats(){
  const [c,l,t,v]=await Promise.all([
  db.from("crm_contacts").select("id",{count:"exact",head:true}).eq("organization_id",org),
@@ -316,7 +396,7 @@ async function saveTaskEdit(e,id){
  await loadTasks();await loadStats();
 }
 async function saveTask(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.due_at=d.due_at?new Date(d.due_at).toISOString():null;const {error}=await db.from("crm_tasks").insert({...d,organization_id:org});setMsg("taskMsg",error?"Kunde inte spara uppgiften.":"Uppgiften sparades.");if(!error){f.reset();f.classList.add("hidden");await loadTasks();await loadStats()}}
-async function completeTask(id){const {error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte uppdatera uppgiften.");else{await loadTasks();await loadStats()}}
+async function completeTask(id){const {error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte uppdatera uppgiften.");else{await refreshAll()}}
 async function deleteRecord(tableName,id,label){
  if(!org||!["crm_contacts","crm_leads","crm_tasks"].includes(tableName))return;
  if(!confirm("Ta bort "+label+"? Åtgärden går inte att ångra."))return;
