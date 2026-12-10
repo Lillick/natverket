@@ -28,6 +28,10 @@ Subscribe to:
 - `invoice.payment_succeeded` (and `invoice.paid` when enabled)
 - `invoice.payment_failed`
 
+## Database enforcement (staged)
+
+`supabase/sql/pro_subscription_rls.sql` adds a database-level paid-plan check to every CRM read/write policy and preserves `created_by` when records are edited. It is staged on the development branch only and must be reviewed/applied as part of the approved production release. Until then, the current subscription gate in the page is a user-interface gate, not a complete database entitlement boundary.
+
 ## Commercial behavior
 Solo is the only plan exposed for checkout: 99 SEK/month + 25% VAT. Other tiers remain unavailable until their features are implemented. The checkout requires a signed-in organization owner/admin. Stripe webhook events, not the browser redirect, activate or change the subscription.
 
