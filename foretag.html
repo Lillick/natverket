@@ -399,7 +399,17 @@ async function saveLeadEdit(e,id){
  await loadLeads();await loadStats();await loadSalesAssistant();
 }
 async function saveLead(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;const {error}=await db.from("crm_leads").insert({...d,organization_id:org});setMsg("leadMsg",error?"Kunde inte spara affären.":"Affären sparades.");if(!error){f.reset();f.classList.add("hidden");await loadLeads();await loadStats();await loadSalesAssistant()}}
-async function updateLeadStage(id,stage){const {error}=await db.from("crm_leads").update({pipeline_stage:stage}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte ändra affärens status.");else{await loadLeads();await loadStats();await loadSalesAssistant()}}
+async function updateLeadStage(id,stage){
+ const lead=assistantLeadCache[id]||{};
+ const {error}=await db.from("crm_leads").update({pipeline_stage:stage}).eq("id",id).eq("organization_id",org);
+ if(error){setMsg("globalMsg","Kunde inte ändra affärens status.");return;}
+ const stageNames={new:"Ny",contacted:"Kontaktad",meeting:"Möte",proposal:"Offert",won:"Vunnen",lost:"Förlorad"};
+ const activity={organization_id:org,lead_id:id,contact_id:lead.contact_id||null,subject:"Affärsstatus ändrad: "+(lead.title||"Affär"),details:"Affären flyttades till steget "+(stageNames[stage]||stage)+".",activity_type:"status_change",created_by:user.id};
+ const logged=await db.from("crm_activities").insert(activity);
+ if(logged.error)console.warn("Kunde inte logga statusändringen:",logged.error);
+ setMsg("globalMsg",logged.error?"Statusen ändrades, men kunde inte läggas i aktivitetsloggen.":"Affärsstatus uppdaterad och sparad i aktivitetsloggen.");
+ await Promise.all([loadLeads(),loadStats(),loadSalesAssistant(),loadActivities()]);
+}
 async function loadTasks(){
  const {data,error}=await db.from("crm_tasks").select("id,title,description,due_at,task_status,created_at").eq("organization_id",org).order("due_at",{ascending:true,nullsFirst:false}).limit(200);
  if(error){$("tasksTable").textContent="Kunde inte läsa uppgifter.";return}
@@ -430,9 +440,20 @@ async function deleteRecord(tableName,id,label){
  await refreshAll();
 }
 async function loadActivities(){
- const {data,error}=await db.from("crm_activities").select("id,subject,details,activity_type,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(100);
+ const {data,error}=await db.from("crm_activities").select("id,subject,details,activity_type,created_at,contact_id,lead_id").eq("organization_id",org).order("created_at",{ascending:false}).limit(100);
  if(error){$("activitiesTable").textContent="Kunde inte läsa aktivitetsloggen.";return}
- $("activitiesTable").innerHTML=table(["Aktivitet","Typ","Datum"],(data||[]).map(x=>'<tr><td><b>'+esc(x.subject)+'</b><br>'+esc(x.details)+'</td><td>'+esc(({note:"Anteckning",call:"Samtal",email:"E-post",meeting:"Möte",status_change:"Status"})[x.activity_type])+'</td><td>'+new Date(x.created_at).toLocaleString("sv-SE")+'</td></tr>'));
+ const [contactsResult,leadsResult]=await Promise.all([
+  db.from("crm_contacts").select("id,full_name,company_name").eq("organization_id",org),
+  db.from("crm_leads").select("id,title").eq("organization_id",org)
+ ]);
+ const contacts=Object.fromEntries((contactsResult.data||[]).map(x=>[x.id,x]));
+ const leads=Object.fromEntries((leadsResult.data||[]).map(x=>[x.id,x]));
+ const types={note:"Anteckning",call:"Telefonsamtal",email:"E-post",meeting:"Möte",status_change:"Statusändring"};
+ $("activitiesTable").innerHTML=table(["Aktivitet","Koppling","Typ","Datum"],(data||[]).map(x=>{
+  const contact=contacts[x.contact_id],lead=leads[x.lead_id];
+  const links=[contact?contact.full_name+(contact.company_name?" · "+contact.company_name:""):null,lead?lead.title:null].filter(Boolean).map(esc).join("<br>");
+  return '<tr><td><b>'+esc(x.subject)+'</b><br>'+esc(x.details)+'</td><td>'+(links||"—")+'</td><td>'+esc(types[x.activity_type]||"Övrigt")+'</td><td>'+new Date(x.created_at).toLocaleString("sv-SE")+'</td></tr>';
+ }));
 }
 async function saveActivity(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.contact_id=d.contact_id||null;d.lead_id=d.lead_id||null;const {error}=await db.from("crm_activities").insert({...d,organization_id:org,created_by:user.id});setMsg("activityMsg",error?"Kunde inte spara aktiviteten.":"Aktiviteten sparades.");if(!error){f.reset();await loadActivities()}}
 function filterContactRows(query){
