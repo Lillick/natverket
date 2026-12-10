@@ -1,6 +1,6 @@
 # NÄTVERKET – lanseringschecklista och verifieringsstatus
 
-Senast tekniskt kontrollerad: 2026-11-23. Detta dokument skiljer mellan kontroller som faktiskt har körts och sådant som fortfarande kräver mänsklig eller juridisk verifiering.
+Senast tekniskt kontrollerad: 2026-12-10. Detta dokument skiljer mellan kontroller som faktiskt har körts och sådant som fortfarande kräver mänsklig eller juridisk verifiering.
 
 ## Status: kontrollerad pilot är inte ännu godkänd
 
@@ -27,14 +27,22 @@ Publik intresseanmälan är avsiktligt stängd. Ingen publik registrering eller 
 
 - [ ] Testa med två separata företagskonton och två organisationer: konto A får aldrig läsa, ändra eller se konto B:s kontakter, affärer, aktiviteter eller uppgifter.
 - [ ] Testa rollerna owner, admin, member och viewer med riktiga testkonton.
-- [ ] Testa administratörsinloggning, utloggning, lösenordsåterställning, e-postbekräftelse och sessionsutgång.
+- [ ] Testa administratörsinloggning, utloggning, lösenordsåterställning, e-postbekräftelse och sessionsutgång med riktiga testkonton. Gränssnitt för lösenordsåterställning finns, men e-postflödet är inte verifierat.
 - [ ] Aktivera MFA för administratörskontot där det stöds.
 - [ ] Testa de sju SECURITY INVOKER-admin-RPC:erna med både admin och vanligt konto. is_admin() är fortsatt SECURITY DEFINER eftersom den måste läsa adminroll utan rekursiv RLS; funktionen returnerar endast sant/falskt och anon saknar EXECUTE.
 - [ ] Slutför test av formulärens server-side validering, honeypot, storleksgräns, CORS och rate-limit innan intaget öppnas. Rate-limit behöver testas även vid samtidiga anrop.
 - [ ] Kontrollera att endast publishable/anon-nyckel finns i klientkod. Service-role/secret får endast finnas som server-side secret.
-- [ ] Verifiera Vercel-deploy, domän, HTTPS, mobil och desktop i riktiga webbläsare. GitHub-commit är inte i sig bevis på lyckad Vercel-deploy.
+- [ ] Verifiera CSV-export för alla CRM-flikar i webbläsare, inklusive svenska tecken, stora poster och skydd mot kalkylbladsformler. Exportfunktionen finns men behöver praktiskt testas.
+- [ ] Verifiera Vercel-deploy, domän, HTTPS, mobil och desktop i riktiga webbläsare. Preview-deploy har kontrollerats via HTTP, men fullständig interaktiv browser-testning återstår. GitHub-commit är inte i sig bevis på lyckad Vercel-deploy.
 - [ ] Säkerhetskopiera databasen och genomför dokumenterat återställningstest.
 - [ ] Kontrollera loggning, incidentlarm, kontaktvägar och vem som bevakar inkomna ansökningar.
+
+## Betalning och kommersiell lansering
+
+- [ ] Stripe Checkout och kundportal finns konfigurerade i testläge. Bekräfta produkt, pris, moms, webhook-signatur, abonnemangsstatus och avbokning i testmiljö.
+- [ ] Testa checkout med testkort och verifiera att rätt organisation får rätt abonnemangsstatus.
+- [ ] Aktivera inte livebetalningar innan juridiska villkor, supportflöde, kvitton/fakturaunderlag, momsbehandling, återbetalning och skarp prislista är beslutade.
+- [ ] Priserna på sidan är preliminära och ska inte betraktas som godkända livepriser.
 
 ## Supabase-varningar som kräver beslut
 
