@@ -108,7 +108,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
  <div><label for="email">E-postadress</label><input id="email" type="email" autocomplete="username" placeholder="namn@foretag.se"></div>
  <div><label for="password">Lösenord</label><input id="password" type="password" autocomplete="current-password" placeholder="Ditt lösenord"></div>
 </div>
-<div class="topline" style="margin-top:12px"><button id="loginBtn" onclick="login()">Logga in</button><a class="pro-register-link" href="/#company-provider">Ansök om företagskonto <span aria-hidden="true">→</span></a></div>
+<div class="topline" style="margin-top:12px"><button id="loginBtn" type="button">Logga in</button><a class="pro-register-link" href="/#company-provider">Ansök om företagskonto <span aria-hidden="true">→</span></a></div>
 <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
 <div class="note" style="margin-top:8px">Inloggning är tillgänglig för företag som har fått ett aktiverat konto av NÄTVERKET.</div>
 <div style="margin-top:28px">
@@ -241,6 +241,18 @@ async function login(){
   btn.disabled=false;
   btn.textContent=originalText;
  }
+}
+// Bind login explicitly instead of relying on inline HTML handlers.
+window.login = login;
+const loginButton = $("loginBtn");
+if (loginButton) {
+ loginButton.addEventListener("click", event => {
+  event.preventDefault();
+  login().catch(error => {
+   console.error("NÄTVERKET PRO click handler:", error);
+   setMsg("loginMsg", error?.message || "Ett tekniskt fel uppstod. Ladda om sidan och försök igen.");
+  });
+ });
 }
 async function loadMembership(){
  const {data,error}=await db.from("organization_memberships").select("organization_id,member_role,tenant_organizations(display_name,subscription_plan,subscription_status)").eq("user_id",user.id).eq("status","active");
