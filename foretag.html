@@ -108,7 +108,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
  <div><label for="email">E-postadress</label><input id="email" type="email" autocomplete="username" placeholder="namn@foretag.se"></div>
  <div><label for="password">Lösenord</label><input id="password" type="password" autocomplete="current-password" placeholder="Ditt lösenord"></div>
 </div>
-<div class="topline" style="margin-top:12px"><button id="loginBtn" type="button">Logga in</button><a class="pro-register-link" href="/#company-provider">Ansök om företagskonto <span aria-hidden="true">→</span></a></div>
+<div class="topline" style="margin-top:12px"><button id="loginBtn" type="button" onclick="window.__natverketLoginClick(event)">Logga in</button><a class="pro-register-link" href="/#company-provider">Ansök om företagskonto <span aria-hidden="true">→</span></a></div>
 <div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
 <div class="note" style="margin-top:8px">Inloggning är tillgänglig för företag som har fått ett aktiverat konto av NÄTVERKET.</div>
 <div style="margin-top:28px">
@@ -214,7 +214,7 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 <script>
 const SUPABASE_URL="https://xocavmntkdwwukcrrzml.supabase.co";
 const SUPABASE_KEY="sb_publishable_2iLhLhJ2I2gwHmLOYQg_LQ_VRsICg3D";
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY) : null;
 let user=null,org=null;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -222,6 +222,7 @@ const money=value=>new Intl.NumberFormat("sv-SE",{style:"currency",currency:"SEK
 function setMsg(id,text){$(id).textContent=text||""}
 async function login(){
  const btn=$("loginBtn");
+ if(!db){setMsg("loginMsg","Inloggningstjänsten kunde inte laddas. Kontrollera nätverket eller prova att tillåta cdn.jsdelivr.net.");return;}
  if(btn.disabled)return;
  btn.disabled=true;
  const originalText=btn.textContent;
@@ -242,18 +243,19 @@ async function login(){
   btn.textContent=originalText;
  }
 }
-// Bind login explicitly instead of relying on inline HTML handlers.
+// Bind login before any optional service initialization can stop the rest of the page.
 window.login = login;
-const loginButton = $("loginBtn");
-if (loginButton) {
- loginButton.addEventListener("click", event => {
-  event.preventDefault();
-  login().catch(error => {
-   console.error("NÄTVERKET PRO click handler:", error);
-   setMsg("loginMsg", error?.message || "Ett tekniskt fel uppstod. Ladda om sidan och försök igen.");
-  });
+window.__natverketLoginClick = event => {
+ if(event) event.preventDefault();
+ const message=$("loginMsg");
+ if(message) message.textContent="Knappen fungerar – startar säker inloggning…";
+ login().catch(error=>{
+  console.error("NÄTVERKET PRO click handler:",error);
+  setMsg("loginMsg",error?.message||"Ett tekniskt fel uppstod. Ladda om sidan och försök igen.");
  });
-}
+};
+const loginButton=$("loginBtn");
+if(loginButton){loginButton.addEventListener("click",window.__natverketLoginClick);}
 async function loadMembership(){
  const {data,error}=await db.from("organization_memberships").select("organization_id,member_role,tenant_organizations(display_name,subscription_plan,subscription_status)").eq("user_id",user.id).eq("status","active");
  if(error){setMsg("loginMsg","Kunde inte läsa företagsbehörigheten. Kontakta NÄTVERKET.");return}
@@ -460,6 +462,6 @@ const checkoutState=new URLSearchParams(location.search).get("checkout");
 if(checkoutState==="success")setMsg("loginMsg","Tack! Betalningen behandlas. Logga in igen om arbetsytan inte uppdateras direkt.");
 if(checkoutState==="cancelled")setMsg("loginMsg","Betalningen avbröts. Du kan försöka igen när du vill.");
 
-db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadMembership()}});
+if(db){db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadMembership()}}).catch(error=>console.error("NÄTVERKET PRO session:",error));}
 </script>
 </body></html>
