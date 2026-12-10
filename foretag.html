@@ -89,23 +89,27 @@ input:focus,textarea:focus,select:focus{border-color:#13aa9b;box-shadow:0 0 0 3p
 <body>
 <header><div class="brand">NÄTVERKET <small>PRO · Företagets arbetsyta</small></div><nav style="display:flex;gap:14px;align-items:center"><a href="/personal.html" style="color:#d6e8ef;text-decoration:none;font-size:13px">Personalportal ↗</a><a href="/" style="color:#d6e8ef;text-decoration:none;font-size:13px">Till webbplatsen ↗</a></nav></header>
 <main>
-<section id="login" class="panel pro-login-card" style="max-width:820px;margin:6vh auto">
+<section id="login" class="panel pro-login-card" style="max-width:820px;margin:18px auto 28px">
 <div class="pro-eyebrow">NÄTVERKET PRO · FÖRETAGETS DIGITALA ARBETSPLATS</div>
-<h1>Få koll på kunder, affärer och nästa steg.</h1>
-<p class="pro-lead">Ett samlat arbetsutrymme för småföretagare som vill lägga mindre tid på administration och mer tid på verksamheten.</p>
-<div class="pro-feature-grid">
- <div><span>KUNDÖVERSIKT</span><strong>Kunder & kontakter</strong><small>Samla kundrelationer och kontaktuppgifter.</small></div>
- <div><span>FÖRSÄLJNING</span><strong>Affärsmöjligheter</strong><small>Följ affärer från första kontakt till avslut.</small></div>
- <div><span>PLANERING</span><strong>Uppgifter & uppföljning</strong><small>Håll koll på nästa steg och deadlines.</small></div>
- <div><span>KUNDHISTORIK</span><strong>Aktivitetslogg</strong><small>Dokumentera samtal, möten och kunddialoger.</small></div>
+<div class="pro-login-divider" style="margin:16px 0 8px"><span>FÖR BEHÖRIGA FÖRETAGSKONTON</span></div>
+<h2 class="pro-login-title" style="margin:8px 0 4px">Logga in till din företagsyta</h2>
+<div class="row" style="align-items:end">
+ <div><label for="email">E-postadress</label><input id="email" type="email" autocomplete="username" placeholder="namn@foretag.se"></div>
+ <div><label for="password">Lösenord</label><input id="password" type="password" autocomplete="current-password" placeholder="Ditt lösenord"></div>
 </div>
-<div class="pro-login-divider"><span>FÖR BEHÖRIGA FÖRETAGSKONTON</span></div>
-<div class="note">Inloggning är tillgänglig för företag som har fått ett aktiverat konto av NÄTVERKET. Ansökan om konto görs via företagsintresseanmälan.</div>
-<h2 class="pro-login-title">Logga in</h2>
-<label for="email">E-postadress</label><input id="email" type="email" autocomplete="username" placeholder="namn@foretag.se">
-<label for="password">Lösenord</label><input id="password" type="password" autocomplete="current-password" placeholder="Ditt lösenord">
-<p><button id="loginBtn" onclick="login()">Logga in</button></p><div id="loginMsg" class="msg" role="status"></div>
-<a class="pro-register-link" href="/#company-provider">Ansök om företagskonto <span aria-hidden="true">→</span></a>
+<div class="topline" style="margin-top:12px"><button id="loginBtn" onclick="login()">Logga in</button><a class="pro-register-link" href="/#company-provider">Ansök om företagskonto <span aria-hidden="true">→</span></a></div>
+<div id="loginMsg" class="msg" role="status" aria-live="polite"></div>
+<div class="note" style="margin-top:8px">Inloggning är tillgänglig för företag som har fått ett aktiverat konto av NÄTVERKET.</div>
+<div style="margin-top:28px">
+ <h1>Få koll på kunder, affärer och nästa steg.</h1>
+ <p class="pro-lead">Ett samlat arbetsutrymme för småföretagare som vill lägga mindre tid på administration och mer tid på verksamheten.</p>
+ <div class="pro-feature-grid">
+  <div><span>KUNDÖVERSIKT</span><strong>Kunder & kontakter</strong><small>Samla kundrelationer och kontaktuppgifter.</small></div>
+  <div><span>FÖRSÄLJNING</span><strong>Affärsmöjligheter</strong><small>Följ affärer från första kontakt till avslut.</small></div>
+  <div><span>PLANERING</span><strong>Uppgifter & uppföljning</strong><small>Håll koll på nästa steg och deadlines.</small></div>
+  <div><span>KUNDHISTORIK</span><strong>Aktivitetslogg</strong><small>Dokumentera samtal, möten och kunddialoger.</small></div>
+ </div>
+</div>
 </section>
 
 <section class="pro-offer" aria-labelledby="pro-pricing-title">
