@@ -550,6 +550,7 @@ body{background:#f4f7fb}
 <label>Vilken typ av hjälp söker du?</label><select name="service_category" id="request-category"><option value="">Välj kategori</option><option>Hemservice & hantverk</option><option>Flytt & bärhjälp</option><option>Hund- & kattpassning</option><option>IT & teknisk hjälp</option><option>Personal & bemanning</option><option>Bartender, servering & restaurang</option><option>Event & underhållning</option><option>Skärm & display – uthyrning och köp</option><option>Entrévärdar & publikvärdar</option><option>Transport & leverans</option><option>Kurser & utbildning</option><option>Starta & utveckla företag</option><option>Annat / vet inte ännu</option></select><label>Vad behöver du hjälp med?</label><input name="title" maxlength="160" placeholder="Exempel: hitta DJ till fest, hitta en kock, få hjälp med IT eller anlita hantverkare" required>
 <label>Beskriv behovet *</label><textarea name="description" maxlength="3000" required placeholder="Skriv med egna ord vad du behöver hjälp med. Berätta gärna var, när och hur omfattande det är. Du behöver inte veta exakt vilken tjänst eller leverantör du söker."></textarea>
 <label>Ungefärlig budget (frivilligt, kr)</label><input name="budget" type="number" min="0" max="99999999" step="1" inputmode="numeric" placeholder="Exempel: 5000">
+<label>När behöver du hjälp? (frivilligt)</label><input name="desired_start_date" type="date" id="request-start-date"><small style="display:block;color:#607386;margin-top:-7px">Välj gärna ett önskat datum så kan vi hitta rätt hjälp i tid.</small>
 <div class="hp-field" aria-hidden="true"><label>Lämna detta fält tomt</label><input name="website" tabindex="-1" autocomplete="off"></div>
 <details class="privacy-details" style="margin:16px 0;padding:14px;border:1px solid #dce5ee;border-radius:10px;background:#f8fafc">
 <summary style="cursor:pointer;font-weight:750;color:#183653">Visa integritetsinformation</summary>
@@ -775,14 +776,14 @@ async function submitPublicForm(event,kind){
   status.textContent='Skickar…';
   const payload=Object.fromEntries(new FormData(form).entries());
   payload.kind=kind;
-  payload.privacy_notice_version=kind==='company'?'2026-12-08-company-v2':'2026-12-09-request-v2';
+  payload.privacy_notice_version=kind==='company'?'2026-12-08-company-v2':'2026-12-12-request-v3';
   try{
     const response=await fetch(PUBLIC_INTAKE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||'Det gick inte att skicka.');
     form.reset();
     const reference=result.reference? ' Referens: '+String(result.reference)+'.' : '';
-    status.textContent=(kind==='company'?'Tack! Ert företagsintresse har registrerats.':'Tack! Din förfrågan har tagits emot. NÄTVERKET återkommer via kontaktuppgifterna du angav.')+reference;
+    status.textContent=(kind==='company'?'Tack! Ert företagsintresse har registrerats.':'Tack! Din förfrågan har tagits emot. Vi går igenom behovet och återkommer via kontaktuppgifterna du angav.')+reference;
   }catch(error){
     status.textContent=error.message||'Det gick inte att skicka. Försök igen senare.';
   }finally{button.disabled=false;}
