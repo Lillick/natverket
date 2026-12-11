@@ -837,7 +837,7 @@ async function requestOptions(){let {data,error}=await db.from('requests').selec
 async function addRequest(){let v={customer_id:$('rc').value,title:$('rt').value.trim(),description:$('rd').value||null,city:$('rci').value||null,location:$('rci').value||null,budget:$('rb').value?Number($('rb').value):null,desired_start_date:$('rdate').value||null,status:$('rs').value};if(!v.customer_id||!v.title)return msg('Välj kund och skriv rubrik.');let {error}=await db.from('requests').insert(v);msg(error?.message||'Uppdrag sparat.');if(!error){loadRequests();requestOptions();stats()}}
 async function loadRequests(){
  const box=$('requestlist');
- const {data,error}=await db.from('requests').select('id,customer_id,category_id,title,description,city,status,budget,created_at').order('created_at',{ascending:false}).limit(150);
+ const {data,error}=await db.from('requests').select('id,customer_id,category_id,title,description,city,status,budget,desired_start_date,created_at').order('created_at',{ascending:false}).limit(150);
  if(error){box.textContent=error.message;return}
  const ids=[...new Set((data||[]).map(x=>x.customer_id).filter(Boolean))];
  const categoryIds=[...new Set((data||[]).map(x=>x.category_id).filter(Boolean))];
@@ -850,8 +850,8 @@ async function loadRequests(){
  const byCategory=Object.fromEntries((categories.data||[]).map(x=>[x.id,x.name]));
  const labels={new:'Ny',reviewing:'Granskas',matching:'Matchas',assigned:'Förmedlad',completed:'Avslutad',cancelled:'Avbruten'};
  if(!data?.length){box.innerHTML='<p>Inga kundförfrågningar har kommit in ännu.</p>';return}
- box.innerHTML='<table><thead><tr><th>Förfrågan</th><th>Kund</th><th>Ort / kategori</th><th>Budget</th><th>Status</th></tr></thead><tbody>'+
- data.map(x=>{const c=byCustomer[x.customer_id]||{};return '<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description||'')+'<br><small>'+new Date(x.created_at).toLocaleString('sv-SE')+'</small></td><td>'+esc(c.name||'')+'<br>'+(c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+'<br>'+esc(c.phone||'')+'<br><small>'+(c.customer_type==='business'?'Företag':'Privatperson')+'</small></td><td>'+esc(x.city||'')+'<br>'+esc(byCategory[x.category_id]||'Ej vald')+'</td><td>'+(x.budget===null?'—':Number(x.budget).toLocaleString('sv-SE')+' kr')+'</td><td><select id="request-status-'+esc(x.id)+'">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(x.status===k?'selected':'')+'>'+v+'</option>').join('')+'</select><button onclick="updateRequestStatus(\''+esc(x.id)+'\')">Spara</button></td></tr>'}).join('')+'</tbody></table>';
+ box.innerHTML='<table><thead><tr><th>Förfrågan</th><th>Kund</th><th>Ort / kategori</th><th>Önskat datum</th><th>Budget</th><th>Status</th></tr></thead><tbody>'+
+ data.map(x=>{const c=byCustomer[x.customer_id]||{};return '<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description||'')+'<br><small>'+new Date(x.created_at).toLocaleString('sv-SE')+'</small></td><td>'+esc(c.name||'')+'<br>'+(c.email?'<a href="mailto:'+esc(c.email)+'">'+esc(c.email)+'</a>':'')+'<br>'+esc(c.phone||'')+'<br><small>'+(c.customer_type==='business'?'Företag':'Privatperson')+'</small></td><td>'+esc(x.city||'')+'<br>'+esc(byCategory[x.category_id]||'Ej vald')+'</td><td>'+esc(x.desired_start_date||'Ej angivet')+'</td><td>'+(x.budget===null?'—':Number(x.budget).toLocaleString('sv-SE')+' kr')+'</td><td><select id="request-status-'+esc(x.id)+'">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(x.status===k?'selected':'')+'>'+v+'</option>').join('')+'</select><button onclick="updateRequestStatus(\''+esc(x.id)+'\')">Spara</button></td></tr>'}).join('')+'</tbody></table>';
 }
 async function updateRequestStatus(id){
  const status=$('request-status-'+id)?.value;
