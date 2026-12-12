@@ -801,9 +801,9 @@ async function submitPublicForm(event,kind){
 }
 function connect(){try{db=supabase.createClient($('url').value.trim(),$('key').value.trim());sessionStorage.setItem('nu',$('url').value.trim());sessionStorage.setItem('nk',$('key').value.trim());$('setup').classList.add('hidden');$('login').classList.remove('hidden')}catch(e){$('setupmsg').textContent=e.message}}
 async function login(){let {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('loginmsg').textContent=error?.message||'Inloggad';if(!error)await checkAdmin()}
-async function checkAdmin(){let {data:{user}}=await db.auth.getUser();if(!user)return;let {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).single();if(error||data?.role!=='admin'){msg('Kontot saknar adminbehörighet.');await db.auth.signOut();return} $('login').classList.add('hidden');$('app').classList.remove('hidden');await stats();await customerOptions();await requestOptions()}
+async function checkAdmin(){let {data:{user}}=await db.auth.getUser();if(!user)return;let {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).single();if(error||data?.role!=='admin'){msg('Kontot saknar adminbehörighet.');await db.auth.signOut();return} $('login').classList.add('hidden');$('app').classList.remove('hidden');await stats();await customerOptions();await requestOptions();await offerRequestOptions();await loadOfferDrafts()}
 async function logout(){await db.auth.signOut();location.href='/?admin=1'}
-function tab(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));if(id==='requests')loadRequests();if(id==='matches')requestOptions();if(id==='provider-profile-admin')loadProviderAdmin();if(id==='company-applications')loadCompanyApplications()}
+function tab(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));if(id==='requests'){loadRequests();offerRequestOptions();loadOfferDrafts();}if(id==='matches')requestOptions();if(id==='provider-profile-admin')loadProviderAdmin();if(id==='company-applications')loadCompanyApplications()}
 
 async function loadProviderAdmin(){
  const select=$('provider-edit-id');
