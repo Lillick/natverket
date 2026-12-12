@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NÄTVERKET – Hitta tjänster. Nå fler kunder.</title>
 <meta name="description" content="NÄTVERKET hjälper privatpersoner att hitta tjänster och företag att nå nya kunder. Upptäck tjänsteområden och anslut ditt företag till nätverket i hela Sverige.">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">$('offer-amount')?.addEventListener('input',updateOfferPricePreview);$('offer-vat')?.addEventListener('input',updateOfferPricePreview);
+</script>
 <style>*{box-sizing:border-box}
 :root{color-scheme:light;--navy:#10243b;--navy2:#183653;--ink:#172b43;--line:#dce5ee;--paper:#fff;--bg:#f3f7fa;--teal:#12a89a;--teal-dark:#087f78}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -742,7 +743,17 @@ body{background:#f4f7fb}
 <div id="provider-profile-admin" class="box view hidden"><h2>Leverantörsprofiler</h2><p>Här kan administratören granska och uppdatera tjänsteområden, presentation och profilens synlighet.</p><label>Välj person</label><select id="provider-edit-id" onchange="loadProviderAdminProfile()"><option value="">Välj person</option></select><label>Profilrubrik</label><input id="provider-headline"><label>Presentation</label><textarea id="provider-bio"></textarea><label>Tjänsteområden, separerade med kommatecken</label><input id="provider-categories"><label>Orter, separerade med kommatecken</label><input id="provider-areas"><label>Synlighet</label><select id="provider-visibility"><option value="private">Privat</option><option value="unlisted">Olistad</option><option value="public">Publik</option></select><label>Verifiering</label><select id="provider-verification"><option value="unverified">Ej granskad</option><option value="pending">Granskning pågår</option><option value="verified">Verifierad</option><option value="suspended">Pausad</option></select><button onclick="saveProviderAdmin()">Spara profil</button><p id="provider-admin-status" role="status"></p></div><div id="people" class="box view hidden"><h2>Personregister</h2><div class="row"><div><label>Förnamn</label><input id="pf"></div><div><label>Efternamn</label><input id="pl"></div></div><div class="row"><div><label>E-post</label><input id="pe"></div><div><label>Telefon</label><input id="pp"></div></div><div class="row"><div><label>Ort</label><input id="pc"></div><div><label>Region</label><input id="pr"></div></div><label>Erfarenhet/kompetens</label><textarea id="px"></textarea><button onclick="addPerson()">Spara person</button><button class="alt" onclick="loadPeople()">Ladda personer</button><div id="peoplelist" class="scroll"></div></div>
 <div id="customers" class="box view hidden"><h2>Kundregister</h2><label>Namn</label><input id="cn"><div class="row"><div><label>Typ</label><select id="ct"><option value="private">Privat</option><option value="business">Företag</option></select></div><div><label>E-post</label><input id="ce"></div></div><div class="row"><div><label>Telefon</label><input id="cp"></div><div><label>Ort</label><input id="cc"></div></div><label>Anteckningar</label><textarea id="cx"></textarea><button onclick="addCustomer()">Spara kund</button><button class="alt" onclick="loadCustomers()">Ladda kunder</button><div id="customerlist" class="scroll"></div></div>
 <div id="companies" class="box view hidden"><h2>Företagsregister</h2><label>Företagsnamn</label><input id="fn"><div class="row"><div><label>Organisationsnummer</label><input id="fo"></div><div><label>E-post</label><input id="fe"></div></div><div class="row"><div><label>Telefon</label><input id="fp"></div><div><label>Ort</label><input id="fc"></div></div><label>Bransch</label><input id="fi"><label>Anteckningar</label><textarea id="fx"></textarea><button onclick="addCompany()">Spara företag</button><button class="alt" onclick="loadCompanies()">Ladda företag</button><div id="companylist" class="scroll"></div></div>
-<div id="requests" class="box view hidden"><h2>Kundförfrågningar</h2><label>Kund</label><select id="rc"></select><label>Rubrik</label><input id="rt"><label>Beskrivning</label><textarea id="rd"></textarea><div class="row"><div><label>Ort</label><input id="rci"></div><div><label>Budget kr</label><input id="rb" type="number"></div></div><div class="row"><div><label>Önskat startdatum</label><input id="rdate" type="date"></div><div><label>Status</label><select id="rs"><option value="new">Nytt</option><option value="reviewing">Under granskning</option><option value="matching">Matchning</option><option value="assigned">Tilldelat</option><option value="completed">Slutfört</option><option value="cancelled">Avbrutet</option></select></div></div><button onclick="addRequest()">Spara förfrågan</button><button class="alt" onclick="loadRequests()">Uppdatera förfrågningar</button><div id="requestlist" class="scroll"></div></div>
+<div id="requests" class="box view hidden"><h2>Kundförfrågningar</h2><label>Kund</label><select id="rc"></select><label>Rubrik</label><input id="rt"><label>Beskrivning</label><textarea id="rd"></textarea><div class="row"><div><label>Ort</label><input id="rci"></div><div><label>Budget kr</label><input id="rb" type="number"></div></div><div class="row"><div><label>Önskat startdatum</label><input id="rdate" type="date"></div><div><label>Status</label><select id="rs"><option value="new">Nytt</option><option value="reviewing">Under granskning</option><option value="matching">Matchning</option><option value="assigned">Tilldelat</option><option value="completed">Slutfört</option><option value="cancelled">Avbrutet</option></select></div></div><button onclick="addRequest()">Spara förfrågan</button><button class="alt" onclick="loadRequests()">Uppdatera förfrågningar</button><div id="requestlist" class="scroll"></div>
+<h2 style="margin-top:30px">Offertutkast</h2>
+<p>Skapa ett internt prisförslag kopplat till en kundförfrågan. Utkastet skickas inte till kunden och utlöser ingen betalning.</p>
+<div class="row"><div><label>Kundförfrågan</label><select id="offer-request"></select></div><div><label>Giltig till (frivilligt)</label><input id="offer-valid-until" type="date"></div></div>
+<label>Rubrik på erbjudandet</label><input id="offer-title" maxlength="160" placeholder="Exempel: Bemanning för event">
+<label>Beskrivning och omfattning</label><textarea id="offer-description" maxlength="3000" placeholder="Vad ingår i erbjudandet?"></textarea>
+<div class="row"><div><label>Pris exkl. moms (kr)</label><input id="offer-amount" type="number" min="0" max="999999999" step="0.01" inputmode="decimal"></div><div><label>Moms (%)</label><input id="offer-vat" type="number" min="0" max="100" step="0.01" value="25"></div></div>
+<label>Villkor (frivilligt)</label><textarea id="offer-terms" maxlength="3000" placeholder="Exempelvis omfattning, avbokning och vad som inte ingår."></textarea>
+<div id="offer-price-preview" role="status" style="margin:8px 0;font-weight:600">Pris inkl. moms: —</div>
+<button onclick="createOfferDraft()">Spara offertutkast</button><button class="alt" onclick="loadOfferDrafts()">Uppdatera utkast</button>
+<div id="offer-status" role="status"></div><div id="offer-list" class="scroll"></div></div>
 <div id="company-applications" class="box view hidden">
 <h2>Företagsintresse</h2>
 <p>Granska inkomna intresseanmälningar. Att markera en ansökan som godkänd skapar inte automatiskt ett konto eller avtal – kontakta företaget och gör separat kontroll först.</p>
@@ -858,6 +869,51 @@ async function updateRequestStatus(id){
  const {error}=await db.from('requests').update({status,updated_at:new Date().toISOString()}).eq('id',id);
  msg(error?.message||'Förfrågans status har uppdaterats.');
  if(!error){loadRequests();stats()}
+}
+async function offerRequestOptions(){
+ const {data,error}=await db.from('requests').select('id,title,city').order('created_at',{ascending:false}).limit(200);
+ if(error){$('offer-status').textContent='Kunde inte läsa förfrågningar: '+error.message;return}
+ $('offer-request').innerHTML='<option value="">Välj kundförfrågan</option>'+(data||[]).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+' – '+esc(x.city||'')+'</option>').join('');
+}
+function updateOfferPricePreview(){
+ const amount=Number($('offer-amount').value),vat=Number($('offer-vat').value);
+ if($('offer-amount').value===''||!Number.isFinite(amount)||!Number.isFinite(vat)||amount<0||vat<0||vat>100){$('offer-price-preview').textContent='Pris inkl. moms: —';return}
+ $('offer-price-preview').textContent='Pris inkl. moms: '+(amount*(1+vat/100)).toLocaleString('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr';
+}
+async function createOfferDraft(){
+ const request_id=$('offer-request').value,title=$('offer-title').value.trim(),description=$('offer-description').value.trim();
+ const amount=Number($('offer-amount').value),vat=Number($('offer-vat').value),valid_until=$('offer-valid-until').value||null,terms=$('offer-terms').value.trim()||null;
+ if(!request_id)return $('offer-status').textContent='Välj en kundförfrågan.';
+ if(title.length<3)return $('offer-status').textContent='Rubriken behöver vara minst 3 tecken.';
+ if($('offer-amount').value===''||!Number.isFinite(amount)||amount<0||amount>999999999)return $('offer-status').textContent='Ange ett giltigt pris exklusive moms.';
+ if(!Number.isFinite(vat)||vat<0||vat>100)return $('offer-status').textContent='Ange en momssats mellan 0 och 100 procent.';
+ if(valid_until&&valid_until<new Date().toISOString().slice(0,10))return $('offer-status').textContent='Giltighetsdatumet kan inte ligga bakåt i tiden.';
+ const {data:{user},error:userError}=await db.auth.getUser();
+ if(userError||!user)return $('offer-status').textContent='Logga in igen för att spara ett offertutkast.';
+ const {error}=await db.from('request_offers').insert({request_id,title,description:description||null,amount_ex_vat:amount,vat_rate:vat,valid_until,terms,created_by:user.id,status:'draft'});
+ if(error){$('offer-status').textContent='Kunde inte spara utkastet: '+error.message;return}
+ $('offer-status').textContent='Offertutkastet är sparat internt. Det har inte skickats till kunden.';
+ $('offer-title').value='';$('offer-description').value='';$('offer-amount').value='';$('offer-vat').value='25';$('offer-valid-until').value='';$('offer-terms').value='';updateOfferPricePreview();
+ await loadOfferDrafts();
+}
+async function loadOfferDrafts(){
+ const box=$('offer-list');if(!box)return;
+ $('offer-status').textContent='Laddar offertutkast…';
+ const {data,error}=await db.from('request_offers').select('id,request_id,title,description,amount_ex_vat,vat_rate,amount_inc_vat,status,valid_until,created_at').order('created_at',{ascending:false}).limit(150);
+ if(error){$('offer-status').textContent='Kunde inte läsa offertutkast: '+error.message;box.innerHTML='';return}
+ const requestIds=[...new Set((data||[]).map(x=>x.request_id))];
+ const {data:requests,error:requestError}=requestIds.length?await db.from('requests').select('id,title,city').in('id',requestIds):{data:[],error:null};
+ if(requestError){$('offer-status').textContent='Kunde inte läsa kopplade förfrågningar: '+requestError.message;return}
+ const byId=Object.fromEntries((requests||[]).map(x=>[x.id,x]));
+ const labels={draft:'Utkast',sent:'Skickad',accepted:'Accepterad',rejected:'Avböjd',expired:'Utgången',cancelled:'Avbruten'};
+ if(!data?.length){$('offer-status').textContent='Inga offertutkast ännu.';box.innerHTML='';return}
+ $('offer-status').textContent=(data.length)+' offerter registrerade.';
+ box.innerHTML='<table><thead><tr><th>Offert</th><th>Kopplad förfrågan</th><th>Pris</th><th>Status</th><th>Åtgärd</th></tr></thead><tbody>'+data.map(x=>{const r=byId[x.request_id]||{};return '<tr><td><b>'+esc(x.title)+'</b><br><small>Skapad '+new Date(x.created_at).toLocaleDateString('sv-SE')+'</small>'+(x.valid_until?'<br><small>Giltig till '+esc(x.valid_until)+'</small>':'')+'</td><td>'+esc(r.title||'Förfrågan saknas')+'<br><small>'+esc(r.city||'')+'</small></td><td>'+Number(x.amount_ex_vat).toLocaleString('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr exkl. moms<br>'+Number(x.amount_inc_vat).toLocaleString('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr inkl. moms</td><td>'+esc(labels[x.status]||x.status)+'</td><td>'+(x.status==='draft'?'<button class="alt" onclick="cancelOfferDraft(\''+esc(x.id)+'\')">Avbryt utkast</button>':'—')+'</td></tr>'}).join('')+'</tbody></table>';
+}
+async function cancelOfferDraft(id){
+ const {error}=await db.from('request_offers').update({status:'cancelled',updated_at:new Date().toISOString()}).eq('id',id).eq('status','draft');
+ $('offer-status').textContent=error?'Kunde inte avbryta utkastet: '+error.message:'Offertutkastet har avbrutits.';
+ if(!error)await loadOfferDrafts();
 }
 async function loadCompanyApplications(){
  const box=$('company-applications-list'),status=$('company-applications-status');
