@@ -760,7 +760,8 @@ input:disabled,textarea:disabled,select:disabled{background:#edf1f5;color:#68778
 let db;const $=x=>document.getElementById(x),msg=x=>$('msg').textContent=x;
 const adminMode=new URLSearchParams(location.search).get('admin')==='1';
 
-const PUBLIC_INTAKE_ENDPOINT = "https://xocavmntkdwwukcrrzml.supabase.co/functions/v1/public-intake";\nconst PUBLIC_INTAKE_ENABLED = false; // Säkerhetslås: öppnas först efter dokumenterade lanseringskontroller.
+const PUBLIC_INTAKE_ENDPOINT = "https://xocavmntkdwwukcrrzml.supabase.co/functions/v1/public-intake";
+const PUBLIC_INTAKE_ENABLED = false; // Säkerhetslås: öppnas först efter dokumenterade lanseringskontroller.
 const activeSubmissions = new WeakSet();
 async function submitPublicForm(event,kind){
   event.preventDefault();
@@ -1187,4 +1188,77 @@ document.addEventListener('DOMContentLoaded',()=>{
   const offline=()=>{notice.hidden=navigator.onLine;};window.addEventListener('offline',offline);window.addEventListener('online',offline);offline();
   document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{const target=document.querySelector(link.getAttribute('href'));if(target&&!target.hidden)target.setAttribute('tabindex','-1');}));
 });
-</script></body></html>
+</script>
+<style id="launch-polish-public">
+:root{scroll-padding-top:82px}
+html{scroll-behavior:smooth}
+body{overflow-x:hidden}
+.public-nav{position:sticky;top:0;z-index:80;background:rgba(245,247,251,.96);backdrop-filter:blur(14px);padding:12px 14px;border:1px solid #e1e8ef;border-radius:0 0 16px 16px;box-shadow:0 8px 24px rgba(16,36,59,.08)}
+.public-nav a:focus-visible,.public-actions a:focus-visible,.visual-card:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f4b942;outline-offset:3px}
+.category-search{position:relative}
+.category-search input{min-height:50px;padding-right:48px}
+.category-search-clear{border:0;background:transparent;color:#183653;font-size:22px;position:absolute;right:9px;top:50%;transform:translateY(-50%);padding:7px;min-width:40px;min-height:40px}
+.category-search-empty{grid-column:1/-1;background:#fff;border:1px dashed #9aabba;border-radius:16px;padding:24px;text-align:center;color:#40566c}
+.category-search-empty strong{display:block;color:#10243b;font-size:17px;margin-bottom:6px}
+.visual-card[hidden]{display:none!important}
+@media(max-width:700px){.public-nav{position:relative;top:auto}.public-nav .navlinks{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px}.public-nav .navlinks a{white-space:nowrap}.public-hero{scroll-margin-top:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.visual-card,.visual-card img{transition:none!important}}
+</style>
+<script id="natverket-public-launch-upgrades">
+(()=>{
+ const normalize=s=>String(s||"").toLocaleLowerCase("sv-SE").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+ const synonyms={
+  "stadning":"städ städning flyttstäd hemstäd kontorsstäd fönsterputs",
+  "flytt":"flytthjälp bärhjälp flyttstäd transport bohag",
+  "hund":"hundvakt hundpassning hundrastning djurpassning",
+  "katt":"kattvakt kattpassning djurpassning",
+  "el":"elektriker elinstallation laddbox",
+  "ror":"rörmokare vvs vatten värme avlopp",
+  "snickare":"snickeri montering renovering bygg",
+  "malare":"målning tapetsering fasad",
+  "dj":"dj musik band trubadur artist quiz karaoke",
+  "quiz":"quiz musikunderhållning quizvärd pubquiz",
+  "skarm":"ledskärm led display digital skyltning menytavla storbild",
+  "personal":"bemanning rekrytering extrapersonal kock servitör bartender",
+  "it":"it support dator mobil telefon wifi installation teknik",
+  "foto":"fotograf film video drönare",
+  "transport":"bud leverans chaufför flytt logistik"
+ };
+ function init(){
+  const input=document.getElementById("category-search-input");
+  const grid=document.getElementById("main-category-grid");
+  if(!input||!grid||input.dataset.launchReady)return;
+  input.dataset.launchReady="1";
+  const count=document.getElementById("category-search-count");
+  const clear=document.createElement("button");clear.type="button";clear.className="category-search-clear";clear.textContent="×";clear.setAttribute("aria-label","Rensa sökning");clear.hidden=true;input.parentElement.append(clear);
+  const empty=document.createElement("div");empty.className="category-search-empty";empty.hidden=true;empty.innerHTML="<strong>Vi hittar inget område med den sökningen ännu.</strong><span>Prova ett bredare ord, till exempel personal, hemservice, event eller IT.</span>";grid.append(empty);
+  const cards=[...grid.querySelectorAll(".visual-card")];
+  const terms=Object.entries(synonyms);
+  function run(){
+   const raw=input.value.trim(),needle=normalize(raw);
+   const expanded=terms.filter(([key])=>needle.includes(key)).map(([,value])=>normalize(value)).join(" ");
+   let shown=0;
+   cards.forEach(card=>{
+    const hay=normalize(card.innerText+" "+(card.getAttribute("data-search")||""));
+    const match=!needle||hay.includes(needle)||hay.includes(expanded)||expanded.split(" ").some(t=>t.length>3&&hay.includes(t));
+    card.hidden=!match;if(match)shown++;
+   });
+   empty.hidden=shown!==0;
+   clear.hidden=!raw;
+   if(count)count.textContent=raw?shown+" av "+cards.length+" områden":cards.length+" tjänsteområden";
+  }
+  input.addEventListener("input",run);
+  input.addEventListener("keydown",e=>{if(e.key==="Escape"){input.value="";run();input.blur();}});
+  clear.addEventListener("click",()=>{input.value="";run();input.focus();});
+  run();
+  document.querySelectorAll(".public-actions a,.nav-cta").forEach(a=>a.addEventListener("click",()=>{a.setAttribute("aria-label",a.textContent.trim());}));
+  document.querySelectorAll("#company-status,#request-status,#person-status").forEach(el=>{el.setAttribute("aria-live","polite");el.setAttribute("aria-atomic","true");});
+  document.querySelectorAll("#company-form button[type=submit],#request-form button[type=submit],#person-form button[type=submit]").forEach(b=>{b.disabled=true;b.setAttribute("aria-describedby",b.closest("form")?.querySelector(".form-status")?.id||"");});
+  document.querySelectorAll("a[href^='#']").forEach(a=>a.addEventListener("click",()=>{const t=document.querySelector(a.getAttribute("href"));if(t&&!t.hidden){t.setAttribute("tabindex","-1");}}));
+  const canonical=document.querySelector('link[rel="canonical"]');if(!canonical){const l=document.createElement("link");l.rel="canonical";l.href="https://natverket-app.vercel.app/";document.head.append(l);}
+  const theme=document.querySelector('meta[name="theme-color"]');if(!theme){const m=document.createElement("meta");m.name="theme-color";m.content="#101d35";document.head.append(m);}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+</body></html>
