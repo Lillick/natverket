@@ -19,10 +19,16 @@ Projektet är en statisk webbplats och kan publiceras via Vercel från GitHub. I
 - Företagskonton är inte öppna för självregistrering. En användare måste ha en aktiv post i `organization_memberships`.
 
 ## Dataskydd och lansering
-Publik intresseanmälan är fortsatt stängd. Supabase Edge Function `public-intake` finns men har en avsiktlig hård avstängning tills rättslig grund, integritetsinformation och lanseringstester är beslutade. Aktivera inte formulär eller ta emot riktiga personuppgifter innan checklistan är genomgången.
+Publikt intag är för närvarande stängt på serversidan. Supabase Edge Function `public-intake` är aktiv i version 22 men har `INTAKE_ENABLED = false`; den svarar därför med 503 och sparar inga nya kund- eller företagsförfrågningar. Den senast verifierade produktionswebben har äldre formulärmarkup som fortfarande kan se öppen ut. Den nya grenen `improve/20-launch-and-crm-upgrades` innehåller ett tydligt stängt läge. Publicera den först efter förhandsgranskning. Öppna inte intaget förrän lanseringschecklistan är godkänd.
 
 NÄTVERKET PRO:s CRM-tabeller har RLS aktiverat. Anonyma användare saknar tabellåtkomst. Inloggade användare får endast åtkomst till organisationer där de har en aktiv medlemsrad; detta ska fortsatt verifieras med separata testkonton före extern pilot.
 
 Abonnemang, Stripe och betalningar är inte aktiverade. Första versionen är en intern/testbar grund utan nya löpande kostnader.
 
 Se `docs/LAUNCH_CHECKLIST.md` och `docs/CRM_ARCHITECTURE.md` innan externa användare tas in.
+
+
+## Driftstatus 2026-12-14
+- Supabase `public-intake`: version 22, ACTIVE, `verify_jwt=false`, hårt avstängd med `INTAKE_ENABLED=false`.
+- Vercel produktion pekar fortfarande på en äldre release från `improve/marketplace-pro-flow`; den senaste arbetsgrenen är en förhandsversion och ska granskas före produktionssättning.
+- Serverlåset är den auktoritativa spärren. Formulär i äldre webbversioner kan visas men kan inte skicka in uppgifter.
