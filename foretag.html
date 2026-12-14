@@ -162,11 +162,11 @@ db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loa
 /* NÄTVERKET PRO – praktiska arbetsflödesförbättringar */
 let currentRole="owner";
 let readOnlyMode=false;
-const csvCell=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+const csvCell=v=>{let s=String(v??"");if(/^[\\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
 function downloadCsv(filename,headers,rows){
  const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
- const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ const a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
 function addToolbar(targetId,searchId,placeholder,exportLabel,exportFn){
  const target=$(targetId);if(!target||target.dataset.toolsReady)return;
@@ -226,7 +226,7 @@ function addPasswordControls(){
  const toggle=document.createElement("button");toggle.id="togglePassword";toggle.type="button";toggle.className="secondary";toggle.textContent="Visa lösenord";
  toggle.onclick=()=>{password.type=password.type==="password"?"text":"password";toggle.textContent=password.type==="password"?"Visa lösenord":"Dölj lösenord";};
  const reset=document.createElement("button");reset.type="button";reset.className="secondary";reset.textContent="Glömt lösenord?";
- reset.onclick=async()=>{const email=$("email").value.trim();if(!email){setMsg("loginMsg","Skriv din e-postadress först så skickar vi en återställningslänk.");$("email").focus();return}reset.disabled=true;const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/foretag.html"});reset.disabled=false;setMsg("loginMsg",error?"Kunde inte skicka återställningslänk. Kontrollera e-postadressen eller kontakta NÄTVERKET.":"Om adressen finns registrerad har en återställningslänk skickats.");};
+ reset.onclick=async()=>{const email=$("email").value.trim();if(!email){setMsg("loginMsg","Skriv din e-postadress först så skickar vi en återställningslänk.");$("email").focus();return}reset.disabled=true;try{const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/foretag.html"});setMsg("loginMsg",error?"Kunde inte skicka återställningslänk. Kontrollera e-postadressen eller kontakta NÄTVERKET.":"Om adressen finns registrerad har en återställningslänk skickats.");}catch(_){setMsg("loginMsg","Återställningen kunde inte genomföras just nu. Försök igen senare.");}finally{reset.disabled=false;}};
   wrap.append(toggle,reset);password.parentNode.insertBefore(wrap,password.nextSibling);
 }
 document.addEventListener("DOMContentLoaded",()=>{addPasswordControls();$("password")?.addEventListener("keydown",e=>{if(e.key==="Enter")login();});$("email")?.addEventListener("keydown",e=>{if(e.key==="Enter")$("password").focus();});});
@@ -419,8 +419,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    button.addEventListener("click",()=>{if(button.disabled)return;button.dataset.lastAction=String(Date.now());},{passive:true});
   });
  }
+
+ function addProKeyboardShortcuts(){
+  document.addEventListener("keydown",event=>{
+   if(event.altKey&&!event.ctrlKey&&!event.metaKey&&/^[1-5]$/.test(event.key)){
+    const tab=document.querySelector('.tabs button[data-tab]:nth-child('+event.key+')');
+    if(tab&&!$("workspace")?.classList.contains("hidden")){event.preventDefault();tab.click();}
+   }
+   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="k"){
+    if($("workspace")?.classList.contains("hidden"))return;
+    const input=document.querySelector(".pro-tools input[type=search]");
+    if(input){event.preventDefault();input.focus();input.select();}
+   }
+   if(event.key==="Escape"&&$("workspace")&&!$("workspace").classList.contains("hidden")){
+    const openForm=[...document.querySelectorAll("#workspace form:not(.hidden)")].find(form=>form.id!=="");
+    if(openForm&&openForm.querySelector('button[type="submit"]')){openForm.classList.add("hidden");const toggle=[...document.querySelectorAll('[onclick*="toggleForm"]')].find(b=>(b.getAttribute("onclick")||"").includes(openForm.id));toggle?.focus();}
+   }
+  });
+ }
+ function addClearSearchButtons(){
+  document.querySelectorAll(".pro-tools").forEach(wrap=>{
+   const input=wrap.querySelector('input[type="search"]');if(!input||wrap.querySelector(".pro-clear-search"))return;
+   const clear=document.createElement("button");clear.type="button";clear.className="secondary pro-clear-search";clear.textContent="Rensa";clear.setAttribute("aria-label","Rensa sökningen");
+   clear.addEventListener("click",()=>{input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));input.focus();});
+   wrap.append(clear);
+  });
+ }
+ function improveTableSemantics(){
+  document.querySelectorAll("#workspace .scroll table").forEach(table=>{
+   table.setAttribute("role","table");table.querySelectorAll("th").forEach(th=>th.setAttribute("scope","col"));
+  });
+ }
+ function setDateMinima(){
+  document.querySelectorAll('#workspace input[type="date"],#workspace input[type="datetime-local"]').forEach(input=>{
+   if(!input.value)input.min=input.type==="date"?new Date().toISOString().slice(0,10):new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);
+  });
+ }
  function run(){
-  enhanceSearch();addSafeRefresh();statusRegions();safeFormButtons();
+  enhanceSearch();addSafeRefresh();statusRegions();safeFormButtons();addClearSearchButtons();improveTableSemantics();setDateMinima();addProKeyboardShortcuts();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
  const observer=new MutationObserver(()=>{enhanceSearch();addSafeRefresh();});
