@@ -1306,7 +1306,7 @@ a[href^="#"]:focus-visible{outline:3px solid #e8ad35;outline-offset:4px}
  document.addEventListener("click",event=>{
   const card=event.target.closest("a.visual-card");
   if(!card)return;
-  event.preventDefault();
+  event.preventDefault();event.stopPropagation();
   if(typeof window.openRequestJourney==="function"){
    window.openRequestJourney(window.categoryForCard?window.categoryForCard(card):"Annat / vet inte ännu",card.querySelector("h3")?.textContent?.trim()||"");
   }
