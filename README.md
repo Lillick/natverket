@@ -32,3 +32,10 @@ Se `docs/LAUNCH_CHECKLIST.md` och `docs/CRM_ARCHITECTURE.md` innan externa anvä
 - Supabase `public-intake`: version 22, ACTIVE, `verify_jwt=false`, hårt avstängd med `INTAKE_ENABLED=false`.
 - Vercel produktion pekar fortfarande på en äldre release från `improve/marketplace-pro-flow`; den senaste arbetsgrenen är en förhandsversion och ska granskas före produktionssättning.
 - Serverlåset är den auktoritativa spärren. Formulär i äldre webbversioner kan visas men kan inte skicka in uppgifter.
+
+
+## Releaseförbättringar 2026-12-14
+- Publika NÄTVERKET har förbättrad svensk tjänstesökning, synonymer, tomt läge, rensning, tillgänglig navigation och tydligare lanseringsstatus.
+- NÄTVERKET PRO har prioriteringsöversikt, tillgängligare flikar, bättre mobilvy, formuläråterkoppling och online/offline-status.
+- Källfilen för public-intake är synkad med verifierad live-version 22 och håller intaget stängt.
+- Se docs/50-LANSERINGSFORBATTRINGAR-2026-12-14.md för hela listan 25 + 25 och blockerande lanseringsgrind.
