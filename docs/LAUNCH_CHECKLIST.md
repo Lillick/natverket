@@ -78,3 +78,12 @@ Tekniska kontroller är inte juridiskt GDPR-godkännande, penetrationstest eller
 - [x] Verifierat att version 22 är ACTIVE. Ingen databasbehörighet, RLS-policy eller betalningsinställning ändrades.
 - [ ] Publicera den stängda formulärvyn till produktionsaliaset efter visuell kontroll. Fram till dess kan den äldre produktionssidan visa formulär som inte går att skicka.
 - [ ] Öppna intaget först efter juridisk, teknisk och operativ lanseringsgrind.
+
+
+## Extra verifiering efter 25 + 25 förbättringar
+- [ ] Kontrollera svensk synonymbaserad tjänstesökning, rensa-knapp, Escape och tomt sökresultat i mobil och desktop.
+- [ ] Kontrollera navigation, tangentbordsfokus och reducerad rörelse.
+- [ ] Kontrollera PRO:s prioriteringskort med försenade uppgifter, kommande deadlines och aktiva affärer.
+- [ ] Kontrollera PRO-flikar med tangentbord och skärmläsarens aria-selected.
+- [ ] Kontrollera PRO med owner, admin, member och viewer; UI-roller får inte ersätta RLS/API-behörighet.
+- [ ] Bekräfta att supabase/functions/public-intake/index.ts och live Edge Function version 22 båda har INTAKE_ENABLED = false tills intaget godkänns.
