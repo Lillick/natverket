@@ -143,4 +143,103 @@ async function loadActivities(){
 async function saveActivity(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const {error}=await db.from("crm_activities").insert({...d,organization_id:org});setMsg("activityMsg",error?"Kunde inte spara aktiviteten.":"Aktiviteten sparades.");if(!error){f.reset();await loadActivities()}}
 db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadMembership()}});
 </script>
+
+<style>
+:focus-visible{outline:3px solid #12a89a!important;outline-offset:3px}
+button:disabled{opacity:.65;cursor:progress;transform:none}
+.msg[role="status"],.msg[role="alert"]{display:block;min-height:1.5em}
+.tabs button[aria-selected="true"]{background:#087f78;color:#fff}
+form[aria-busy="true"]{opacity:.78}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script>
+/* Batch 1: resilient interaction layer. Keeps the public intake closed. */
+(function(){
+  const original = {};
+  ["login","loadMembership","logout","showTab","toggleForm","saveContact","saveLead","saveTask","saveActivity","updateLeadStage","completeTask","refreshAll"].forEach(name=>original[name]=window[name]);
+  const msg=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+  const guard=async(name,statusId,button,successText)=>{
+    const fn=original[name]; if(typeof fn!=="function")return;
+    if(button?.dataset.busy==="1")return;
+    if(button){button.dataset.busy="1";button.disabled=true;button.setAttribute("aria-busy","true")}
+    try {const result=await fn.apply(this,Array.from(arguments).slice(4)); if(successText)msg(statusId,successText); return result}
+    catch(err){console.error("NÄTVERKET PRO:",name,err);msg(statusId,"Något gick fel. Försök igen. Om problemet kvarstår, kontakta supporten.");}
+    finally {if(button){button.disabled=false;button.removeAttribute("aria-busy");delete button.dataset.busy}}
+  };
+  window.login=async function(){
+    const b=document.getElementById("loginBtn"); if(b?.dataset.busy==="1")return;
+    if(b){b.dataset.busy="1";b.disabled=true;b.setAttribute("aria-busy","true")}
+    try{await original.login()}
+    catch(err){console.error("login",err);msg("loginMsg","Inloggningen kunde inte slutföras. Kontrollera uppkopplingen och försök igen.")}
+    finally{if(b){b.disabled=false;b.removeAttribute("aria-busy");delete b.dataset.busy}}
+  };
+  window.loadMembership=async function(){
+    try{return await original.loadMembership()}
+    catch(err){console.error("loadMembership",err);msg("loginMsg","Företagsbehörigheten kunde inte kontrolleras. Logga in igen eller kontakta supporten.");try{await db.auth.signOut()}catch(_){}}
+  };
+  window.logout=async function(){
+    try{await original.logout()}
+    catch(err){console.error("logout",err);msg("globalMsg","Utloggningen kunde inte slutföras. Kontrollera uppkopplingen och försök igen.")}
+  };
+  window.showTab=function(name,button){
+    const target=document.getElementById("tab-"+name);
+    const trigger=button||document.querySelector('.tabs button[data-tab="'+name+'"]');
+    if(!target||!trigger){msg("globalMsg","Den valda fliken kunde inte öppnas. Ladda om sidan.");return}
+    document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add("hidden"));
+    target.classList.remove("hidden");
+    document.querySelectorAll(".tabs button").forEach(b=>{b.classList.remove("active");b.setAttribute("aria-selected","false");b.tabIndex=-1});
+    trigger.classList.add("active");trigger.setAttribute("aria-selected","true");trigger.tabIndex=0;
+    target.setAttribute("tabindex","-1");target.focus({preventScroll:true});
+  };
+  window.toggleForm=function(id){
+    const form=document.getElementById(id);if(!form){msg("globalMsg","Formuläret kunde inte öppnas. Ladda om sidan.");return}
+    const opening=form.classList.contains("hidden");
+    form.classList.toggle("hidden",!opening);
+    const trigger=document.querySelector('[onclick*="toggleForm(\''+id+'\')"]');
+    if(trigger)trigger.setAttribute("aria-expanded",String(opening));
+    if(opening){const first=form.querySelector("input:not([type=hidden]),select,textarea");if(first)first.focus()}
+  };
+  ["saveContact","saveLead","saveTask","saveActivity"].forEach(name=>{
+    window[name]=async function(e){
+      const form=e?.currentTarget||e?.target?.closest("form");
+      const button=form?.querySelector('button[type="submit"],button:not([type])');
+      if(form?.dataset.submitting==="1"){e?.preventDefault();return}
+      if(form){form.dataset.submitting="1";form.setAttribute("aria-busy","true")}
+      if(button){button.disabled=true;button.setAttribute("aria-busy","true")}
+      try{return await original[name](e)}
+      catch(err){console.error(name,err);msg(({saveContact:"contactMsg",saveLead:"leadMsg",saveTask:"taskMsg",saveActivity:"activityMsg"})[name],"Det gick inte att spara. Kontrollera uppgifterna och försök igen.")}
+      finally{if(form){delete form.dataset.submitting;form.removeAttribute("aria-busy")}if(button){button.disabled=false;button.removeAttribute("aria-busy")}}
+    };
+  });
+  window.updateLeadStage=async function(id,stage){
+    try{return await original.updateLeadStage(id,stage)}
+    catch(err){console.error("updateLeadStage",err);msg("globalMsg","Affärssteget kunde inte uppdateras. Försök igen.")}
+  };
+  window.completeTask=async function(id){
+    try{return await original.completeTask(id)}
+    catch(err){console.error("completeTask",err);msg("globalMsg","Uppgiften kunde inte markeras som klar. Försök igen.")}
+  };
+  window.refreshAll=async function(){
+    try{return await original.refreshAll()}
+    catch(err){console.error("refreshAll",err);msg("globalMsg","En del av arbetsytan kunde inte laddas. Uppdatera sidan och försök igen.")}
+  };
+  document.querySelectorAll(".tabs button").forEach((b,i)=>{b.setAttribute("role","tab");b.setAttribute("aria-selected",String(b.classList.contains("active")));b.tabIndex=b.classList.contains("active")?0:-1});
+  document.querySelectorAll(".tabs").forEach(el=>el.setAttribute("role","tablist"));
+  document.querySelectorAll("form").forEach(form=>{
+    form.querySelectorAll("label").forEach(label=>{
+      const control=label.nextElementSibling;
+      if(control&&/^(INPUT|SELECT|TEXTAREA)$/.test(control.tagName)&&!control.id){
+        control.id="field-"+Math.random().toString(36).slice(2,10);label.htmlFor=control.id;
+      }else if(control&&/^(INPUT|SELECT|TEXTAREA)$/.test(control.tagName)&&!label.htmlFor)label.htmlFor=control.id;
+    });
+  });
+  const date=document.querySelector('input[name="expected_close_date"]');
+  if(date)date.min=new Date().toISOString().slice(0,10);
+  window.addEventListener("unhandledrejection",event=>{
+    console.error("NÄTVERKET PRO async error",event.reason);
+    msg("globalMsg","Ett oväntat fel uppstod. Dina uppgifter ska inte skickas igen automatiskt – kontrollera läget och försök på nytt.");
+  });
+})();
+</script>
+
 </body></html>
