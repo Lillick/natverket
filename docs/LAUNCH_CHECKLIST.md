@@ -1,27 +1,27 @@
 # NÄTVERKET – lanseringschecklista och verifieringsstatus
 
-Senast tekniskt kontrollerad: 2026-11-23. Detta dokument skiljer mellan kontroller som faktiskt har körts och sådant som fortfarande kräver mänsklig eller juridisk verifiering.
+Senast tekniskt kontrollerad: 2026-12-14. Detta dokument skiljer mellan kontroller som faktiskt har körts och sådant som fortfarande kräver mänsklig eller juridisk verifiering.
 
 ## Status: kontrollerad pilot är inte ännu godkänd
 
-Publik intresseanmälan är avsiktligt stängd. Ingen publik registrering eller kundförfrågan ska aktiveras innan alla blockerande punkter nedan är klara.
+Publikt intag är stängt på serversidan. VIKTIGT: den senast verifierade produktionswebben har äldre formulärmarkup som kan se öppen ut, men Edge Function är nu låst. Öppna inte intaget innan alla blockerande punkter nedan är klara.
 
 ## Genomfört och verifierat tekniskt
 
-- [x] 29 av 29 tabeller i `public` har RLS aktiverat.
-- [x] 0 av 29 publika tabeller har anonym SELECT/INSERT/UPDATE/DELETE-behörighet.
-- [x] 0 publika SECURITY DEFINER-funktioner kan köras av rollen `anon`.
+- [x] 42 av 42 tabeller i `public` har RLS aktiverat (live-kontroll 2026-12-14).
+- [x] 0 publika tabeller har anon SELECT/INSERT/UPDATE/DELETE-behörighet enligt live-kontroll 2026-12-14.
+- [x] 7 publika SECURITY DEFINER-funktioner hittades; aktuell ACL-kontroll visar 0 EXECUTE för `anon` och 0 för `authenticated`.
 - [x] Publika intags-RPC:er kan inte köras direkt av anon eller vanliga inloggade användare; Edge Function använder server-side service key.
 - [x] Sju admin-RPC:er är ändrade från SECURITY DEFINER till SECURITY INVOKER och använder tabellernas admin-only RLS. Endast is_admin() är kvar som SECURITY DEFINER för att undvika rekursiv RLS-kontroll mot profiles.
-- [x] Edge Function `public-intake` finns aktiv, men `INTAKE_ENABLED = false`.
-- [x] Webbplatsens `PUBLIC_INTAKE_ENDPOINT` är tom. Formulären skickar därför inte personuppgifter.
+- [x] Edge Function `public-intake` är ACTIVE version 22 med `INTAKE_ENABLED = false` (verifierat 2026-12-14).
+- [x] Arbetsgrenens webbformulär har `PUBLIC_INTAKE_ENABLED = false`. Produktionsaliaset har äldre formulärmarkup; serverlåset returnerar 503 och tar inte emot uppgifter.
 - [x] Företagsansökningar är endast åtkomliga för plattformsadministratör via RLS. Ingen direkt anonym åtkomst.
 - [x] Adminvyn har flik för företagsintresse, statusgranskning och intern granskningsanteckning. Godkänd status skapar inte automatiskt konto.
 - [x] Adminvyn kan registrera och uppdatera GDPR-rättighetsärenden.
 - [x] Databasen har metadata-baserad audit-logg med 13 triggers, inklusive CRM och företagsansökningar.
 - [x] Tenant-organisationens SELECT-policy har korrigerats så att aktiv medlemsrad jämförs mot organisationens faktiska ID.
 - [x] CRM-uppdateringar låser skaparattribution till aktuell användare.
-- [x] Supabase Security Advisor visar inga anon-exekverbara SECURITY DEFINER-funktioner och inga publika tabeller utan RLS. En avsiktlig SECURITY DEFINER-varning återstår för is_admin().
+- [x] Live-kontrollen visar inga anon-grants till publika tabeller och inga EXECUTE-rättigheter för anon/authenticated på de sju kontrollerade SECURITY DEFINER-funktionerna. Security Advisor har samtidigt kvar varningar om multipla tillåtande policies, oindexerade foreign keys, oanvända index och två server-only-tabeller utan policies; se aktuell Advisor innan pilot.
 
 ## Kvarvarande tekniska kontroller före pilot
 
@@ -70,3 +70,11 @@ Följande uppgifter kan inte fyllas i korrekt genom kod utan beslut från verksa
 ## Viktigt
 
 Tekniska kontroller är inte juridiskt GDPR-godkännande, penetrationstest eller garanti för felfri drift. Öppna inte formulär och lägg inte in riktiga personuppgifter förrän blockerande punkter är genomförda.
+
+
+## Driftspärr – verifierad 2026-12-14
+- [x] Identifierat konflikt: Supabase version 21 hade `INTAKE_ENABLED = true`, medan README och lanseringschecklista beskrev intaget som stängt.
+- [x] Stängt intaget genom att driftsätta `public-intake` version 22 med `INTAKE_ENABLED = false`.
+- [x] Verifierat att version 22 är ACTIVE. Ingen databasbehörighet, RLS-policy eller betalningsinställning ändrades.
+- [ ] Publicera den stängda formulärvyn till produktionsaliaset efter visuell kontroll. Fram till dess kan den äldre produktionssidan visa formulär som inte går att skicka.
+- [ ] Öppna intaget först efter juridisk, teknisk och operativ lanseringsgrind.
