@@ -2,9 +2,10 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTAKE_ENABLED = true;
+const INTAKE_ENABLED = false; // Safety lock: intake remains closed until launch checklist is approved.
 const COMPANY_NOTICE_VERSION = "2026-12-08-company-v2";
-const REQUEST_NOTICE_VERSION = "2026-12-09-request-v2";
+const REQUEST_NOTICE_VERSION = "2026-12-12-request-v3";
+const LEGACY_REQUEST_NOTICE_VERSION = "2026-12-09-request-v2";
 const ALLOWED_ORIGINS = new Set(["https://natverket-app.vercel.app"]);
 const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -28,6 +29,12 @@ function json(body: unknown, status: number, origin: string) {
 function value(payload: Record<string, unknown>, key: string, max: number): string {
   const raw = payload[key];
   return typeof raw === "string" ? raw.trim().slice(0, max) : "";
+}
+
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 function hasConsent(value: unknown): boolean {
@@ -151,21 +158,25 @@ Deno.serve(async (req) => {
       const category = value(payload, "service_category", 100);
       const description = value(payload, "description", 3000);
       const phone = value(payload, "phone", 40);
+      const desiredStartDate = value(payload, "desired_start_date", 10);
       const rawBudget = value(payload, "budget", 20);
       const consent = hasConsent(payload.consent_given);
+      const noticeVersion = value(payload, "privacy_notice_version", 80);
       if (name.length < 2 || !emailPattern.test(email) || city.length < 2
         || title.length < 3 || !["private", "business"].includes(customerType)
         || (phone && phone.length < 5)
+        || (desiredStartDate && (!isValidIsoDate(desiredStartDate) || desiredStartDate < new Date().toISOString().slice(0, 10)))
         || (rawBudget && (!/^\d{1,8}(?:\.\d{1,2})?$/.test(rawBudget) || Number(rawBudget) > 99999999))
+        || ![REQUEST_NOTICE_VERSION, LEGACY_REQUEST_NOTICE_VERSION].includes(noticeVersion)
         || !consent) {
         return json({ error: "Kontrollera namn, e-post, ort, rubrik och att du godkänt integritetsinformationen." }, 400, origin);
       }
       const requestPayload = {
-        name, email, phone, city, title, description,
+        name, email, phone, city, title, description, desired_start_date: desiredStartDate || null,
         customer_type: customerType,
         category_id: categoryIds[category] ?? null,
         budget: rawBudget,
-        privacy_notice_version: REQUEST_NOTICE_VERSION,
+        privacy_notice_version: noticeVersion,
         consent_given: true,
       };
       const { data, error } = await supabase.rpc("submit_public_request", { p_payload: requestPayload });
