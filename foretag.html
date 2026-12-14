@@ -162,7 +162,7 @@ db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loa
 /* NÄTVERKET PRO – praktiska arbetsflödesförbättringar */
 let currentRole="owner";
 let readOnlyMode=false;
-const csvCell=v=>{let s=String(v??"");if(/^[\\s]*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+const csvCell=v=>{let s=String(v??"");if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
 function downloadCsv(filename,headers,rows){
  const csv="\uFEFF"+[headers,...rows].map(row=>row.map(csvCell).join(";")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
