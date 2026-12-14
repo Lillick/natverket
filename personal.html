@@ -6,6 +6,7 @@
 <header><div class="brand">NÄTVERKET <small style="display:block;letter-spacing:0;font-weight:500">PRO · Personal & arbetsledning</small></div><a href="/foretag.html" style="color:#d6e8ef">Till CRM</a></header>
 <main>
 <section id="login" class="panel" style="max-width:500px;margin:8vh auto"><h1>Personalportalen</h1><p class="muted">Personlig inloggning för chefer och medarbetare.</p><label>E-post</label><input id="email" type="email" autocomplete="username"><label>Lösenord</label><input id="password" type="password" autocomplete="current-password"><p><button id="loginBtn" onclick="login()">Logga in</button></p><div id="loginMsg" class="msg"></div></section>
+<section id="inviteSetup" class="panel hidden" style="max-width:500px;margin:8vh auto"><h1>Slutför din inbjudan</h1><p class="muted">Din e-post är bekräftad. Välj ett personligt lösenord för att aktivera ditt NÄTVERKET-konto.</p><label>Nytt lösenord</label><input id="invitePassword" type="password" autocomplete="new-password" minlength="10"><label>Upprepa lösenord</label><input id="invitePasswordConfirm" type="password" autocomplete="new-password" minlength="10"><p><button id="inviteSetupBtn" onclick="completeEmployeeInvite()">Aktivera konto</button></p><div id="inviteSetupMsg" class="msg" role="status"></div></section>
 <section id="app" class="hidden">
 <div class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><div class="pill">PERSONALPORTAL</div><h1 id="orgName" style="margin:6px 0">Arbetsplats</h1><p class="muted" id="welcome">Välkommen</p></div><button class="alt" onclick="logout()">Logga ut</button></div></div>
 <div id="deviceGate" class="panel hidden"><h2>Den här enheten väntar på godkännande</h2><p>Din chef behöver godkänna den här enheten innan du kan se schema och arbetsuppgifter. Använd ditt eget konto och din egen enhet.</p><div id="deviceStatus" class="msg"></div></div>
@@ -41,7 +42,23 @@ function msg(id,s){$(id).textContent=s||""}
 async function login(){ $("loginBtn").disabled=true;const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});$("loginBtn").disabled=false;if(error){msg("loginMsg","Kontrollera e-post och lösenord.");return}user=data.user;await boot()}
 async function logout(){await db.auth.signOut();location.reload()}
 function tab(n,b){document.querySelectorAll('#managerArea section[id^="p-"],#employeeArea section[id^="p-"]').forEach(x=>x.classList.add("hidden"));$("p-"+n).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));b.classList.add("active")}
+async function completeEmployeeInvite(){
+ const password=$("invitePassword").value,confirm=$("invitePasswordConfirm").value;
+ if(password.length<10){msg("inviteSetupMsg","Välj ett lösenord med minst 10 tecken.");return}
+ if(password!==confirm){msg("inviteSetupMsg","Lösenorden stämmer inte överens.");return}
+ $("inviteSetupBtn").disabled=true;msg("inviteSetupMsg","Aktiverar ditt konto…");
+ const {data:updateData,error:updateError}=await db.auth.updateUser({password});
+ if(updateError){$("inviteSetupBtn").disabled=false;msg("inviteSetupMsg",updateError.message||"Lösenordet kunde inte sparas.");return}
+ const {data:activation,error:activationError}=await db.functions.invoke("accept-employee-invite",{body:{}});
+ $("inviteSetupBtn").disabled=false;
+ if(activationError){msg("inviteSetupMsg",activationError.message||"Lösenordet sparades, men kontot kunde inte aktiveras. Kontakta arbetsgivaren.");return}
+ msg("inviteSetupMsg","Kontot är aktiverat. Öppnar personalportalen…");
+ await boot();
+}
 async function boot(){
+ const {data:pending,error:pendingError}=await db.from("organization_memberships").select("organization_id,member_role").eq("user_id",user.id).eq("status","invited").eq("member_role","member").limit(1).maybeSingle();
+ if(pendingError){msg("loginMsg","Kunde inte kontrollera din inbjudan. Försök igen.");return}
+ if(pending){$("login").classList.add("hidden");$("inviteSetup").classList.remove("hidden");return}
  const {data:m,error}=await db.from("organization_memberships").select("organization_id,member_role,tenant_organizations(display_name)").eq("user_id",user.id).eq("status","active").limit(1).maybeSingle();
  if(error||!m){msg("loginMsg","Inget aktivt företagskonto hittades.");return}
  org=m.organization_id;role=m.member_role;$("orgName").textContent=m.tenant_organizations?.display_name||"Arbetsplats";$("welcome").textContent="Inloggad som "+(user.email||"användare");$("login").classList.add("hidden");$("app").classList.remove("hidden");
