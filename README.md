@@ -39,3 +39,10 @@ Se `docs/LAUNCH_CHECKLIST.md` och `docs/CRM_ARCHITECTURE.md` innan externa anvä
 - NÄTVERKET PRO har prioriteringsöversikt, tillgängligare flikar, bättre mobilvy, formuläråterkoppling och online/offline-status.
 - Källfilen för public-intake är synkad med verifierad live-version 22 och håller intaget stängt.
 - Se docs/50-LANSERINGSFORBATTRINGAR-2026-12-14.md för hela listan 25 + 25 och blockerande lanseringsgrind.
+
+
+## Klicksäkerhet och användbarhet – 2026-12-14
+- Publika kategorikort och interna länkar har en gemensam, tangentbordsvänlig klickhantering.
+- Stängda publika formulär har klickbara statusknappar men samlar inte in data; fälten är fortsatt låsta och serverintaget är avstängt.
+- PRO har säkrare flikbyte, formulärväxling, sök/rensa, uppdatering, kortkommandon och CSV-exportskydd.
+- Full checklista med 50 punkter per produkt: `docs/100-KLICKFIXAR-50-50-2026-12-14.md`.
