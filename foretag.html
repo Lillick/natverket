@@ -332,4 +332,113 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  window.addEventListener("offline",()=>{const m=document.getElementById("globalMsg");if(m)m.textContent="Du är offline. Ändringar kan inte sparas förrän anslutningen är tillbaka.";});
 })();
 </script>
+
+<style id="natverket-pro-click-reliability">
+#workspace button,#workspace a,.tabs button{pointer-events:auto;touch-action:manipulation;cursor:pointer}
+#workspace button:disabled{opacity:.6;cursor:wait}
+#workspace form[aria-busy="true"]{opacity:.8}
+.pro-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.pro-tools input{flex:1;min-width:180px}
+.pro-result-count{font-size:12px;color:#63758a;min-height:18px}
+.pro-empty-filter{padding:14px;color:#63758a;background:#f8fafc;border:1px dashed #cbd7e2;border-radius:10px}
+.tabs button{min-height:44px}
+@media(max-width:600px){.pro-tools{align-items:stretch}.pro-tools button{width:100%}.tabs button{flex:0 0 auto}}
+</style>
+<script id="natverket-pro-click-reliability">
+(()=>{
+ const $=id=>document.getElementById(id);
+ const baseShowTab=window.showTab;
+ if(typeof baseShowTab==="function"){
+  window.showTab=function(name,button){
+   const target=$("tab-"+name);
+   if(!target){const m=$("globalMsg");if(m)m.textContent="Den fliken finns inte i den här versionen.";return;}
+   baseShowTab(name,button||document.querySelector('.tabs button[data-tab="'+name+'"]'));
+   document.querySelectorAll(".tabs button[data-tab]").forEach(b=>{
+    const active=b.dataset.tab===name;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1;
+   });
+   target.querySelector("input:not([disabled]),button:not([disabled]),a")?.focus({preventScroll:true});
+  };
+ }
+ const baseToggle=window.toggleForm;
+ if(typeof baseToggle==="function"){
+  window.toggleForm=function(id){
+   const form=$(id);if(!form)return;
+   if(readOnlyMode){const m=$("globalMsg");if(m)m.textContent="Du har läsbehörighet. Du kan inte skapa eller ändra poster.";return;}
+   baseToggle(id);
+   const open=!form.classList.contains("hidden");
+   const trigger=[...document.querySelectorAll('[onclick]')].find(el=>(el.getAttribute("onclick")||"").includes("toggleForm('"+id+"'"));
+   if(trigger)trigger.setAttribute("aria-expanded",String(open));
+   if(open)form.querySelector("input:not([disabled]),textarea:not([disabled]),select:not([disabled])")?.focus();
+  };
+ }
+ const baseRefresh=window.refreshAll;
+ if(typeof baseRefresh==="function"){
+  window.refreshAll=async function(){try{await baseRefresh();}catch(_){const m=$("globalMsg");if(m)m.textContent="Uppdateringen misslyckades. Kontrollera anslutningen och försök igen.";throw _;}};
+ }
+ function enhanceSearch(){
+  document.querySelectorAll(".pro-tools").forEach(wrap=>{
+   const input=wrap.querySelector('input[type="search"]'),target=wrap.nextElementSibling;
+   if(!input||!target||input.dataset.reliable)return;input.dataset.reliable="1";
+   let count=wrap.querySelector(".pro-result-count");
+   if(!count){count=document.createElement("span");count.className="pro-result-count";count.setAttribute("aria-live","polite");wrap.append(count);}
+   const update=()=>{
+    const rows=[...target.querySelectorAll("tbody tr")],visible=rows.filter(r=>!r.hidden).length;
+    count.textContent=input.value.trim()?visible+" av "+rows.length+" träffar":"";
+    let empty=wrap.querySelector(".pro-empty-filter");
+    if(!empty){empty=document.createElement("div");empty.className="pro-empty-filter";empty.textContent="Inga träffar. Prova ett annat sökord eller rensa sökningen.";empty.hidden=true;wrap.append(empty);}
+    empty.hidden=!input.value.trim()||visible>0;
+   };
+   input.addEventListener("input",update);
+   input.addEventListener("keydown",e=>{if(e.key==="Escape"){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));}});
+   update();
+  });
+ }
+ function addSafeRefresh(){
+  const button=document.querySelector("[data-refresh]");
+  if(!button||button.dataset.safeRefresh)return;button.dataset.safeRefresh="1";
+  button.addEventListener("click",async()=>{
+   if(button.disabled)return;button.disabled=true;button.setAttribute("aria-busy","true");button.textContent="Uppdaterar…";
+   try{await window.refreshAll();const m=$("globalMsg");if(m)m.textContent="Arbetsytan är uppdaterad.";}
+   finally{button.disabled=false;button.removeAttribute("aria-busy");button.textContent="↻ Uppdatera";}
+  });
+ }
+ function statusRegions(){
+  document.querySelectorAll("#workspace .msg").forEach(el=>{el.setAttribute("role","status");el.setAttribute("aria-live","polite");el.setAttribute("aria-atomic","true");});
+  document.querySelectorAll("#workspace form").forEach(form=>{
+   form.addEventListener("submit",()=>{
+    if(readOnlyMode)return;
+    const button=form.querySelector('button[type="submit"]');
+    if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
+    setTimeout(()=>{if(button){button.disabled=false;button.removeAttribute("aria-busy");}},12000);
+   });
+  });
+ }
+ function keyboardTabs(){
+  document.querySelectorAll(".tabs button[data-tab]").forEach(button=>{
+   button.addEventListener("keydown",event=>{
+    if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
+    event.preventDefault();const all=[...document.querySelectorAll(".tabs button[data-tab]")];let i=all.indexOf(button);
+    if(event.key==="ArrowLeft")i=(i-1+all.length)%all.length;
+    if(event.key==="ArrowRight")i=(i+1)%all.length;
+    if(event.key==="Home")i=0;if(event.key==="End")i=all.length-1;
+    all[i].click();all[i].focus();
+   });
+  });
+ }
+ function safeFormButtons(){
+  document.querySelectorAll("#workspace button").forEach(button=>{
+   if(!button.type)button.type="button";
+   button.addEventListener("click",()=>{if(button.disabled)return;button.dataset.lastAction=String(Date.now());},{passive:true});
+  });
+ }
+ function run(){
+  enhanceSearch();addSafeRefresh();statusRegions();keyboardTabs();safeFormButtons();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+ const observer=new MutationObserver(()=>{enhanceSearch();addSafeRefresh();});
+ observer.observe($("workspace")||document.body,{childList:true,subtree:true});
+ window.addEventListener("online",()=>{const m=$("globalMsg");if(m)m.textContent="Anslutningen är tillbaka. Du kan uppdatera arbetsytan.";});
+ window.addEventListener("offline",()=>{const m=$("globalMsg");if(m)m.textContent="Du är offline. Sparning och uppdatering kan misslyckas tills anslutningen är tillbaka.";});
+})();
+</script>
 </body></html>
