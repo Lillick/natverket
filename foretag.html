@@ -300,7 +300,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  }
  function improveForms(){
   document.querySelectorAll("#workspace form").forEach(form=>{
-   form.addEventListener("submit",()=>{const b=form.querySelector('button[type="submit"]');if(b){b.disabled=true;b.setAttribute("aria-busy","true");setTimeout(()=>{b.disabled=false;b.removeAttribute("aria-busy");},9000);}});
+   form.addEventListener("submit",()=>{form.setAttribute("aria-busy","true");const clear=()=>form.removeAttribute("aria-busy");form.addEventListener("reset",clear,{once:true});setTimeout(clear,10000);});
    form.querySelectorAll("input[type=email]").forEach(i=>{i.autocomplete="email";i.inputMode="email";});
    form.querySelectorAll("input[type=tel]").forEach(i=>{i.autocomplete="tel";i.inputMode="tel";});
   });
@@ -314,7 +314,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  }
  function addSkipLink(){
   if(document.querySelector(".pro-skip"))return;
-  const a=document.createElement("a");a.className="pro-skip";a.href="#workspace";a.textContent="Hoppa till arbetsytan";
+  const a=document.createElement("a");a.className="pro-skip";a.href="#login";a.textContent="Hoppa till inloggningen";
   a.style.cssText="position:fixed;top:8px;left:8px;z-index:999;background:#fff;color:#10243b;padding:12px;border:2px solid #087f78;transform:translateY(-160%)";
   a.addEventListener("focus",()=>a.style.transform="translateY(0)");a.addEventListener("blur",()=>a.style.transform="translateY(-160%)");document.body.prepend(a);
  }
