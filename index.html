@@ -1240,7 +1240,7 @@ body{overflow-x:hidden}
    let shown=0;
    cards.forEach(card=>{
     const hay=normalize(card.innerText+" "+(card.getAttribute("data-search")||""));
-    const match=!needle||hay.includes(needle)||hay.includes(expanded)||expanded.split(" ").some(t=>t.length>3&&hay.includes(t));
+    const match=!needle||hay.includes(needle)||(!!expanded&&hay.includes(expanded))||expanded.split(" ").some(t=>t.length>3&&hay.includes(t));
     card.hidden=!match;if(match)shown++;
    });
    empty.hidden=shown!==0;
