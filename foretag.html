@@ -203,7 +203,7 @@ function installProTools(){
  addToolbar("tasksTable","taskSearch","Sök uppgift eller status…","Exportera CSV",exportTasks);
  addToolbar("activitiesTable","activitySearch","Sök i aktivitetsloggen…","Exportera CSV",exportActivities);
  const refresh=document.createElement("button");refresh.className="secondary";refresh.type="button";refresh.textContent="↻ Uppdatera";
- refresh.addEventListener("click",async()=>{refresh.disabled=true;refresh.textContent="Uppdaterar…";await refreshAll();refresh.disabled=false;refresh.textContent="↻ Uppdatera";});
+ // Click handler is installed by the guarded launch layer after the button enters the DOM.
  const top=document.querySelector("#workspace .topline");
  if(top&&!top.querySelector("[data-refresh]")){refresh.dataset.refresh="1";top.querySelector("button")?.before(refresh);}
  const email=document.createElement("span");email.className="tool-note";email.textContent=user?.email||"";
@@ -408,23 +408,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    form.addEventListener("submit",()=>{
     if(readOnlyMode)return;
     const button=form.querySelector('button[type="submit"]');
-    if(button){button.disabled=true;button.setAttribute("aria-busy","true");}
-    setTimeout(()=>{if(button){button.disabled=false;button.removeAttribute("aria-busy");}},12000);
+    if(button){button.setAttribute("aria-busy","true");setTimeout(()=>button.removeAttribute("aria-busy"),12000);}
    });
   });
  }
- function keyboardTabs(){
-  document.querySelectorAll(".tabs button[data-tab]").forEach(button=>{
-   button.addEventListener("keydown",event=>{
-    if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
-    event.preventDefault();const all=[...document.querySelectorAll(".tabs button[data-tab]")];let i=all.indexOf(button);
-    if(event.key==="ArrowLeft")i=(i-1+all.length)%all.length;
-    if(event.key==="ArrowRight")i=(i+1)%all.length;
-    if(event.key==="Home")i=0;if(event.key==="End")i=all.length-1;
-    all[i].click();all[i].focus();
-   });
-  });
- }
+
  function safeFormButtons(){
   document.querySelectorAll("#workspace button").forEach(button=>{
    if(!button.type)button.type="button";
@@ -432,7 +420,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   });
  }
  function run(){
-  enhanceSearch();addSafeRefresh();statusRegions();keyboardTabs();safeFormButtons();
+  enhanceSearch();addSafeRefresh();statusRegions();safeFormButtons();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
  const observer=new MutationObserver(()=>{enhanceSearch();addSafeRefresh();});
