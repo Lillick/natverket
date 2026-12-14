@@ -559,9 +559,19 @@ body{background:#f4f7fb}
 <label>Vilken typ av möjlighet söker du?</label><select name="work_type"><option value="">Välj typ (frivilligt)</option><option>Extrajobb vid behov</option><option>Enstaka uppdrag</option><option>Återkommande uppdrag</option><option>Deltidsanställning</option><option>Heltidsanställning</option><option>Konsultuppdrag</option><option>Öppen för flera alternativ</option></select>
 <label>När kan du börja eller arbeta?</label><select name="availability"><option value="">Välj tillgänglighet (frivilligt)</option><option>Omgående</option><option>Inom två veckor</option><option>Inom en månad</option><option>Flexibelt / enligt överenskommelse</option><option>Helger och kvällar</option><option>Vardagar</option></select>
 <label>Kompetens och erfarenhet</label><textarea name="experience" maxlength="2500" placeholder="Beskriv vad du kan hjälpa till med, din erfarenhet, certifikat och vilka uppdrag du trivs med. Skriv gärna om du har F-skatt eller eget företag om det är relevant."></textarea>
+<details class="privacy-details" style="margin:16px 0;padding:14px;border:1px solid #dce5ee;border-radius:10px;background:#f8fafc">
+<summary style="cursor:pointer;font-weight:750;color:#183653">Visa integritetsinformation</summary>
+<p><strong>Personuppgiftsansvarig:</strong> CK Investment Group AB. Dataskyddsfrågor: ckinvestmentgroupab@gmail.com.</p>
+<p><strong>Ändamål:</strong> Att ta emot och granska din intresseanmälan, bedöma relevanta arbets- och uppdragsmöjligheter och kontakta dig. Din profil publiceras inte automatiskt och uppgifter delas inte med företag utan att du först får information om det.</p>
+<p><strong>Uppgifter:</strong> Namn, kontaktuppgifter, ort, intresseområde, tillgänglighet och den erfarenhet du själv väljer att beskriva. Ange inte personnummer, hälsouppgifter eller andra känsliga personuppgifter.</p>
+<p><strong>Rättslig grund:</strong> Ditt samtycke. Du kan när som helst återkalla det genom att kontakta oss via e-post.</p>
+<p><strong>Mottagare och lagring:</strong> Behöriga administratörer samt våra driftleverantörer Vercel och Supabase. Ansökan raderas efter 12 månader om den inte dessförinnan återkallas eller behöver bevaras av lagliga skäl.</p>
+<p>Du kan begära tillgång, rättelse, radering eller begränsning och klaga hos Integritetsskyddsmyndigheten (IMY).</p>
+</details>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.45;margin:16px 0"><input type="checkbox" name="consent_given" required style="width:auto;margin:3px 0 0">Jag har läst integritetsinformationen och samtycker till att NÄTVERKET behandlar mina uppgifter för att hantera denna intresseanmälan.</label>
 <div class="hp-field" aria-hidden="true"><label>Lämna detta fält tomt</label><input name="website" tabindex="-1" autocomplete="off"></div>
-<p class="form-status" id="person-status" role="status">Formuläret är förberett men ännu inte öppet. Inga uppgifter skickas eller sparas.</p>
-<button type="submit" disabled>Skicka intresseanmälan – öppnar snart</button>
+<p class="form-status" id="person-status" role="status" aria-live="polite">Skicka en kostnadsfri intresseanmälan. Vi granskar den innan eventuell kontakt eller matchning.</p>
+<button type="submit">Skicka intresseanmälan</button>
 </form></div></details></div></section>
 <section class="public-section" id="tjanster">
 <div class="public-kicker">UPPTÄCK NÄTVERKET</div><h2>Upptäck tjänster och hitta rätt företag</h2>
@@ -747,7 +757,7 @@ async function submitPublicForm(event,kind){
   event.preventDefault();
   const form=event.currentTarget;
   const status=$(kind==='company'?'company-status':kind==='request'?'request-status':'person-status');
-  if(!['company','request'].includes(kind)||!PUBLIC_INTAKE_ENDPOINT){
+  if(!['company','request','person'].includes(kind)||!PUBLIC_INTAKE_ENDPOINT){
     status.textContent='Det här formuläret är inte öppet ännu. Inga uppgifter har skickats.';
     return;
   }
@@ -756,13 +766,13 @@ async function submitPublicForm(event,kind){
   status.textContent='Skickar…';
   const payload=Object.fromEntries(new FormData(form).entries());
   payload.kind=kind;
-  payload.privacy_notice_version=kind==='company'?'2026-12-08-company-v2':'2026-12-09-request-v2';
+  payload.privacy_notice_version=kind==='company'?'2026-12-08-company-v2':kind==='person'?'2026-12-14-person-v1':'2026-12-09-request-v2';
   try{
     const response=await fetch(PUBLIC_INTAKE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||'Det gick inte att skicka.');
     form.reset();
-    status.textContent=kind==='company'?'Tack! Ert företagsintresse har registrerats.':'Tack! Din förfrågan har tagits emot. NÄTVERKET återkommer via kontaktuppgifterna du angav.';
+    status.textContent=kind==='company'?'Tack! Ert företagsintresse har registrerats.':kind==='person'?'Tack! Din intresseanmälan har tagits emot. Vi granskar den och kontaktar dig om relevanta möjligheter.':'Tack! Din förfrågan har tagits emot. NÄTVERKET återkommer via kontaktuppgifterna du angav.';
   }catch(error){
     status.textContent=error.message||'Det gick inte att skicka. Försök igen senare.';
   }finally{button.disabled=false;}
