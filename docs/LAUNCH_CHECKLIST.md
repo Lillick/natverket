@@ -87,3 +87,14 @@ Tekniska kontroller är inte juridiskt GDPR-godkännande, penetrationstest eller
 - [ ] Kontrollera PRO-flikar med tangentbord och skärmläsarens aria-selected.
 - [ ] Kontrollera PRO med owner, admin, member och viewer; UI-roller får inte ersätta RLS/API-behörighet.
 - [ ] Bekräfta att supabase/functions/public-intake/index.ts och live Edge Function version 22 båda har INTAKE_ENABLED = false tills intaget godkänns.
+
+
+## Klicktest – före produktionssättning
+- [ ] På publika sidan: klicka på varje kategori på bild, rubrik och kortyta; kontrollera att rätt behovsflöde öppnas.
+- [ ] På publika sidan: klicka på varje navigationslänk och CTA på desktop och mobil.
+- [ ] Kontrollera att stängda formulär visar ett meddelande vid klick och inte skickar eller lagrar uppgifter.
+- [ ] Testa sökning, synonymträffar, Escape och Rensa.
+- [ ] I PRO: testa alla fem flikar, knapparna Ny kontakt/Ny affär/Ny uppgift, Spara, Uppdatera och Logga ut.
+- [ ] I PRO: testa Ctrl/Cmd+K, Alt+1–5, Escape, sök/Rensa och CSV-export i Excel/Numbers.
+- [ ] Testa med owner, admin, member och viewer; kontrollera att läsbehörighet inte kan skriva via API.
+- [ ] Verifiera med riktig webbläsare och testkonton. Preview READY är inte samma sak som ett genomfört end-to-end-test.
