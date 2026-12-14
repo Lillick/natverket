@@ -1161,13 +1161,25 @@ document.querySelectorAll('#foretag article.category-card').forEach(card=>{card.
 </script>
 <script>
 document.addEventListener("DOMContentLoaded",()=>{
-  document.querySelectorAll("#company-interest-form,#request-form,#person-form").forEach(form=>{
-    const button=form.querySelector('button[type="submit"]');
-    if(button){button.disabled=true;button.textContent="Öppnar snart";}
-    form.querySelectorAll("input,textarea,select").forEach(field=>field.disabled=true);
-  });
-  document.querySelectorAll("#company-status,#request-status,#person-status").forEach(el=>{
-    if(el)el.textContent="Formuläret är tillfälligt stängt. Inga personuppgifter samlas in eller skickas. Vi öppnar när kontrollerna är klara.";
+  const forms=[
+    ["company-interest-form","company-status","Företagsanmälan"],
+    ["request-form","request-status","Kundförfrågan"],
+    ["person-form","person-status","Intresseanmälan"]
+  ];
+  forms.forEach(([formId,statusId,label])=>{
+    const form=document.getElementById(formId);if(!form)return;
+    const status=document.getElementById(statusId);
+    form.querySelectorAll("input,textarea,select").forEach(field=>{field.disabled=true;field.setAttribute("aria-disabled","true");});
+    const button=form.querySelector('button[type="submit"],button:not([type])');
+    if(button){
+      button.disabled=false;button.type="button";button.textContent="Öppnar snart";
+      button.setAttribute("aria-describedby",statusId);
+      button.addEventListener("click",()=>{
+        if(status)status.textContent=label+" är ännu inte öppen. Inga uppgifter har skickats eller sparats. Kontakta oss när pilotöppningen annonseras.";
+        status?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});
+      });
+    }
+    if(status){status.setAttribute("role","status");status.setAttribute("aria-live","polite");status.textContent=label+" är tillfälligt stängd. Formuläret tar inte emot eller sparar personuppgifter ännu.";}
   });
 });
 </script><script id="natverket-progressive-enhancements">
@@ -1253,12 +1265,71 @@ body{overflow-x:hidden}
   run();
   document.querySelectorAll(".public-actions a,.nav-cta").forEach(a=>a.addEventListener("click",()=>{a.setAttribute("aria-label",a.textContent.trim());}));
   document.querySelectorAll("#company-status,#request-status,#person-status").forEach(el=>{el.setAttribute("aria-live","polite");el.setAttribute("aria-atomic","true");});
-  document.querySelectorAll("#company-form button[type=submit],#request-form button[type=submit],#person-form button[type=submit]").forEach(b=>{b.disabled=true;b.setAttribute("aria-describedby",b.closest("form")?.querySelector(".form-status")?.id||"");});
   document.querySelectorAll("a[href^='#']").forEach(a=>a.addEventListener("click",()=>{const t=document.querySelector(a.getAttribute("href"));if(t&&!t.hidden){t.setAttribute("tabindex","-1");}}));
   const canonical=document.querySelector('link[rel="canonical"]');if(!canonical){const l=document.createElement("link");l.rel="canonical";l.href="https://natverket-app.vercel.app/";document.head.append(l);}
   const theme=document.querySelector('meta[name="theme-color"]');if(!theme){const m=document.createElement("meta");m.name="theme-color";m.content="#101d35";document.head.append(m);}
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+
+<style id="natverket-click-reliability">
+.visual-card{position:relative;display:block;cursor:pointer;pointer-events:auto;isolation:isolate;touch-action:manipulation}
+.visual-card:before,.visual-card:after,.visual-card .arrow{pointer-events:none}
+.public-actions a,.public-nav a,.public-footer a,.inspiration-actions a,button{cursor:pointer;touch-action:manipulation}
+.public-actions a,.public-nav a,.public-footer a,.inspiration-actions a{position:relative;z-index:2;pointer-events:auto}
+button:disabled{cursor:not-allowed}
+[aria-disabled="true"]{cursor:not-allowed}
+.category-search-count{display:inline-flex;align-items:center;min-height:32px}
+#category-search-count[aria-live]{font-variant-numeric:tabular-nums}
+a[href^="#"]:focus-visible{outline:3px solid #e8ad35;outline-offset:4px}
+@media(max-width:700px){.visual-card{min-height:190px}.public-actions a,.inspiration-actions a{min-height:46px;display:inline-flex;align-items:center;justify-content:center}}
+</style>
+<script id="natverket-click-reliability-js">
+(()=>{
+ const reduce=()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const scrollToTarget=target=>{
+  if(!target)return false;
+  target.scrollIntoView({behavior:reduce()?"auto":"smooth",block:"start"});
+  if(!target.matches("input,textarea,select,button,a,[tabindex]"))target.setAttribute("tabindex","-1");
+  if(target.matches("[tabindex='-1']")){try{target.focus({preventScroll:true})}catch(_){target.focus()}}
+  return true;
+ };
+ document.addEventListener("click",event=>{
+  const link=event.target.closest('a[href^="#"]');
+  if(!link||link.classList.contains("visual-card"))return;
+  const href=link.getAttribute("href");if(!href||href==="#")return;
+  let target;try{target=document.getElementById(decodeURIComponent(href.slice(1)))}catch(_){return}
+  if(!target)return;
+  event.preventDefault();history.replaceState(null,"",href);scrollToTarget(target);
+ },true);
+ document.addEventListener("click",event=>{
+  const card=event.target.closest("a.visual-card");
+  if(!card)return;
+  event.preventDefault();
+  if(typeof window.openRequestJourney==="function"){
+   window.openRequestJourney(window.categoryForCard?window.categoryForCard(card):"Annat / vet inte ännu",card.querySelector("h3")?.textContent?.trim()||"");
+  }
+ },true);
+ document.addEventListener("keydown",event=>{
+  const card=event.target.closest("#foretag article.category-card");
+  if(card&&(event.key==="Enter"||event.key===" ")){event.preventDefault();card.click();}
+ });
+ const search=document.getElementById("category-search-input");
+ const count=document.getElementById("category-search-count");
+ if(search&&count){count.setAttribute("aria-live","polite");count.setAttribute("aria-atomic","true");}
+ document.querySelectorAll("button:not([type])").forEach(button=>{if(!button.closest("form"))button.type="button";});
+ document.querySelectorAll("a[target='_blank']").forEach(link=>{link.rel="noopener noreferrer";});
+ document.querySelectorAll("a.visual-card").forEach(card=>{card.setAttribute("aria-label","Välj "+(card.querySelector("h3")?.textContent?.trim()||"tjänsteområde"));});
+ document.querySelectorAll("#company-interest-form,#request-form,#person-form").forEach(form=>{
+  form.setAttribute("aria-describedby",form.querySelector(".form-status")?.id||"");
+ });
+ window.addEventListener("error",event=>{
+  const main=document.querySelector("main");if(!main)return;
+  let alert=document.getElementById("public-error-notice");
+  if(!alert){alert=document.createElement("p");alert.id="public-error-notice";alert.className="form-status";alert.setAttribute("role","alert");main.prepend(alert);}
+  alert.textContent="En del av sidan kunde inte laddas. Länkarna och formulärstatusen är fortfarande tillgängliga. Ladda om sidan om problemet kvarstår.";
+ });
 })();
 </script>
 </body></html>
