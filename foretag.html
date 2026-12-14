@@ -230,4 +230,103 @@ function addPasswordControls(){
   wrap.append(toggle,reset);password.parentNode.insertBefore(wrap,password.nextSibling);
 }
 document.addEventListener("DOMContentLoaded",()=>{addPasswordControls();$("password")?.addEventListener("keydown",e=>{if(e.key==="Enter")login();});$("email")?.addEventListener("keydown",e=>{if(e.key==="Enter")$("password").focus();});});
-</script></body></html>
+</script>
+<style id="natverket-pro-launch-polish">
+:root{scroll-padding-top:16px}
+body{overflow-x:hidden}
+button,a,input,select,textarea{min-height:42px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #e8ad35;outline-offset:3px}
+.tabs{position:sticky;top:0;z-index:30;box-shadow:0 5px 16px rgba(16,36,59,.08)}
+.tabs button[aria-selected="true"]{background:#087f78;color:#fff}
+.stat{min-width:0}
+.stat b{overflow-wrap:anywhere}
+.pro-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.pro-insight{background:linear-gradient(145deg,#fff,#f4f8fa);border:1px solid #dce5ee;border-radius:13px;padding:15px}
+.pro-insight strong{display:block;color:#10243b;font-size:23px}
+.pro-insight span{color:#63758a;font-size:12px}
+.pro-insight.attention{border-left:4px solid #d97742}
+.pro-insight.good{border-left:4px solid #0b9487}
+.pro-empty{padding:18px;text-align:center;color:#63758a;background:#f8fafc;border:1px dashed #cbd7e2;border-radius:10px}
+.pro-role{font-size:12px;background:#e8f5f3;color:#087f78;border-radius:20px;padding:5px 9px;font-weight:800}
+@media(max-width:720px){.pro-insights{grid-template-columns:1fr}.tabs{top:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.panel{padding:14px}h1{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script id="natverket-pro-launch-upgrades">
+(()=>{
+ const originalRefreshAll=window.refreshAll;
+ function insightMarkup(label,value,detail,kind){return '<div class="pro-insight '+(kind||'')+'"><strong>'+String(value)+'</strong><span><b>'+label+'</b> · '+detail+'</span></div>';}
+ function renderInsights(){
+  const stats=document.querySelector("#workspace .grid");
+  if(!stats||!window.cachedTasks&&!window.cachedLeads)return;
+  let panel=document.getElementById("pro-insights");
+  if(!panel){panel=document.createElement("div");panel.id="pro-insights";panel.className="pro-insights";stats.insertAdjacentElement("afterend",panel);}
+  const tasks=window.cachedTasks||[],leads=window.cachedLeads||[];
+  const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const overdue=tasks.filter(t=>!["done","cancelled"].includes(t.task_status)&&t.due_at&&new Date(t.due_at)<today).length;
+  const dueSoon=tasks.filter(t=>!["done","cancelled"].includes(t.task_status)&&t.due_at&&new Date(t.due_at)>=today&&new Date(t.due_at)<new Date(today.getTime()+7*86400000)).length;
+  const active=leads.filter(l=>!["won","lost"].includes(l.pipeline_stage)).length;
+  panel.innerHTML=insightMarkup("Försenade uppgifter",overdue,overdue?"Behöver prioriteras":"Inget försenat",""+(overdue?"attention":"good"))+insightMarkup("Kommande 7 dagar",dueSoon,"Uppgifter med deadline") + insightMarkup("Aktiva affärer",active,"Öppna möjligheter");
+ }
+ if(typeof originalRefreshAll==="function"){
+  window.refreshAll=async function(){await originalRefreshAll();renderInsights();};
+ }
+ function accessibleTabs(){
+  const tabs=[...document.querySelectorAll(".tabs button[data-tab]")];
+  tabs.forEach((b,i)=>{b.setAttribute("role","tab");b.setAttribute("aria-selected",b.classList.contains("active")?"true":"false");b.setAttribute("tabindex",b.classList.contains("active")?"0":"-1");b.setAttribute("aria-controls","tab-"+b.dataset.tab);});
+  const tablist=document.querySelector(".tabs");if(tablist)tablist.setAttribute("role","tablist");
+  document.querySelectorAll(".tabs button[data-tab]").forEach(b=>b.addEventListener("keydown",e=>{
+   if(!["ArrowRight","ArrowLeft","Home","End"].includes(e.key))return;e.preventDefault();
+   const list=[...document.querySelectorAll(".tabs button[data-tab]")];let i=list.indexOf(b);
+   if(e.key==="ArrowRight")i=(i+1)%list.length;if(e.key==="ArrowLeft")i=(i-1+list.length)%list.length;if(e.key==="Home")i=0;if(e.key==="End")i=list.length-1;
+   list[i].click();list[i].focus();
+  }));
+ }
+ const baseShowTab=window.showTab;
+ if(typeof baseShowTab==="function"){
+  window.showTab=function(name,button){baseShowTab(name,button);document.querySelectorAll(".tabs button[data-tab]").forEach(b=>{const active=b===button;b.setAttribute("aria-selected",String(active));b.tabIndex=active?0:-1;});};
+ }
+ const baseLogin=window.login;
+ if(typeof baseLogin==="function"){
+  window.login=async function(){
+   const btn=document.getElementById("loginBtn"),msg=document.getElementById("loginMsg");
+   if(btn?.disabled)return;
+   if(btn){btn.disabled=true;btn.setAttribute("aria-busy","true");}
+   if(msg)msg.textContent="Kontrollerar inloggningen…";
+   try{await baseLogin();}
+   catch(_){if(msg)msg.textContent="Inloggningen kunde inte slutföras just nu. Försök igen eller kontakta NÄTVERKET.";}
+   finally{if(btn){btn.disabled=false;btn.removeAttribute("aria-busy");}}
+  };
+ }
+ function improveForms(){
+  document.querySelectorAll("#workspace form").forEach(form=>{
+   form.addEventListener("submit",()=>{const b=form.querySelector('button[type="submit"]');if(b){b.disabled=true;b.setAttribute("aria-busy","true");setTimeout(()=>{b.disabled=false;b.removeAttribute("aria-busy");},9000);}});
+   form.querySelectorAll("input[type=email]").forEach(i=>{i.autocomplete="email";i.inputMode="email";});
+   form.querySelectorAll("input[type=tel]").forEach(i=>{i.autocomplete="tel";i.inputMode="tel";});
+  });
+  document.querySelectorAll("#workspace input[type=date]").forEach(i=>{i.min=new Date().toISOString().slice(0,10);});
+ }
+ function improveSearch(){
+  document.querySelectorAll(".pro-tools input[type=search]").forEach(input=>{
+   input.addEventListener("keydown",e=>{if(e.key==="Escape"){input.value="";input.dispatchEvent(new Event("input",{bubbles:true}));}});
+   input.setAttribute("autocomplete","off");
+  });
+ }
+ function addSkipLink(){
+  if(document.querySelector(".pro-skip"))return;
+  const a=document.createElement("a");a.className="pro-skip";a.href="#workspace";a.textContent="Hoppa till arbetsytan";
+  a.style.cssText="position:fixed;top:8px;left:8px;z-index:999;background:#fff;color:#10243b;padding:12px;border:2px solid #087f78;transform:translateY(-160%)";
+  a.addEventListener("focus",()=>a.style.transform="translateY(0)");a.addEventListener("blur",()=>a.style.transform="translateY(-160%)");document.body.prepend(a);
+ }
+ function roleLabel(){
+  const top=document.querySelector("#workspace .topline");if(!top||top.querySelector(".pro-role"))return;
+  const role=document.createElement("span");role.className="pro-role";role.textContent=({owner:"Ägare",admin:"Administratör",member:"Medarbetare",viewer:"Läsbehörighet"})[window.currentRole]||"Företagskonto";top.append(role);
+ }
+ document.addEventListener("DOMContentLoaded",()=>{accessibleTabs();addSkipLink();improveForms();improveSearch();});
+ const membershipObserver=new MutationObserver(()=>{if(!document.getElementById("workspace")?.classList.contains("hidden")){accessibleTabs();roleLabel();renderInsights();improveSearch();}});
+ membershipObserver.observe(document.getElementById("workspace")||document.body,{attributes:true,attributeFilter:["class"],subtree:true});
+ window.addEventListener("online",()=>{const m=document.getElementById("globalMsg");if(m)m.textContent="Anslutningen är tillbaka. Uppdatera arbetsytan för senaste informationen.";});
+ window.addEventListener("offline",()=>{const m=document.getElementById("globalMsg");if(m)m.textContent="Du är offline. Ändringar kan inte sparas förrän anslutningen är tillbaka.";});
+})();
+</script>
+</body></html>
