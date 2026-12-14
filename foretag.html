@@ -333,7 +333,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 })();
 </script>
 
-<style id="natverket-pro-click-reliability">
+<style id="natverket-pro-click-reliability-css">
 #workspace button,#workspace a,.tabs button{pointer-events:auto;touch-action:manipulation;cursor:pointer}
 #workspace button:disabled{opacity:.6;cursor:wait}
 #workspace form[aria-busy="true"]{opacity:.8}
@@ -432,7 +432,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     if(input){event.preventDefault();input.focus();input.select();}
    }
    if(event.key==="Escape"&&$("workspace")&&!$("workspace").classList.contains("hidden")){
-    const openForm=[...document.querySelectorAll("#workspace form:not(.hidden)")].find(form=>form.id!=="");
+    const openForm=[...document.querySelectorAll("#contactForm:not(.hidden),#leadForm:not(.hidden),#taskForm:not(.hidden)")][0];
     if(openForm&&openForm.querySelector('button[type="submit"]')){openForm.classList.add("hidden");const toggle=[...document.querySelectorAll('[onclick*="toggleForm"]')].find(b=>(b.getAttribute("onclick")||"").includes(openForm.id));toggle?.focus();}
    }
   });
@@ -459,7 +459,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   enhanceSearch();addSafeRefresh();statusRegions();safeFormButtons();addClearSearchButtons();improveTableSemantics();setDateMinima();addProKeyboardShortcuts();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
- const observer=new MutationObserver(()=>{enhanceSearch();addSafeRefresh();});
+ const observer=new MutationObserver(()=>{enhanceSearch();addSafeRefresh();addClearSearchButtons();improveTableSemantics();setDateMinima();});
  observer.observe($("workspace")||document.body,{childList:true,subtree:true});
  window.addEventListener("online",()=>{const m=$("globalMsg");if(m)m.textContent="Anslutningen är tillbaka. Du kan uppdatera arbetsytan.";});
  window.addEventListener("offline",()=>{const m=$("globalMsg");if(m)m.textContent="Du är offline. Sparning och uppdatering kan misslyckas tills anslutningen är tillbaka.";});
