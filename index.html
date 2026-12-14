@@ -424,7 +424,25 @@ body{background:#f4f7fb}
 
 
 .request-primary-cta{display:inline-flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 6px;padding:15px 20px;min-height:52px;border-radius:12px;background:linear-gradient(135deg,#16b8a7,#0b8d84);color:#062e38;text-decoration:none;font-weight:850;box-shadow:0 8px 22px #0b8d8426}.request-primary-cta:hover{transform:translateY(-2px);box-shadow:0 12px 26px #0b8d8433}.request-primary-cta span{font-size:20px}
-</style></head><body><header><div class="brand brand-wordmark"><div><div class="brand-name">NÄTVERKET</div><div class="brand-sub">En plattform. Fler möjligheter.</div></div></div></header><main>
+</style><style id="natverket-quality-improvements">
+html{scroll-behavior:smooth;scroll-padding-top:18px}body{overflow-x:hidden}
+:focus-visible{outline:3px solid #0b948b!important;outline-offset:3px!important}
+button,a,input,select,textarea{touch-action:manipulation}button,a{min-height:44px}
+input,select,textarea{font-size:16px;max-width:100%}
+button:disabled{opacity:.62;cursor:not-allowed;transform:none!important}
+button[aria-busy="true"]{position:relative;padding-right:38px}
+button[aria-busy="true"]:after{content:"";position:absolute;right:13px;top:50%;width:13px;height:13px;margin-top:-7px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:natverket-spin .7s linear infinite}
+.form-status[role="status"]{display:block;min-height:24px;line-height:1.5}
+input:invalid:not(:placeholder-shown),textarea:invalid:not(:placeholder-shown),select:invalid{border-color:#b45353}
+input:disabled,textarea:disabled,select:disabled{background:#edf1f5;color:#687789;cursor:not-allowed}
+.intake-form label{line-height:1.45}.public-hero,.hero{isolation:isolate}
+.public-wrap,.public-section,.live-grid{min-width:0}img{max-width:100%;height:auto}a{overflow-wrap:anywhere}
+@keyframes natverket-spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.public-wrap{padding-left:14px;padding-right:14px}.public-actions a{width:100%;text-align:center}.intake-form input,.intake-form select,.intake-form textarea{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.skip-link{position:fixed;left:12px;top:12px;z-index:9999;transform:translateY(-160%);background:#fff;color:#10243b;padding:12px 16px;border:2px solid #087f78;border-radius:8px;font-weight:800}
+.skip-link:focus{transform:translateY(0)}
+</style></head><body><a class="skip-link" href="#public-home">Hoppa till innehållet</a><header><div class="brand brand-wordmark"><div><div class="brand-name">NÄTVERKET</div><div class="brand-sub">En plattform. Fler möjligheter.</div></div></div></header><main>
 <section id="public-home" class="public-wrap">
 <nav class="public-nav" aria-label="Huvudmeny"><a class="nav-home" href="#public-home" aria-label="NÄTVERKET startsida">NÄTVERKET</a><div class="navlinks"><a href="#privat-start">Privatperson</a><a href="#foretag-start">Företag</a><a href="#upptack">Utforska</a><a href="#sa-fungerar">Så fungerar det</a><a href="/foretag.html">Företagsinloggning</a></div><a class="nav-cta" href="#company-provider">Anslut företag</a></nav>
 <div class="launch-status" role="status"><strong>NÄTVERKET BYGGS FÖR BÅDE KUNDER OCH FÖRETAG · HELA SVERIGE</strong><span>NÄTVERKET förbereder en trygg pilot i hela Sverige. Publika intresseanmälningar och kundförfrågningar är tillfälligt stängda medan säkerhets- och dataskyddskontroller slutförs.</span></div>
@@ -743,29 +761,42 @@ let db;const $=x=>document.getElementById(x),msg=x=>$('msg').textContent=x;
 const adminMode=new URLSearchParams(location.search).get('admin')==='1';
 
 const PUBLIC_INTAKE_ENDPOINT = "https://xocavmntkdwwukcrrzml.supabase.co/functions/v1/public-intake";\nconst PUBLIC_INTAKE_ENABLED = false; // Säkerhetslås: öppnas först efter dokumenterade lanseringskontroller.
+const activeSubmissions = new WeakSet();
 async function submitPublicForm(event,kind){
   event.preventDefault();
   const form=event.currentTarget;
   const status=$(kind==='company'?'company-status':kind==='request'?'request-status':'person-status');
   if(!PUBLIC_INTAKE_ENABLED||!['company','request'].includes(kind)||!PUBLIC_INTAKE_ENDPOINT){
-    status.textContent='Det här formuläret är inte öppet ännu. Inga uppgifter har skickats.';
+    if(status) status.textContent='Formuläret är tillfälligt stängt. Inga uppgifter har skickats.';
     return;
   }
+  if(activeSubmissions.has(form)) return;
   const button=form.querySelector('button[type="submit"]');
-  button.disabled=true;
-  status.textContent='Skickar…';
+  activeSubmissions.add(form);
+  if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+  if(status) status.textContent='Skickar säkert…';
   const payload=Object.fromEntries(new FormData(form).entries());
+  for(const [key,value] of Object.entries(payload)){if(typeof value==='string')payload[key]=value.trim();}
+  if(typeof payload.email==='string')payload.email=payload.email.toLowerCase();
   payload.kind=kind;
-  payload.privacy_notice_version=kind==='company'?'2026-12-08-company-v2':'2026-12-09-request-v2';
+  payload.privacy_notice_version=kind==='company'?'2026-12-08-company-v2':'2026-12-12-request-v3';
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),12000);
   try{
-    const response=await fetch(PUBLIC_INTAKE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    const result=await response.json();
-    if(!response.ok)throw new Error(result.error||'Det gick inte att skicka.');
+    if(!navigator.onLine)throw new Error('Du verkar sakna internetanslutning. Kontrollera nätet och försök igen.');
+    const response=await fetch(PUBLIC_INTAKE_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),credentials:'omit',cache:'no-store',signal:controller.signal});
+    const raw=await response.text();
+    let result={};
+    try{result=raw?JSON.parse(raw):{};}catch{throw new Error('Tjänsten svarade oväntat. Försök igen senare.');}
+    if(!response.ok)throw new Error(result.error||'Vi kunde inte ta emot uppgifterna. Försök igen senare.');
     form.reset();
-    status.textContent=kind==='company'?'Tack! Ert företagsintresse har registrerats.':'Tack! Din förfrågan har tagits emot. NÄTVERKET återkommer via kontaktuppgifterna du angav.';
+    if(status)status.textContent=kind==='company'?'Tack! Ert företagsintresse har registrerats.':'Tack! Din förfrågan har tagits emot.';
   }catch(error){
-    status.textContent=error.message||'Det gick inte att skicka. Försök igen senare.';
-  }finally{button.disabled=false;}
+    if(status)status.textContent=error.name==='AbortError'?'Det tog för lång tid att skicka. Kontrollera anslutningen och försök igen.':(error.message||'Det gick inte att skicka. Försök igen senare.');
+  }finally{
+    clearTimeout(timeout);activeSubmissions.delete(form);
+    if(button){button.disabled=false;button.removeAttribute('aria-busy');}
+  }
 }
 function connect(){try{db=supabase.createClient($('url').value.trim(),$('key').value.trim());sessionStorage.setItem('nu',$('url').value.trim());sessionStorage.setItem('nk',$('key').value.trim());$('setup').classList.add('hidden');$('login').classList.remove('hidden')}catch(e){$('setupmsg').textContent=e.message}}
 async function login(){let {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('loginmsg').textContent=error?.message||'Inloggad';if(!error)await checkAdmin()}
@@ -1137,5 +1168,23 @@ document.addEventListener("DOMContentLoaded",()=>{
   document.querySelectorAll("#company-status,#request-status,#person-status").forEach(el=>{
     if(el)el.textContent="Formuläret är tillfälligt stängt. Inga personuppgifter samlas in eller skickas. Vi öppnar när kontrollerna är klara.";
   });
+});
+</script><script id="natverket-progressive-enhancements">
+document.addEventListener('DOMContentLoaded',()=>{
+  document.querySelectorAll('#company-status,#request-status,#person-status').forEach(el=>{el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.setAttribute('aria-atomic','true');});
+  document.querySelectorAll('input,textarea,select').forEach(field=>{
+    const name=(field.name||'').toLowerCase();
+    if(name.includes('email')){field.type='email';field.autocomplete='email';field.inputMode='email';}
+    else if(name.includes('phone')){field.autocomplete='tel';field.inputMode='tel';}
+    else if(name.includes('city'))field.autocomplete='address-level2';
+    else if(name.includes('contact_name')||name==='name')field.autocomplete='name';
+    else if(name.includes('company_name'))field.autocomplete='organization';
+  });
+  document.querySelectorAll('a,button,[role="button"]').forEach(el=>{if(!el.hasAttribute('tabindex')&&el.getAttribute('role')==='button')el.tabIndex=0;});
+  document.querySelectorAll('img:not([loading])').forEach(img=>{img.loading='lazy';img.decoding='async';});
+  const notice=document.createElement('p');notice.id='network-status-notice';notice.className='form-status';notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.hidden=true;notice.textContent='Du är offline. Formulär kan inte skickas förrän anslutningen är tillbaka.';
+  const main=document.querySelector('main');if(main)main.prepend(notice);
+  const offline=()=>{notice.hidden=navigator.onLine;};window.addEventListener('offline',offline);window.addEventListener('online',offline);offline();
+  document.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',()=>{const target=document.querySelector(link.getAttribute('href'));if(target&&!target.hidden)target.setAttribute('tabindex','-1');}));
 });
 </script></body></html>
