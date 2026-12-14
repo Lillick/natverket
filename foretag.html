@@ -319,6 +319,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   a.addEventListener("focus",()=>a.style.transform="translateY(0)");a.addEventListener("blur",()=>a.style.transform="translateY(-160%)");document.body.prepend(a);
  }
  function roleLabel(){
+  const skip=document.querySelector(".pro-skip");
+  if(skip&&!document.getElementById("login")?.classList.contains("hidden")){skip.href="#login";skip.textContent="Hoppa till inloggningen";}
+  else if(skip){skip.href="#workspace";skip.textContent="Hoppa till arbetsytan";}
   const top=document.querySelector("#workspace .topline");if(!top||top.querySelector(".pro-role"))return;
   const role=document.createElement("span");role.className="pro-role";role.textContent="Företagsyta";top.append(role);
  }
