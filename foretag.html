@@ -320,7 +320,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  }
  function roleLabel(){
   const top=document.querySelector("#workspace .topline");if(!top||top.querySelector(".pro-role"))return;
-  const role=document.createElement("span");role.className="pro-role";role.textContent=({owner:"Ägare",admin:"Administratör",member:"Medarbetare",viewer:"Läsbehörighet"})[window.currentRole]||"Företagskonto";top.append(role);
+  const role=document.createElement("span");role.className="pro-role";role.textContent="Företagsyta";top.append(role);
  }
  document.addEventListener("DOMContentLoaded",()=>{accessibleTabs();addSkipLink();improveForms();improveSearch();});
  const membershipObserver=new MutationObserver(()=>{if(!document.getElementById("workspace")?.classList.contains("hidden")){accessibleTabs();roleLabel();renderInsights();improveSearch();}});
