@@ -10,15 +10,15 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
 header{background:linear-gradient(115deg,var(--navy),var(--navy2));color:white;padding:17px max(20px,calc((100vw - 1160px)/2));border-bottom:3px solid #fff;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{font-weight:850;letter-spacing:2px;font-size:21px}.brand small{display:block;font-size:12px;letter-spacing:.2px;font-weight:500;color:#c9d9e5}
-a{color:var(--teal-dark,#087f78)}button{border:0;border-radius:9px;padding:11px 15px;background:var(--navy2);color:white;font:inherit;font-weight:700;cursor:pointer}button:hover{background:#087f78}button.secondary{background:#e9f0f4;color:var(--navy)}button:disabled{opacity:.55;cursor:wait}
+a{color:var(--teal-dark,#111111)}button{border:0;border-radius:9px;padding:11px 15px;background:var(--navy2);color:white;font:inherit;font-weight:700;cursor:pointer}button:hover{background:#111111}button.secondary{background:#e9f0f4;color:var(--navy)}button:disabled{opacity:.55;cursor:wait}
 main{max-width:1160px;margin:28px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 5px 18px rgba(16,36,59,.04);margin-bottom:16px}
 h1,h2,h3{color:var(--navy);margin-top:0}h1{font-size:30px;line-height:1.15}h2{font-size:21px;margin-bottom:14px}p{color:var(--muted)}
 label{display:block;font-size:13px;font-weight:700;color:#40566c;margin:10px 0 5px}
 input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ccd8e3;border-radius:9px;background:white;color:var(--ink);font:inherit}textarea{min-height:82px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{background:#f6f9fb;border:1px solid #e3ebf0;border-radius:12px;padding:15px;color:var(--muted);font-size:13px}.stat b{display:block;font-size:28px;color:var(--navy);line-height:1.2}
-.tabs{display:flex;gap:7px;overflow:auto;padding:7px;background:#e8eff4;border-radius:12px;margin-bottom:16px}.tabs button{white-space:nowrap}.tabs button.active{background:#087f78}
+.tabs{display:flex;gap:7px;overflow:auto;padding:7px;background:#eeeeee;border-radius:12px;margin-bottom:16px}.tabs button{white-space:nowrap}.tabs button.active{background:#111111}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}.scroll{overflow:auto;border:1px solid #e5edf2;border-radius:10px}table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #e7edf2;vertical-align:top}th{background:#f5f8fa;color:#40566c}
-.note{background:#eef8f7;border:1px solid #d0ece8;border-radius:11px;padding:13px 15px;color:#315d5a;font-size:13px}.msg{font-weight:650;color:#087f78;min-height:22px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.note{background:#f1f1f1;border:1px solid #dedede;border-radius:11px;padding:13px 15px;color:#333333;font-size:13px}.msg{font-weight:650;color:#111111;min-height:22px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:1fr}main{margin:18px auto}.panel{padding:16px}header{padding:15px 17px}}
 </style>
 </head>
@@ -34,7 +34,7 @@ input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ccd8e3;bord
 </section>
 <section id="workspace" class="hidden">
 <div class="panel">
-<div class="topline"><div><div style="font-size:12px;letter-spacing:1.6px;color:#087f78;font-weight:800">FÖRETAGETS ARBETSPLATS</div><h1 id="orgName" style="margin:5px 0">NÄTVERKET PRO</h1><p style="margin:0">Håll koll på relationer, nya affärer och det som behöver följas upp.</p></div><button class="secondary" onclick="logout()">Logga ut</button></div>
+<div class="topline"><div><div style="font-size:12px;letter-spacing:1.6px;color:#111111;font-weight:800">FÖRETAGETS ARBETSPLATS</div><h1 id="orgName" style="margin:5px 0">NÄTVERKET PRO</h1><p style="margin:0">Håll koll på relationer, nya affärer och det som behöver följas upp.</p></div><button class="secondary" onclick="logout()">Logga ut</button></div>
 </div>
 <section class="panel" id="subscriptionPanel"><div class="topline"><div><h2 style="margin-bottom:4px">Ditt PRO-abonnemang</h2><p id="subscriptionStatus" style="margin:0">Kontrollerar abonnemang…</p></div><div><b id="subscriptionPrice">149 kr första månaden · därefter 199 kr/mån</b><div style="font-size:12px;color:#666">Exklusive 25 % moms</div></div><button id="subscribeBtn" onclick="startProCheckout()">Starta abonnemang</button></div><div id="subscriptionMsg" class="msg" role="status" aria-live="polite"></div></section>
 <div class="grid" style="margin-bottom:16px">
