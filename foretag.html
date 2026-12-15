@@ -6,9 +6,9 @@
 <meta name="description" content="NÄTVERKET PRO – kundregister, affärsmöjligheter och uppföljningar för småföretag.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--navy:#10243b;--navy2:#183653;--teal:#12a89a;--ink:#172b43;--muted:#63758a;--line:#dce5ee;--bg:#f3f7fa;--white:#fff}
+:root{--navy:#111;--navy2:#242424;--teal:#111;--ink:#171717;--muted:#5f5f5f;--line:#dedede;--bg:#f7f7f7;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-header{background:linear-gradient(115deg,var(--navy),var(--navy2));color:white;padding:17px max(20px,calc((100vw - 1160px)/2));border-bottom:4px solid var(--teal);display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{background:linear-gradient(115deg,var(--navy),var(--navy2));color:white;padding:17px max(20px,calc((100vw - 1160px)/2));border-bottom:3px solid #fff;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{font-weight:850;letter-spacing:2px;font-size:21px}.brand small{display:block;font-size:12px;letter-spacing:.2px;font-weight:500;color:#c9d9e5}
 a{color:var(--teal-dark,#087f78)}button{border:0;border-radius:9px;padding:11px 15px;background:var(--navy2);color:white;font:inherit;font-weight:700;cursor:pointer}button:hover{background:#087f78}button.secondary{background:#e9f0f4;color:var(--navy)}button:disabled{opacity:.55;cursor:wait}
 main{max-width:1160px;margin:28px auto;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 5px 18px rgba(16,36,59,.04);margin-bottom:16px}
@@ -26,7 +26,7 @@ input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ccd8e3;bord
 <header><div class="brand">NÄTVERKET <small>PRO · Företagets arbetsyta</small></div><nav style="display:flex;gap:14px;align-items:center"><a href="/personal.html" style="color:#d6e8ef;text-decoration:none;font-size:13px">Personalportal ↗</a><a href="/" style="color:#d6e8ef;text-decoration:none;font-size:13px">Till webbplatsen ↗</a></nav></header>
 <main>
 <section id="login" class="panel" style="max-width:520px;margin:8vh auto">
-<div class="note">En inloggning för godkända företagskonton. Företagskonton aktiveras efter kontakt med NÄTVERKET. Det finns ingen öppen självregistrering ännu.</div>
+<div class="note">Logga in med företagskontot du skapade på NÄTVERKET PRO. <a href="/pro.html">Skapa nytt företagskonto</a>.</div>
 <h1 style="margin-top:20px">Välkommen till NÄTVERKET PRO</h1><p>Samla kunder, affärsmöjligheter och uppföljningar på ett ställe.</p>
 <label>E-postadress</label><input id="email" type="email" autocomplete="username" placeholder="namn@foretag.se">
 <label>Lösenord</label><input id="password" type="password" autocomplete="current-password" placeholder="Ditt lösenord">
@@ -36,7 +36,7 @@ input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ccd8e3;bord
 <div class="panel">
 <div class="topline"><div><div style="font-size:12px;letter-spacing:1.6px;color:#087f78;font-weight:800">FÖRETAGETS ARBETSPLATS</div><h1 id="orgName" style="margin:5px 0">NÄTVERKET PRO</h1><p style="margin:0">Håll koll på relationer, nya affärer och det som behöver följas upp.</p></div><button class="secondary" onclick="logout()">Logga ut</button></div>
 </div>
-<div class="grid" style="margin-bottom:16px">
+<section class="panel" id="subscriptionPanel"><div class="topline"><div><h2 style="margin-bottom:4px">Ditt PRO-abonnemang</h2><p id="subscriptionStatus" style="margin:0">Kontrollerar abonnemang…</p></div><div><b id="subscriptionPrice">149 kr första månaden · därefter 199 kr/mån</b><div style="font-size:12px;color:#666">Exklusive 25 % moms</div></div><button id="subscribeBtn" onclick="startProCheckout()">Starta abonnemang</button></div><div id="subscriptionMsg" class="msg" role="status" aria-live="polite"></div></section>\n<div class="grid" style="margin-bottom:16px">
 <div class="stat"><b id="statContacts">0</b>Kontakter</div><div class="stat"><b id="statLeads">0</b>Affärsmöjligheter</div><div class="stat"><b id="statTasks">0</b>Öppna uppgifter</div><div class="stat"><b id="statValue">0 kr</b>Potentiellt affärsvärde</div>
 </div>
 <div class="tabs">
@@ -88,15 +88,15 @@ async function login(){
  user=data.user;await loadMembership();
 }
 async function loadMembership(){
- const {data,error}=await db.from("organization_memberships").select("organization_id,member_role,tenant_organizations(display_name,subscription_plan,subscription_status)").eq("user_id",user.id).eq("status","active");
+ const {data,error}=await db.from("organization_memberships").select("organization_id,member_role,tenant_organizations(display_name,subscription_plan,subscription_status,subscription_current_period_end,subscription_cancel_at_period_end)").eq("user_id",user.id).eq("status","active");
  if(error){setMsg("loginMsg","Kunde inte läsa företagsbehörigheten. Kontakta NÄTVERKET.");return}
  if(!data?.length){await db.auth.signOut();setMsg("loginMsg","Kontot har ännu inget aktivt företagsutrymme. Kontakta NÄTVERKET.");return}
  if(data.length>1){setMsg("loginMsg","Kontot har fler än ett företagsutrymme. Kontakta supporten så väljer vi rätt arbetsyta.");await db.auth.signOut();return}
  if(!["owner","admin"].includes(data[0].member_role)){location.href="/personal.html";return}
- org=data[0].organization_id;$("orgName").textContent=data[0].tenant_organizations?.display_name||"Företagets arbetsyta";
+ org=data[0].organization_id;const tenant=data[0].tenant_organizations||{};$("orgName").textContent=tenant.display_name||"Företagets arbetsyta";renderSubscription(tenant);
  $("login").classList.add("hidden");$("workspace").classList.remove("hidden");await refreshAll();
 }
-async function logout(){await db.auth.signOut();user=null;org=null;location.reload()}
+function renderSubscription(tenant){const status=tenant.subscription_status||"free";const labels={active:"Aktivt abonnemang – PRO är upplåst.",trial:"Testperiod aktiv.",past_due:"Betalningen behöver uppdateras – kontrollera betalningsmetoden.",cancelled:"Abonnemanget är avslutat.",free:"Inget aktivt PRO-abonnemang ännu."};$("subscriptionStatus").textContent=labels[status]||"Abonnemangsstatus: "+status;if(status==="active"||status==="trial"){$("subscribeBtn").textContent="Abonnemang aktivt";$("subscribeBtn").disabled=true;}else{$("subscribeBtn").textContent="Starta PRO – 149 kr första månaden";$("subscribeBtn").disabled=false;}if(tenant.subscription_current_period_end){$("subscriptionStatus").textContent+=" Nästa periodslut: "+new Date(tenant.subscription_current_period_end).toLocaleDateString("sv-SE")+(tenant.subscription_cancel_at_period_end?" (avslutas då).":"");}}\nasync function startProCheckout(){const btn=$("subscribeBtn");btn.disabled=true;setMsg("subscriptionMsg","Öppnar säker betalning…");try{const {data,error}=await db.functions.invoke("create-pro-checkout",{body:{organization_id:org}});if(error||!data?.url)throw new Error(data?.error||error?.message||"Kunde inte starta betalningen.");location.href=data.url;}catch(e){setMsg("subscriptionMsg",e.message||"Betalningen kunde inte startas.");btn.disabled=false;}}\nasync function logout(){await db.auth.signOut();user=null;org=null;location.reload()}
 function showTab(name,button){document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add("hidden"));$("tab-"+name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));button.classList.add("active")}
 function toggleForm(id){$(id).classList.toggle("hidden")}
 function table(headers,rows){if(!rows.length)return '<p style="padding:14px;color:#63758a">Inget att visa ännu. Lägg till din första post.</p>';return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>'}
