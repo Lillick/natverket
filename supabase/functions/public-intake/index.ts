@@ -2,9 +2,10 @@ import { createClient } from "npm:@supabase/supabase-js@2.57.0";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const INTAKE_ENABLED = true;
+const INTAKE_ENABLED = true; // Public intake enabled for launch.
 const COMPANY_NOTICE_VERSION = "2026-12-08-company-v2";
-const REQUEST_NOTICE_VERSION = "2026-12-09-request-v2";
+const REQUEST_NOTICE_VERSION = "2026-12-12-request-v3";
+const LEGACY_REQUEST_NOTICE_VERSION = "2026-12-09-request-v2";
 const ALLOWED_ORIGINS = new Set(["https://natverket-app.vercel.app"]);
 const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -28,6 +29,12 @@ function json(body: unknown, status: number, origin: string) {
 function value(payload: Record<string, unknown>, key: string, max: number): string {
   const raw = payload[key];
   return typeof raw === "string" ? raw.trim().slice(0, max) : "";
+}
+
+function isValidIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 function hasConsent(value: unknown): boolean {
@@ -114,6 +121,72 @@ Deno.serve(async (req) => {
     const { error: rateError } = await supabase.from("public_intake_rate_limits").insert({ ip_hash: ipHash });
     if (rateError) throw rateError;
 
+    if (kind === "person") {
+      const firstName = value(payload, "first_name", 80);
+      const lastName = value(payload, "last_name", 100);
+      const email = value(payload, "email", 254).toLowerCase();
+      const phone = value(payload, "phone", 40);
+      const city = value(payload, "city", 100);
+      const category = value(payload, "interest_category", 120);
+      const workType = value(payload, "work_type", 80);
+      const availability = value(payload, "availability", 80);
+      const experience = value(payload, "experience", 2500);
+      const noticeVersion = value(payload, "privacy_notice_version", 100);
+      const consent = hasConsent(payload.consent_given);
+      if (firstName.length < 1 || !emailPattern.test(email)
+        || (lastName && lastName.length < 1)
+        || (phone && phone.length < 5)
+        || (city && city.length < 2)
+        || !["2026-12-14-person-v1"].includes(noticeVersion)
+        || !consent) {
+        return json({ error: "Kontrollera förnamn och e-postadress samt godkänn integritetsinformationen." }, 400, origin);
+      }
+      const { data: application, error: applicationError } = await supabase
+        .from("person_applications")
+        .insert({
+          first_name: firstName,
+          last_name: lastName || null,
+          email,
+          phone: phone || null,
+          city: city || null,
+          interest_category: category || null,
+          work_type: workType || null,
+          availability: availability || null,
+          experience: experience || null,
+          status: "pending",
+          privacy_notice_version: noticeVersion,
+        })
+        .select("id")
+        .single();
+      if (applicationError) throw applicationError;
+      const { error: privacyError } = await supabase.from("privacy_records").insert({
+        subject_type: "person",
+        subject_id: application.id,
+        purpose: "Administrera personens intresseanmälan, bedöma relevanta arbets- och uppdragsmöjligheter och kontakta personen om ansökan.",
+        legal_basis: "consent",
+        notice_version: noticeVersion,
+        consent_given: true,
+        source: "public_website",
+        notes: "Personlig intresseanmälan till NÄTVERKET.",
+      });
+      if (privacyError) throw privacyError;
+      const { data: admins, error: adminsError } = await supabase.from("profiles").select("id").eq("role", "admin");
+      if (adminsError) throw adminsError;
+      if (admins && admins.length > 0) {
+        const notifications = admins.map((profile) => ({
+          recipient_id: profile.id,
+          notification_type: "person_application",
+          title: "Ny personansökan",
+          message: "En person har skickat in en intresseanmälan.",
+          entity_type: "person_application",
+          entity_id: application.id,
+        }));
+        const { error: notificationError } = await supabase.from("admin_notifications").insert(notifications);
+        if (notificationError) throw notificationError;
+      }
+      return json({ ok: true, kind: "person", reference: application.id }, 200, origin);
+    }
+
     if (kind === "company") {
       const companyPayload = {
         company_name: value(payload, "company_name", 180),
@@ -151,21 +224,25 @@ Deno.serve(async (req) => {
       const category = value(payload, "service_category", 100);
       const description = value(payload, "description", 3000);
       const phone = value(payload, "phone", 40);
+      const desiredStartDate = value(payload, "desired_start_date", 10);
       const rawBudget = value(payload, "budget", 20);
       const consent = hasConsent(payload.consent_given);
+      const noticeVersion = value(payload, "privacy_notice_version", 80);
       if (name.length < 2 || !emailPattern.test(email) || city.length < 2
         || title.length < 3 || !["private", "business"].includes(customerType)
         || (phone && phone.length < 5)
+        || (desiredStartDate && (!isValidIsoDate(desiredStartDate) || desiredStartDate < new Date().toISOString().slice(0, 10)))
         || (rawBudget && (!/^\d{1,8}(?:\.\d{1,2})?$/.test(rawBudget) || Number(rawBudget) > 99999999))
+        || ![REQUEST_NOTICE_VERSION, LEGACY_REQUEST_NOTICE_VERSION].includes(noticeVersion)
         || !consent) {
         return json({ error: "Kontrollera namn, e-post, ort, rubrik och att du godkänt integritetsinformationen." }, 400, origin);
       }
       const requestPayload = {
-        name, email, phone, city, title, description,
+        name, email, phone, city, title, description, desired_start_date: desiredStartDate || null,
         customer_type: customerType,
         category_id: categoryIds[category] ?? null,
         budget: rawBudget,
-        privacy_notice_version: REQUEST_NOTICE_VERSION,
+        privacy_notice_version: noticeVersion,
         consent_given: true,
       };
       const { data, error } = await supabase.rpc("submit_public_request", { p_payload: requestPayload });
