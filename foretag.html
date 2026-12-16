@@ -79,6 +79,15 @@ input,textarea,select{background:#fffefa;border-color:#d9e1d7;color:#252a25}
 input:focus,textarea:focus,select:focus{outline:2px solid #a9bda8;border-color:#426b50}
 .note{background:#e5ede4;border-color:#cbd9c9;color:#29382f}
 
+/* Layout-skydd: innehåll och knappar stannar inom sina paneler */
+main,.panel,.row,.topline,.scroll,form{min-width:0;max-width:100%}
+.panel{overflow:hidden}
+.panel>*{min-width:0;max-width:100%}
+.row>*,.topline>*{min-width:0}
+.scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+table{width:100%;min-width:680px;table-layout:auto}
+th,td{overflow-wrap:anywhere;word-break:normal}
+button{white-space:normal;max-width:100%}
 </style>
 </head>
 <body>
@@ -135,7 +144,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid #a9bda8;border-color:#
 const SUPABASE_URL="https://xocavmntkdwwukcrrzml.supabase.co";
 const SUPABASE_KEY="sb_publishable_2iLhLhJ2I2gwHmLOYQg_LQ_VRsICg3D";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null,org=null;
+let user=null,org=null,editingContactId=null,editingLeadId=null,editingTaskId=null;
 const $=id=>document.getElementById(id);
 const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=value=>new Intl.NumberFormat("sv-SE",{style:"currency",currency:"SEK",maximumFractionDigits:0}).format(Number(value)||0);
@@ -174,28 +183,79 @@ async function loadStats(){
  $("statValue").textContent=money((l.data||[]).filter(x=>!["won","lost"].includes(x.pipeline_stage)).reduce((s,x)=>s+Number(x.estimated_value||0),0));
 }
 async function loadContacts(){
- const {data,error}=await db.from("crm_contacts").select("id,full_name,company_name,email,phone,city,contact_type,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(200);
+ const {data,error}=await db.from("crm_contacts").select("id,full_name,company_name,email,phone,city,contact_type,notes,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(200);
  if(error){$("contactsTable").textContent="Kunde inte läsa kontakter.";return}
- $("contactsTable").innerHTML=table(["Namn","Företag","Kontakt","Ort","Typ"],(data||[]).map(x=>'<tr><td><b>'+esc(x.full_name)+'</b></td><td>'+esc(x.company_name)+'</td><td>'+esc(x.email)+'<br>'+esc(x.phone)+'</td><td>'+esc(x.city)+'</td><td>'+esc(({customer:"Kund",prospect:"Prospekt",partner:"Partner",supplier:"Leverantör",other:"Övrig"})[x.contact_type])+'</td></tr>'));
+ $("contactsTable").innerHTML=table(["Namn","Företag","Kontakt","Ort","Typ","Åtgärd"],(data||[]).map(x=>'<tr><td><b>'+esc(x.full_name)+'</b></td><td>'+esc(x.company_name)+'</td><td>'+esc(x.email)+'<br>'+esc(x.phone)+'</td><td>'+esc(x.city)+'</td><td>'+esc(({customer:"Kund",prospect:"Prospekt",partner:"Partner",supplier:"Leverantör",other:"Övrig"})[x.contact_type])+'</td><td><button type="button" class="secondary" onclick="editContact(\''+x.id+'\')">Redigera</button></td></tr>'));
 }
-async function saveContact(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const {error}=await db.from("crm_contacts").insert({...d,organization_id:org});setMsg("contactMsg",error?"Kunde inte spara kontakten.":"Kontakten sparades.");if(!error){f.reset();f.classList.add("hidden");await loadContacts();await loadStats()}}
+async function editContact(id){
+ const {data,error}=await db.from("crm_contacts").select("*").eq("id",id).eq("organization_id",org).single();
+ if(error||!data){setMsg("globalMsg","Kunde inte öppna kontakten för redigering.");return}
+ editingContactId=id;const f=$("contactForm");
+ Object.entries(data).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v??""});
+ f.classList.remove("hidden");f.scrollIntoView({behavior:"smooth",block:"center"});
+ f.querySelector('button[type="submit"]').textContent="Spara ändringar";
+ setMsg("contactMsg","Redigerar kontakt – spara när du är klar.");
+}
+async function saveContact(e){
+ e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));
+ const query=editingContactId
+  ?db.from("crm_contacts").update({...d,updated_at:new Date().toISOString()}).eq("id",editingContactId).eq("organization_id",org)
+  :db.from("crm_contacts").insert({...d,organization_id:org});
+ const {error}=await query;setMsg("contactMsg",error?"Kunde inte spara kontakten: "+error.message:"Kontakten sparades.");
+ if(!error){editingContactId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara kontakt";await loadContacts();await loadStats()}
+}
 async function loadLeads(){
  const {data,error}=await db.from("crm_leads").select("id,title,description,pipeline_stage,estimated_value,expected_close_date,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(200);
  if(error){$("leadsTable").textContent="Kunde inte läsa affärsmöjligheter.";return}
  const stages={new:"Ny",contacted:"Kontaktad",meeting:"Möte",proposal:"Offert",won:"Vunnen",lost:"Förlorad"};
- $("leadsTable").innerHTML=table(["Affär","Värde","Steg","Förväntat avslut"],(data||[]).map(x=>'<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description)+'</td><td>'+money(x.estimated_value)+'</td><td><select aria-label="Ändra affärssteg" onchange="updateLeadStage(\''+x.id+'\',this.value)">'+Object.entries(stages).map(([k,v])=>'<option value="'+k+'" '+(x.pipeline_stage===k?'selected':'')+'>'+v+'</option>').join("")+'</select></td><td>'+esc(x.expected_close_date||"—")+'</td></tr>'));
+ $("leadsTable").innerHTML=table(["Affär","Värde","Steg","Förväntat avslut","Åtgärd"],(data||[]).map(x=>'<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description)+'</td><td>'+money(x.estimated_value)+'</td><td><select aria-label="Ändra affärssteg" onchange="updateLeadStage(\''+x.id+'\',this.value)">'+Object.entries(stages).map(([k,v])=>'<option value="'+k+'" '+(x.pipeline_stage===k?'selected':'')+'>'+v+'</option>').join("")+'</select></td><td>'+esc(x.expected_close_date||"—")+'</td><td><button type="button" class="secondary" onclick="editLead(\''+x.id+'\')">Redigera</button></td></tr>'));
  $("recentLeads").innerHTML=table(["Affär","Steg","Värde"],(data||[]).slice(0,5).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(stages[x.pipeline_stage])+'</td><td>'+money(x.estimated_value)+'</td></tr>'));
 }
-async function saveLead(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;const {error}=await db.from("crm_leads").insert({...d,organization_id:org});setMsg("leadMsg",error?"Kunde inte spara affären.":"Affären sparades.");if(!error){f.reset();f.classList.add("hidden");await loadLeads();await loadStats()}}
+async function editLead(id){
+ const {data,error}=await db.from("crm_leads").select("*").eq("id",id).eq("organization_id",org).single();
+ if(error||!data){setMsg("globalMsg","Kunde inte öppna affären för redigering.");return}
+ editingLeadId=id;const f=$("leadForm");
+ Object.entries(data).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v??""});
+ f.classList.remove("hidden");f.scrollIntoView({behavior:"smooth",block:"center"});
+ f.querySelector('button[type="submit"]').textContent="Spara ändringar";
+ setMsg("leadMsg","Redigerar affär – spara när du är klar.");
+}
+async function saveLead(e){
+ e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));
+ d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;
+ const query=editingLeadId
+  ?db.from("crm_leads").update({...d,updated_at:new Date().toISOString()}).eq("id",editingLeadId).eq("organization_id",org)
+  :db.from("crm_leads").insert({...d,organization_id:org});
+ const {error}=await query;setMsg("leadMsg",error?"Kunde inte spara affären: "+error.message:"Affären sparades.");
+ if(!error){editingLeadId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara affär";await loadLeads();await loadStats()}
+}
 async function updateLeadStage(id,stage){const {error}=await db.from("crm_leads").update({pipeline_stage:stage}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte ändra affärens status.");else{await loadLeads();await loadStats()}}
 async function loadTasks(){
  const {data,error}=await db.from("crm_tasks").select("id,title,description,due_at,task_status,created_at").eq("organization_id",org).order("due_at",{ascending:true,nullsFirst:false}).limit(200);
  if(error){$("tasksTable").textContent="Kunde inte läsa uppgifter.";return}
  const label={open:"Öppen",in_progress:"Pågår",done:"Klar",cancelled:"Avbruten"};
- $("tasksTable").innerHTML=table(["Uppgift","Deadline","Status","Åtgärd"],(data||[]).map(x=>'<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description)+'</td><td>'+esc(x.due_at?new Date(x.due_at).toLocaleString("sv-SE"):"—")+'</td><td>'+esc(label[x.task_status])+'</td><td>'+(x.task_status!=="done"?'<button class="secondary" onclick="completeTask(\''+x.id+'\')">Markera klar</button>':"✓")+'</td></tr>'));
+ $("tasksTable").innerHTML=table(["Uppgift","Deadline","Status","Åtgärd"],(data||[]).map(x=>'<tr><td><b>'+esc(x.title)+'</b><br>'+esc(x.description)+'</td><td>'+esc(x.due_at?new Date(x.due_at).toLocaleString("sv-SE"):"—")+'</td><td>'+esc(label[x.task_status])+'</td><td><button type="button" class="secondary" onclick="editTask(\''+x.id+'\')">Redigera</button> '+(x.task_status!=="done"?'<button type="button" class="secondary" onclick="completeTask(\''+x.id+'\')">Markera klar</button>':"✓")+'</td></tr>'));
  $("nextTasks").innerHTML=table(["Uppgift","Deadline"],(data||[]).filter(x=>x.task_status!=="done"&&x.task_status!=="cancelled").slice(0,5).map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.due_at?new Date(x.due_at).toLocaleDateString("sv-SE"):"—")+'</td></tr>'));
 }
-async function saveTask(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));d.due_at=d.due_at?new Date(d.due_at).toISOString():null;const {error}=await db.from("crm_tasks").insert({...d,organization_id:org});setMsg("taskMsg",error?"Kunde inte spara uppgiften.":"Uppgiften sparades.");if(!error){f.reset();f.classList.add("hidden");await loadTasks();await loadStats()}}
+async function editTask(id){
+ const {data,error}=await db.from("crm_tasks").select("*").eq("id",id).eq("organization_id",org).single();
+ if(error||!data){setMsg("globalMsg","Kunde inte öppna uppgiften för redigering.");return}
+ editingTaskId=id;const f=$("taskForm");
+ f.elements.title.value=data.title||"";f.elements.description.value=data.description||"";
+ f.elements.due_at.value=data.due_at?new Date(data.due_at).toISOString().slice(0,16):"";
+ f.classList.remove("hidden");f.scrollIntoView({behavior:"smooth",block:"center"});
+ f.querySelector('button[type="submit"]').textContent="Spara ändringar";
+ setMsg("taskMsg","Redigerar uppgift – spara när du är klar.");
+}
+async function saveTask(e){
+ e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));
+ d.due_at=d.due_at?new Date(d.due_at).toISOString():null;
+ const query=editingTaskId
+  ?db.from("crm_tasks").update({...d,updated_at:new Date().toISOString()}).eq("id",editingTaskId).eq("organization_id",org)
+  :db.from("crm_tasks").insert({...d,organization_id:org});
+ const {error}=await query;setMsg("taskMsg",error?"Kunde inte spara uppgiften: "+error.message:"Uppgiften sparades.");
+ if(!error){editingTaskId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara uppgift";await loadTasks();await loadStats()}
+}
 async function completeTask(id){const {error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte uppdatera uppgiften.");else{await loadTasks();await loadStats()}}
 async function loadActivities(){
  const {data,error}=await db.from("crm_activities").select("id,subject,details,activity_type,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(100);
