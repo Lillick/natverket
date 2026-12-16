@@ -765,7 +765,7 @@ input:focus,textarea:focus,select:focus{border-color:#426b50;box-shadow:0 0 0 3p
 </section>
 <section id="setup" class="box hidden"><h2>Anslut Supabase</h2><p>Ange projektets URL och publika anon/publishable key. Använd aldrig service_role-nyckeln här.</p><label>Project URL</label><input id="url" placeholder="https://projekt.supabase.co"><label>Publik anon/publishable key</label><textarea id="key"></textarea><button onclick="connect()">Anslut</button><p id="setupmsg"></p></section>
 <section id="login" class="box hidden"><p><a href="/" style="color:var(--teal-dark)">← Till publika startsidan</a></p><h2>Admininloggning</h2><label>E-post</label><input id="email" type="email"><label>Lösenord</label><input id="password" type="password"><button onclick="login()">Logga in</button><p id="loginmsg"></p></section>
-<section id="app" class="hidden"><p><a href="/" style="color:var(--teal-dark)">← Visa publika startsidan</a></p><div class="hero"><div class="hero-kicker">JOBB · TJÄNSTER · MÖJLIGHETER</div><h1>Rätt person. Rätt uppdrag.<br><span>Fler möjligheter.</span></h1><p class="hero-lead">NÄTVERKET samlar människor, företag och kunder på ett ställe. Vi hjälper till att hitta rätt kompetens för jobb, småuppdrag och tjänster – och skapar nya möjligheter genom smartare matchning.</p><div class="hero-points"><div><b>FÖRFRÅGAN</b><strong>Samla behov</strong><small>Ta emot förfrågningar från privatpersoner och företag.</small></div><div><b>MATCHNING</b><strong>Hitta rätt person</strong><small>Matcha uppdrag med erfarenhet, kompetens och ort.</small></div><div><b>UPPDRAG</b><strong>Skapa affärer</strong><small>Följ dialoger, uppdrag och ersättningar hela vägen.</small></div></div><div class="hero-foot">NÄTVERKET – en kontaktväg till fler möjligheter.</div></div><div class="warn">Intern administrationsvy · Endast behöriga administratörer. Den öppna pilotfunktionen tar emot företagsintresse; privatkunds- och personregistrering är stängda.</div><div class="tabs"><button onclick="tab('dash')">Översikt</button><button onclick="tab('people')">Personer</button><button onclick="tab('provider-profile-admin')">Leverantörsprofiler</button><button onclick="tab('customers')">Kunder</button><button onclick="tab('companies')">Företag</button><button onclick="tab('requests')">Kundförfrågningar</button><button onclick="tab('matches')">Matchning</button><button onclick="tab('company-applications')">Företagsintresse</button><button onclick="tab('privacy')">GDPR & logg</button><button class="alt" onclick="logout()">Logga ut</button></div>
+<section id="app" class="hidden"><p><a href="/" style="color:var(--teal-dark)">← Visa publika startsidan</a></p><div class="hero"><div class="hero-kicker">JOBB · TJÄNSTER · MÖJLIGHETER</div><h1>Rätt person. Rätt uppdrag.<br><span>Fler möjligheter.</span></h1><p class="hero-lead">NÄTVERKET samlar människor, företag och kunder på ett ställe. Vi hjälper till att hitta rätt kompetens för jobb, småuppdrag och tjänster – och skapar nya möjligheter genom smartare matchning.</p><div class="hero-points"><div><b>FÖRFRÅGAN</b><strong>Samla behov</strong><small>Ta emot förfrågningar från privatpersoner och företag.</small></div><div><b>MATCHNING</b><strong>Hitta rätt person</strong><small>Matcha uppdrag med erfarenhet, kompetens och ort.</small></div><div><b>UPPDRAG</b><strong>Skapa affärer</strong><small>Följ dialoger, uppdrag och ersättningar hela vägen.</small></div></div><div class="hero-foot">NÄTVERKET – en kontaktväg till fler möjligheter.</div></div><div class="warn">Intern administrationsvy · Endast behöriga administratörer. Den öppna pilotfunktionen tar emot företagsintresse; privatkunds- och personregistrering är stängda.</div><div class="tabs"><button onclick="tab('dash')">Översikt</button><button onclick="tab('people')">Personer</button><button onclick="tab('provider-profile-admin')">Leverantörsprofiler</button><button onclick="tab('customers')">Kunder</button><button onclick="tab('companies')">Företag</button><button onclick="tab('requests')">Kundförfrågningar</button><button onclick="tab('matches')">Matchning</button><button onclick="tab('company-applications')">Intresseanmälningar</button><button onclick="tab('privacy')">GDPR & logg</button><button class="alt" onclick="logout()">Logga ut</button></div>
 <div id="dash" class="box view"><h2>Översikt</h2><div id="stats" class="grid"></div><button class="alt" onclick="stats()">Uppdatera</button></div>
 <div id="provider-profile-admin" class="box view hidden"><h2>Leverantörsprofiler</h2><p>Här kan administratören granska och uppdatera tjänsteområden, presentation och profilens synlighet.</p><label>Välj person</label><select id="provider-edit-id" onchange="loadProviderAdminProfile()"><option value="">Välj person</option></select><label>Profilrubrik</label><input id="provider-headline"><label>Presentation</label><textarea id="provider-bio"></textarea><label>Tjänsteområden, separerade med kommatecken</label><input id="provider-categories"><label>Orter, separerade med kommatecken</label><input id="provider-areas"><label>Synlighet</label><select id="provider-visibility"><option value="private">Privat</option><option value="unlisted">Olistad</option><option value="public">Publik</option></select><label>Verifiering</label><select id="provider-verification"><option value="unverified">Ej granskad</option><option value="pending">Granskning pågår</option><option value="verified">Verifierad</option><option value="suspended">Pausad</option></select><button onclick="saveProviderAdmin()">Spara profil</button><p id="provider-admin-status" role="status"></p></div><div id="people" class="box view hidden"><h2>Personregister</h2><div class="row"><div><label>Förnamn</label><input id="pf"></div><div><label>Efternamn</label><input id="pl"></div></div><div class="row"><div><label>E-post</label><input id="pe"></div><div><label>Telefon</label><input id="pp"></div></div><div class="row"><div><label>Ort</label><input id="pc"></div><div><label>Region</label><input id="pr"></div></div><label>Erfarenhet/kompetens</label><textarea id="px"></textarea><button onclick="addPerson()">Spara person</button><button class="alt" onclick="loadPeople()">Ladda personer</button><div id="peoplelist" class="scroll"></div></div>
 <div id="customers" class="box view hidden"><h2>Kundregister</h2><label>Namn</label><input id="cn"><div class="row"><div><label>Typ</label><select id="ct"><option value="private">Privat</option><option value="business">Företag</option></select></div><div><label>E-post</label><input id="ce"></div></div><div class="row"><div><label>Telefon</label><input id="cp"></div><div><label>Ort</label><input id="cc"></div></div><label>Anteckningar</label><textarea id="cx"></textarea><button onclick="addCustomer()">Spara kund</button><button class="alt" onclick="loadCustomers()">Ladda kunder</button><div id="customerlist" class="scroll"></div></div>
@@ -777,6 +777,11 @@ input:focus,textarea:focus,select:focus{border-color:#426b50;box-shadow:0 0 0 3p
 <button class="alt" onclick="loadCompanyApplications()">Uppdatera ansökningar</button>
 <div id="company-applications-status" role="status"></div>
 <div id="company-applications-list" class="scroll"></div>
+<h3 style="margin-top:30px">Personer som söker jobb eller uppdrag</h3>
+<p>Personuppgifter visas endast här för administratören. En ansökan publiceras inte automatiskt.</p>
+<button class="alt" onclick="loadPersonApplications()">Uppdatera personansökningar</button>
+<div id="person-applications-status" role="status"></div>
+<div id="person-applications-list" class="scroll"></div>
 </div>
 <div id="privacy" class="box view hidden"><h2>GDPR – rättighetsärenden</h2>
 <p>Registrera och följ upp begäran om tillgång, rättelse, radering eller andra dataskyddsrättigheter. Registrera bara nödvändiga uppgifter.</p>
@@ -819,7 +824,7 @@ function connect(){try{db=supabase.createClient($('url').value.trim(),$('key').v
 async function login(){let {error}=await db.auth.signInWithPassword({email:$('email').value,password:$('password').value});$('loginmsg').textContent=error?.message||'Inloggad';if(!error)await checkAdmin()}
 async function checkAdmin(){let {data:{user}}=await db.auth.getUser();if(!user)return;let {data,error}=await db.from('profiles').select('role,full_name').eq('id',user.id).single();if(error||data?.role!=='admin'){msg('Kontot saknar adminbehörighet.');await db.auth.signOut();return} $('login').classList.add('hidden');$('app').classList.remove('hidden');await stats();await customerOptions();await requestOptions()}
 async function logout(){await db.auth.signOut();location.href='/?admin=1'}
-function tab(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));if(id==='requests')loadRequests();if(id==='matches')requestOptions();if(id==='provider-profile-admin')loadProviderAdmin();if(id==='company-applications')loadCompanyApplications()}
+function tab(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));if(id==='requests')loadRequests();if(id==='matches')requestOptions();if(id==='provider-profile-admin')loadProviderAdmin();if(id==='company-applications'){loadCompanyApplications();loadPersonApplications()}}
 
 async function loadProviderAdmin(){
  const select=$('provider-edit-id');
@@ -909,6 +914,31 @@ async function updateCompanyApplication(id){
  if(error){$('company-applications-status').textContent='Kunde inte spara: '+error.message;return}
  $('company-applications-status').textContent='Ansökan uppdaterad. Konto eller medlemskap har inte skapats.';
  await loadCompanyApplications();
+}
+
+async function loadPersonApplications(){
+ const box=$('person-applications-list'),status=$('person-applications-status');
+ status.textContent='Laddar personansökningar…';
+ const {data,error}=await db.from('person_applications')
+  .select('id,first_name,last_name,email,phone,city,interest_category,work_type,availability,experience,status,submitted_at,reviewed_at,review_notes')
+  .order('submitted_at',{ascending:false}).limit(200);
+ if(error){status.textContent='Kunde inte läsa personansökningarna: '+error.message;box.innerHTML='';return}
+ status.textContent=(data||[]).length+' personansökningar.';
+ if(!data?.length){box.innerHTML='<p>Inga personansökningar har kommit in ännu.</p>';return}
+ const labels={pending:'Ny',reviewing:'Granskas',approved:'Godkänd',rejected:'Avslagen',withdrawn:'Återtagen'};
+ box.innerHTML='<table><thead><tr><th>Person & kontakt</th><th>Område & önskemål</th><th>Erfarenhet</th><th>Inkommen</th><th>Status & anteckning</th><th>Spara</th></tr></thead><tbody>'+
+ data.map(x=>'<tr><td><b>'+esc(x.first_name+' '+(x.last_name||''))+'</b><br>'+esc(x.email)+'<br>'+esc(x.phone||'')+'<br>'+esc(x.city||'')+'</td><td>'+esc(x.interest_category||'Ej valt')+'<br>'+esc(x.work_type||'Ej valt')+'<br>'+esc(x.availability||'Ej angivet')+'</td><td>'+esc(x.experience||'—')+'</td><td>'+new Date(x.submitted_at).toLocaleString('sv-SE')+'</td><td><select id="person-app-status-'+x.id+'">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(x.status===k?'selected':'')+'>'+v+'</option>').join('')+'</select><textarea id="person-app-notes-'+x.id+'" maxlength="2000" placeholder="Intern granskningsanteckning">'+esc(x.review_notes||'')+'</textarea><small>Senast granskad: '+esc(x.reviewed_at?new Date(x.reviewed_at).toLocaleString('sv-SE'):'Inte granskad')+'</small></td><td><button onclick="updatePersonApplication(this.dataset.id)" data-id="'+x.id+'">Spara status</button></td></tr>').join('')+
+ '</tbody></table>';
+}
+async function updatePersonApplication(id){
+ const status=$('person-app-status-'+id).value,notes=$('person-app-notes-'+id).value.trim();
+ const {data:{user}}=await db.auth.getUser();
+ const {error}=await db.from('person_applications').update({
+  status,review_notes:notes||null,reviewed_at:new Date().toISOString(),reviewed_by:user?.id||null
+ }).eq('id',id);
+ if(error){$('person-applications-status').textContent='Kunde inte spara: '+error.message;return}
+ $('person-applications-status').textContent='Personansökan uppdaterad.';
+ await loadPersonApplications();
 }
 async function addPrivacyRequest(){
  const v={requester_name:$('gname').value.trim(),requester_email:$('gemail').value.trim(),request_type:$('gtype').value,details:$('gdetails').value.trim()||null,due_date:$('gdue').value||null};
