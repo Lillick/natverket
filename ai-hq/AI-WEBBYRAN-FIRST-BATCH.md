@@ -62,3 +62,5 @@ AI HQ:s panel är fortfarande en prototyp med lokal demodata. Teamets arbetsstan
 - Mini-audit 002 för Qlok Bygg AB skapad: `AI-WEBBYRAN-MINI-AUDIT-002-QLOK.md`. Rekommenderad ingång är en avgränsad teknisk punktinsats om felet bekräftas visuellt.
 
 - Statisk smoke-test utan externa beroenden skapad i `scripts/check_site.py`, med körinstruktion och manuell QA-checklista i `AI-HQ-QA.md`. Testet är manuellt, inte automatiskt i CI.
+
+- Kundbrief och offertmall skapade: `AI-WEBBYRAN-CUSTOMER-BRIEF.md` och `AI-WEBBYRAN-OFFER-TEMPLATE.md`. De samlar in minsta nödvändiga information och kräver ägarens godkännande före offertutskick.
