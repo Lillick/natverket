@@ -78,3 +78,12 @@ AI HQ räknas inte som färdig förrän ägarspärr, separat säker datalagring,
 - Vercel API-deploymentkvoten för Hobby-teamet nåddes under denna arbetsbatch; senaste kodändringar efter deploymenten med commit `9ca8e9c` har inte fått en verifierad ny deployment. Ingen betald uppgradering görs.
 
 **Slutsats:** Fortsatt research och utkast kan förberedas. Skarp drift, verklig CRM/ekonomi, autonom agentkörning och ägarunik åtkomst är fortfarande blockerade av säker backend och verifierad identitet.
+
+
+## Ytterligare arbetsleveranser efter senaste statusraden
+- Lead 005 Qlok Bygg AB dokumenterad med källbelagda API-fel i recensionssektionen och krav på visuell verifiering.
+- Mini-audit 002 och villkorat kontaktutkast för Qlok skapade.
+- Kundbrief och offertmall skapade för strukturerade kundmöten och godkända offerter.
+- Statisk smoke-testkod och manuell QA-checklista skapade.
+- Kontrollpanelens etiketter har ändrats från “VD-läge” och “Ägare · Full kontroll” till prototyp-/adminstatus, eftersom ägarunik åtkomst inte är verifierad.
+- Vercel senaste verifierade deployment är fortfarande commit `9ca8e9c`. Senare branchändringar är sparade i GitHub men ej bekräftade i en ny deployment på grund av Vercels kostnadsfria API-deploymentkvot. Ingen betalplan eller kvotökning har aktiverats.
