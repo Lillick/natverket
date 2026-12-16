@@ -64,3 +64,24 @@ AI-WEBBYRÅN
 - Anpassa avsändarens riktiga namn och kontaktuppgifter.
 - Skicka först efter uttryckligt godkännande från ägaren.
 - Logga svar, invändningar och eventuell uppföljning i leadregistret.
+
+
+## 4. Qlok Bygg AB – endast efter visuell bekräftelse
+**Webbplats:** https://qlokbygg.se/  
+**Kontaktväg:** info@qlokbygg.se, +46 766 288 227 (uppgifter visas på företagets webbplats).
+**Observation:** Textinnehållet på startsidan och kontaktsidan innehåller felmeddelanden i kundomdömessektionen: API-projekt saknas/är inte auktoriserat samt `REQUEST_DENIED`. Det måste först bekräftas visuellt i vanlig webbläsare på dator och mobil.
+**Möjlig tjänst:** Avgränsad felsökning av recensionswidgeten, inte total omgörning.
+**Status:** Utkast endast. Skicka inte om felet inte syns för vanliga besökare eller om företaget redan känner till det.
+
+**Ämne:** En teknisk detalj i Qlok Byggs recensionssektion
+
+Hej!
+
+Jag gick igenom Qlok Byggs webbplats och lade märke till att recensionssektionen verkar returnera ett tekniskt fel. Om det även visas för vanliga besökare kan det vara värt att kontrollera, eftersom sektionen är tänkt att stärka förtroendet hos nya kunder.
+
+Jag driver AI-WEBBYRÅN och hjälper företag att hitta och åtgärda konkreta problem i webbplatsens kundflöde. Jag vill inte föreslå en större omgörning när det kanske räcker med en avgränsad teknisk åtgärd.
+
+Vill ni att jag skickar en kort genomgång av vad jag såg?
+
+Vänliga hälsningar
+AI-WEBBYRÅN
