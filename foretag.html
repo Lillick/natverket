@@ -81,11 +81,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid #a9bda8;border-color:#
 
 /* Layout-skydd: innehåll och knappar stannar inom sina paneler */
 main,.panel,.row,.topline,.scroll,form{min-width:0;max-width:100%}
-.panel{overflow:hidden}
-.panel>*{min-width:0;max-width:100%}
+.panel{overflow:visible}
+.panel>*{min-width:0;max-width:100%}.panel p,.panel h1,.panel h2,.panel h3,.note{overflow-wrap:anywhere}.topline>div{min-width:0;flex:1 1 260px}
 .row>*,.topline>*{min-width:0}
 .scroll{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
-table{width:100%;min-width:680px;table-layout:auto}
+table{width:100%;min-width:680px;table-layout:fixed}th,td{overflow-wrap:anywhere;white-space:normal}.scroll table{margin:0}
 th,td{overflow-wrap:anywhere;word-break:normal}
 button{white-space:normal;max-width:100%}
 </style>
@@ -189,7 +189,7 @@ async function loadContacts(){
 }
 async function editContact(id){
  const {data,error}=await db.from("crm_contacts").select("*").eq("id",id).eq("organization_id",org).single();
- if(error||!data){setMsg("globalMsg","Kunde inte öppna kontakten för redigering.");return}
+ if(error||!data){setMsg("globalMsg","Kunde inte öppna kontakten: "+(error?.message||"ingen åtkomst eller kontakten saknas"));return}
  editingContactId=id;const f=$("contactForm");
  Object.entries(data).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v??""});
  f.classList.remove("hidden");f.scrollIntoView({behavior:"smooth",block:"center"});
@@ -199,10 +199,11 @@ async function editContact(id){
 async function saveContact(e){
  e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));
  const query=editingContactId
-  ?db.from("crm_contacts").update({...d,updated_at:new Date().toISOString()}).eq("id",editingContactId).eq("organization_id",org)
-  :db.from("crm_contacts").insert({...d,organization_id:org});
- const {error}=await query;setMsg("contactMsg",error?"Kunde inte spara kontakten: "+error.message:"Kontakten sparades.");
- if(!error){editingContactId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara kontakt";await loadContacts();await loadStats()}
+  ?db.from("crm_contacts").update({...d,updated_at:new Date().toISOString()}).eq("id",editingContactId).eq("organization_id",org).select("id").maybeSingle()
+  :db.from("crm_contacts").insert({...d,organization_id:org,created_by:user.id}).select("id").maybeSingle();
+ const {data,error}=await query;
+ if(error||!data){setMsg("contactMsg","Kontakten kunde inte sparas. Kontrollera att PRO är aktivt och att du har behörighet."+(error?" "+error.message:" Ingen post ändrades."));return}
+ setMsg("contactMsg","Kontakten sparades.");editingContactId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara kontakt";await loadContacts();await loadStats();
 }
 async function loadLeads(){
  const {data,error}=await db.from("crm_leads").select("id,title,description,pipeline_stage,estimated_value,expected_close_date,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(200);
@@ -213,7 +214,7 @@ async function loadLeads(){
 }
 async function editLead(id){
  const {data,error}=await db.from("crm_leads").select("*").eq("id",id).eq("organization_id",org).single();
- if(error||!data){setMsg("globalMsg","Kunde inte öppna affären för redigering.");return}
+ if(error||!data){setMsg("globalMsg","Kunde inte öppna affären: "+(error?.message||"ingen åtkomst eller affären saknas"));return}
  editingLeadId=id;const f=$("leadForm");
  Object.entries(data).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v??""});
  f.classList.remove("hidden");f.scrollIntoView({behavior:"smooth",block:"center"});
@@ -224,10 +225,11 @@ async function saveLead(e){
  e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));
  d.estimated_value=d.estimated_value?Number(d.estimated_value):null;d.expected_close_date=d.expected_close_date||null;
  const query=editingLeadId
-  ?db.from("crm_leads").update({...d,updated_at:new Date().toISOString()}).eq("id",editingLeadId).eq("organization_id",org)
-  :db.from("crm_leads").insert({...d,organization_id:org});
- const {error}=await query;setMsg("leadMsg",error?"Kunde inte spara affären: "+error.message:"Affären sparades.");
- if(!error){editingLeadId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara affär";await loadLeads();await loadStats()}
+  ?db.from("crm_leads").update({...d,updated_at:new Date().toISOString()}).eq("id",editingLeadId).eq("organization_id",org).select("id").maybeSingle()
+  :db.from("crm_leads").insert({...d,organization_id:org,created_by:user.id}).select("id").maybeSingle();
+ const {data,error}=await query;
+ if(error||!data){setMsg("leadMsg","Affären kunde inte sparas. Kontrollera att PRO är aktivt och att du har behörighet."+(error?" "+error.message:" Ingen post ändrades."));return}
+ setMsg("leadMsg","Affären sparades.");editingLeadId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara affär";await loadLeads();await loadStats();
 }
 async function updateLeadStage(id,stage){const {error}=await db.from("crm_leads").update({pipeline_stage:stage}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte ändra affärens status.");else{await loadLeads();await loadStats()}}
 async function loadTasks(){
@@ -239,7 +241,7 @@ async function loadTasks(){
 }
 async function editTask(id){
  const {data,error}=await db.from("crm_tasks").select("*").eq("id",id).eq("organization_id",org).single();
- if(error||!data){setMsg("globalMsg","Kunde inte öppna uppgiften för redigering.");return}
+ if(error||!data){setMsg("globalMsg","Kunde inte öppna uppgiften: "+(error?.message||"ingen åtkomst eller uppgiften saknas"));return}
  editingTaskId=id;const f=$("taskForm");
  f.elements.title.value=data.title||"";f.elements.description.value=data.description||"";
  f.elements.due_at.value=data.due_at?new Date(data.due_at).toISOString().slice(0,16):"";
@@ -251,10 +253,11 @@ async function saveTask(e){
  e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));
  d.due_at=d.due_at?new Date(d.due_at).toISOString():null;
  const query=editingTaskId
-  ?db.from("crm_tasks").update({...d,updated_at:new Date().toISOString()}).eq("id",editingTaskId).eq("organization_id",org)
-  :db.from("crm_tasks").insert({...d,organization_id:org});
- const {error}=await query;setMsg("taskMsg",error?"Kunde inte spara uppgiften: "+error.message:"Uppgiften sparades.");
- if(!error){editingTaskId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara uppgift";await loadTasks();await loadStats()}
+  ?db.from("crm_tasks").update({...d,updated_at:new Date().toISOString()}).eq("id",editingTaskId).eq("organization_id",org).select("id").maybeSingle()
+  :db.from("crm_tasks").insert({...d,organization_id:org,created_by:user.id}).select("id").maybeSingle();
+ const {data,error}=await query;
+ if(error||!data){setMsg("taskMsg","Uppgiften kunde inte sparas. Kontrollera att PRO är aktivt och att du har behörighet."+(error?" "+error.message:" Ingen post ändrades."));return}
+ setMsg("taskMsg","Uppgiften sparades.");editingTaskId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara uppgift";await loadTasks();await loadStats();
 }
 async function completeTask(id){const {error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte uppdatera uppgiften.");else{await loadTasks();await loadStats()}}
 async function loadActivities(){
