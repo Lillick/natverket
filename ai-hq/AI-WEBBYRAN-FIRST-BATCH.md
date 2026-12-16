@@ -1,20 +1,31 @@
 # AI-WEBBYRÅN — första arbetsbatchen
 
 Datum: 2026-12-17  
-Läge: Förberedande arbete, inga kundkontakter skickade.
+Läge: Aktiv research och förberedelse. Inga kundkontakter skickade.
 
-## Arbetsbatch A — nu
+## Arbetsbatch A — status
 - [x] Definiera mål: första betalande kunden och återkommande intäkt.
 - [x] Avgränsa verksamheten till AI-WEBBYRÅN.
 - [x] Göra första marknadsprisjämförelsen.
 - [x] Skapa 20-stegsplan.
 - [x] Skapa första erbjudande- och kontaktutkast.
+- [x] Skapa gemensam arbetsstandard för teamroller och överlämningar.
+- [x] Genomföra första researchrundan och dokumentera tre leadspår.
+- [ ] Färdigställa 30 verifierade prospekt.
+- [ ] Göra visuella/tekniska QA-kontroller av de prioriterade webbplatserna.
+- [ ] Förbereda fem personliga mini-audits och kontaktutkast.
 - [ ] Kalkylera faktisk leveranskostnad och kapacitet.
 - [ ] Bekräfta vilket teknikspår som kan levereras utan nya abonnemang.
 - [ ] Bygga byråns egen webbplats.
 - [ ] Skapa två fiktiva demoexempel.
-- [ ] Ta fram och verifiera 30 prospekt.
-- [ ] Förbereda fem personliga mini-audits och kontaktutkast.
+- [ ] Aktivera en säker, beständig leadpipeline och godkännandekö.
+
+## Dokumenterade leadspår
+1. MNT Växjö Bud & Transport – tydliga mallrester på den publika webbplatsen; webb-/mobilkontroll återstår. Fil: AI-WEBBYRAN-LEAD-001-MNT.md
+2. Hello Clean – blandat språk och upprepad text i den engelska kontaktsidan; visuell kontroll krävs eftersom viss duplicering kan komma från sidans markup. Fil: AI-WEBBYRAN-LEAD-002-HELLO-CLEAN.md
+3. Cowell Business Development AB – kontaktuppgifter/formatering behöver verifieras; startsidan kunde inte hämtas i researchen. Fil: AI-WEBBYRAN-LEAD-003-COWELL.md
+
+Leadspåren är inte likvärdigt kvalificerade. Inget företag har kontaktats och inget av dem har bekräftat köpintresse.
 
 ## Marknadsinsikt
 Svenska prisexempel visar ett brett spann: mindre hemsidor säljs för låga engångspriser, medan fullservice-abonnemang ligger högre och inkluderar drift, support och förbättringar. Vår konkurrensfördel bör vara personlig analys, tydligt kundvärde och ansvar över tid — inte ett orealistiskt lågt pris.
@@ -25,5 +36,5 @@ Svenska prisexempel visar ett brett spann: mindre hemsidor säljs för låga eng
 - Val av betalda verktyg, hosting och abonnemang.
 - Avtal, fakturering och publicering.
 
-## Viktig status
-Detta är dokumenterade förberedelser. AI HQ:s panel är fortfarande en prototyp med lokal demodata. En riktig agentmotor, beständig databas och fungerande prospektpipeline är inte driftsatta ännu.
+## Viktig teknisk status
+AI HQ:s panel är fortfarande en prototyp med lokal demodata. Teamets arbetsstandard och researchunderlag är dokumenterade i GitHub, men en riktig agentmotor, beständig säker databas, automatiskt samarbete mellan agenter och fungerande prospektpipeline är inte driftsatta ännu. Riktiga kunduppgifter ska inte registreras i prototypens lokala lagring.
