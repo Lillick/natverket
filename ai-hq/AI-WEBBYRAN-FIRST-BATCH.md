@@ -45,3 +45,5 @@ AI HQ:s panel är fortfarande en prototyp med lokal demodata. Teamets arbetsstan
 - Kontrollpanelen visar nu 3 dokumenterade researchspår, tydligt märkta som dokumentation och inte som ett färdigt säkert leadregister.
 - Tre personliga kontaktutkast har skapats i `AI-WEBBYRAN-FIRST-CONTACT-DRAFTS.md`.
 - **Inget har skickats.** Alla externa kontakter kräver ägarens uttryckliga godkännande.
+
+- Säljplan skapad: `AI-WEBBYRAN-GTM-PLAN.md` med målgrupper, mini-audit, instegsjobb, leadpoäng, veckomål och stoppregler.
