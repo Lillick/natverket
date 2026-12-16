@@ -11,8 +11,8 @@
 @media(max-width:980px){.shell{grid-template-columns:74px 1fr}.side{padding:22px 10px}.brand{padding:0;justify-content:center}.brand .word,.nav-label,.nav button span:not(.ico),.side-foot .foot-text{display:none}.nav button{justify-content:center;padding:12px}.side-foot{padding:14px 0}.user{justify-content:center}.user .foot-text{display:none}.stats{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}}
 @media(max-width:620px){.top{padding:0 16px;height:62px}.content{padding:23px 15px 40px}.welcome{display:block}.welcome h1{font-size:26px}.date{padding-top:10px}.stats{gap:9px}.stat{padding:13px}.stat-num{font-size:25px}.agent-list{grid-template-columns:repeat(2,1fr)}.businesses{grid-template-columns:1fr}.panel{padding:15px}.pill{font-size:10px}}
 </style>
-</head>
-<body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body style="display:none"><script>(async()=>{try{const u=sessionStorage.getItem('nu'),k=sessionStorage.getItem('nk');if(!u||!k){location.replace('/?admin=1');return;}const c=window.supabase.createClient(u,k);const {data:{user},error:a}=await c.auth.getUser();if(a||!user){location.replace('/?admin=1');return;}const {data:p,error:e}=await c.from('profiles').select('role').eq('id',user.id).single();if(e||p?.role!=='admin'){document.body.innerHTML='<main style="font:16px system-ui;padding:40px"><h1>Åtkomst nekad</h1><p>Endast administratör har behörighet till AI HQ.</p><a href="/?admin=1">Tillbaka</a></main>';document.body.style.display='block';return;}document.body.style.display='block';}catch(e){document.body.innerHTML='<main style="font:16px system-ui;padding:40px"><h1>Åtkomst nekad</h1><a href="/?admin=1">Tillbaka</a></main>';document.body.style.display='block';}})();</script>
 <div class="shell">
 <aside class="side">
   <div class="brand"><div class="mark">H</div><div class="word"><strong>AI HQ</strong><small>OPERATIONS CENTER</small></div></div>
@@ -27,10 +27,10 @@
   <div class="side-foot"><div class="foot-text">INLOGGAD SOM</div><div class="user"><div class="avatar">VD</div><div class="foot-text"><strong style="display:block;color:white">Administratör</strong><span>Ägare · Full kontroll</span></div></div></div>
 </aside>
 <main class="main">
-<header class="top"><div class="crumb">AI HQ <span style="color:#b4beb8">/</span> <strong id="crumb">Kontrollpanel</strong></div><div class="topright"><span class="pill demo">DEMO · INGA RIKTIGA ÅTGÄRDER</span><span class="pill">VD-läge</span></div></header>
+<header class="top"><div class="crumb">AI HQ <span style="color:#b4beb8">/</span> <strong id="crumb">Kontrollpanel</strong></div><div class="topright"><span class="pill demo">PRIVAT ADMIN · PROTOTYP</span><span class="pill">VD-läge</span></div></header>
 <div class="content">
 <section class="section show" id="overview">
-  <div class="welcome"><div><div class="eyebrow">DIN DIGITALA ARBETSSTYRKA</div><h1>God kväll. Här är läget.</h1><p>Två verksamheter. Ett AI-team. Du har sista ordet.</p></div><div class="date"><button class="btn primary" id="new-task">＋ Skapa testuppgift</button><div style="margin-top:8px">Översikt · Demodata</div></div></div>
+  <div class="welcome"><div><div class="eyebrow">DIN DIGITALA ARBETSSTYRKA</div><h1>God kväll. Här är läget.</h1><p>AI-WEBBYRÅN · Ett AI-team. Du har sista ordet.</p></div><div class="date"><button class="btn primary" id="new-task">＋ Skapa testuppgift</button><div style="margin-top:8px">Översikt · Demodata</div></div></div>
   <div class="stats">
     <div class="stat"><div class="stat-top"><span>AI-uppgifter idag</span><span class="stat-icon">✳</span></div><div class="stat-num">12</div><div class="stat-note">8 klara · 4 pågår</div></div>
     <div class="stat"><div class="stat-top"><span>Väntar på dig</span><span class="stat-icon" style="background:var(--gold)">✓</span></div><div class="stat-num" id="pending-count">3</div><div class="stat-note">Inget skickas utan ditt godkännande</div></div>
@@ -48,7 +48,7 @@
         <div class="agent"><div class="symbol">◈</div><strong>Kvalitetsagent</strong><small>Kontroller och riskflaggor</small><div class="state"><i class="dot"></i>Redo</div></div>
       </div></div>
       <div class="panel"><div class="panel-head"><div><h2>Två verksamheter</h2><div class="sub">Separata kunder och arbetsflöden</div></div><button class="link" data-go="business">Öppna →</button></div><div class="businesses">
-        <div class="business"><div class="business-top"><span class="pill">MARKNADSPLATS</span><span>◉</span></div><h3>NÄTVERKET</h3><p>Lokala tjänster, företag, matchningar och kundförfrågningar.</p><div class="business-foot"><span>CRM-koppling planerad</span><strong>Separat data</strong></div></div>
+        
         <div class="business"><div class="business-top"><span class="pill">DIGITAL BYRÅ</span><span>⌘</span></div><h3>AI-webbyrån</h3><p>Prospektering, hemsidor, offerter och månadsavtal.</p><div class="business-foot"><span>Ny verksamhet</span><strong>Under uppbyggnad</strong></div></div>
       </div></div>
     </div>
@@ -75,7 +75,7 @@
   <div class="agent"><div class="symbol">◈</div><strong>Kvalitetsagent</strong><small>Faktakontroll, integritet, säkerhet och sluttest.</small><div class="state">Granskningssteg obligatoriskt</div></div>
 </div></div></section>
 <section class="section" id="approvals"><div class="welcome"><div><div class="eyebrow">DU HAR SISTA ORDET</div><h1>Godkännanden</h1><p>Alla åtgärder som påverkar kunder, pengar eller publicering ska passera här.</p></div></div><div class="panel"><div class="approval" id="approval-list-full"></div></div></section>
-<section class="section" id="business"><div class="welcome"><div><div class="eyebrow">TVÅ AFFÄRER</div><h1>Verksamheter</h1><p>Gemensam administration – separerade behörigheter, data och resultat.</p></div></div><div class="businesses"><div class="business"><span class="pill">BEFINTLIG VERKSAMHET</span><h3>NÄTVERKET</h3><p>Behåller befintlig webbplats, Supabase och CRM. AI HQ får endast de åtkomster som uttryckligen behövs.</p></div><div class="business"><span class="pill">NY VERKSAMHET</span><h3>AI-webbyrån</h3><p>Eget kundflöde: prospekt → analys → webbplatsutkast → offert → ditt godkännande → leverans → supportavtal.</p></div></div></section>
+<section class="section" id="business"><div class="welcome"><div><div class="eyebrow">TVÅ AFFÄRER</div><h1>AI-WEBBYRÅN</h1><p>Detta är den enda verksamheten teamet får arbeta med i nuläget.</p></div></div><div class="businesses"><div class="business"><span class="pill">NY VERKSAMHET</span><h3>AI-webbyrån</h3><p>Eget kundflöde: prospekt → analys → webbplatsutkast → offert → ditt godkännande → leverans → supportavtal.</p></div></div></section>
 <section class="section" id="leads"><div class="welcome"><div><div class="eyebrow">KUNDRELATIONER</div><h1>Leads & kunder</h1><p>Vi kopplar på riktiga register först när behörigheter och dataskydd är verifierade.</p></div></div><div class="panel"><div class="empty">Inga riktiga kunduppgifter visas i prototypen. Demodata används enbart för att visa strukturen.</div></div></section>
 <section class="section" id="activity"><div class="welcome"><div><div class="eyebrow">TRANSPARENS</div><h1>Aktivitetslogg</h1><p>Varje agent ska lämna spårbar historik över uppgift, resultat och godkännandestatus.</p></div></div><div class="panel"><div class="panel-head"><div><h2>Aktiviteter i denna demo</h2><div class="sub">Testuppgifter och beslut sparas lokalt i webbläsaren</div></div></div><div class="activity" id="activity-log"><div class="event"><div class="event-icon">◈</div><div><strong>Grundstruktur för AI HQ skapad</strong><small>Prototyp · Ingen extern åtgärd</small></div></div><div class="event"><div class="event-icon">✓</div><div><strong>Godkännandekrav definierade</strong><small>Manuellt VD-godkännande krävs</small></div></div></div></div></section>
 </div></main></div>
