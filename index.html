@@ -314,8 +314,9 @@ body{background:#f4f7fb}
 @media(max-width:720px){.easy-help{grid-template-columns:1fr;padding:22px 17px}.easy-help-actions{flex-direction:column}.easy-help-actions a{text-align:center}.easy-help-options{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.easy-help-options{grid-template-columns:1fr}}
 
-/* Företagsöppning – privatflöden hålls dolda tills fas två */
-#privat-start,#behov,#enkel-hjalp,#uppdrag,#valj-ingang{display:none!important}
+/* Öppna kundförfrågningar och företagsintresse. Övriga ej lanserade flöden hålls dolda. */
+#privat-start,#enkel-hjalp,#uppdrag,#valj-ingang{display:none!important}
+#behov{display:block!important}
 .company-interest-form{max-width:760px}
 .company-interest-form .company-privacy-check{display:flex;align-items:flex-start;gap:10px;line-height:1.45}
 .company-interest-form .company-privacy-check input{width:auto;min-width:18px;margin:2px 0 0}
@@ -341,7 +342,9 @@ body{background:#f4f7fb}
  .brand-wordmark{min-height:42px}.brand-wordmark .brand-name{font-size:25px;letter-spacing:2.2px}.public-wrap form{display:none!important}
 /* Public company-interest form is the one intentionally enabled intake path. */
 .public-wrap #company-provider form#company-interest-form{display:grid!important;gap:10px;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
-.public-wrap #company-provider form#company-interest-form button[type=submit]{display:inline-flex!important;visibility:visible!important;pointer-events:auto!important;cursor:pointer}.prelaunch-panel{background:#f0f7f7;border:1px solid #d1e9e5;border-left:4px solid #14b8a6;border-radius:13px;padding:20px 22px;margin:18px 0}.prelaunch-panel strong{display:block;color:#10243b;font-size:17px;margin-bottom:7px}.prelaunch-panel p{margin:0;color:#52657a;line-height:1.65}.public-actions a:first-child{max-width:100%}@media(max-width:560px){.brand-wordmark .brand-name{font-size:22px}}
+.public-wrap #company-provider form#company-interest-form button[type=submit]{display:inline-flex!important;visibility:visible!important;pointer-events:auto!important;cursor:pointer}
+.public-wrap #behov form#request-form{display:grid!important;gap:10px;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+.public-wrap #behov form#request-form button[type=submit]{display:inline-flex!important;visibility:visible!important;pointer-events:auto!important;cursor:pointer}.prelaunch-panel{background:#f0f7f7;border:1px solid #d1e9e5;border-left:4px solid #14b8a6;border-radius:13px;padding:20px 22px;margin:18px 0}.prelaunch-panel strong{display:block;color:#10243b;font-size:17px;margin-bottom:7px}.prelaunch-panel p{margin:0;color:#52657a;line-height:1.65}.public-actions a:first-child{max-width:100%}@media(max-width:560px){.brand-wordmark .brand-name{font-size:22px}}
 
 /* Marketplace discovery redesign inspired by proven marketplace patterns */
 .discovery-section{padding:42px 0 8px}.discovery-head{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap}.discovery-head h2{font-size:clamp(28px,4vw,38px);margin:8px 0}.discovery-head p{max-width:660px}.discovery-art{min-height:132px;display:flex;align-items:flex-end;padding:20px 22px;position:relative;overflow:hidden;background:linear-gradient(125deg,#183653,#0c7775);color:#eafcf9}
