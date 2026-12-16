@@ -51,3 +51,7 @@ AI HQ:s panel är fortfarande en prototyp med lokal demodata. Teamets arbetsstan
 
 - Lead 004 dokumenterad med tydlig varning om att observationen ännu inte är visuellt bekräftad.
 - Kontrollpanelen länkar nu direkt till säljplan, researchbatch och kontaktutkast.
+
+- Säkerhetsgenomgång dokumenterad i `AI-HQ-SECURITY-READINESS.md`: Vercel SSO-skydd är aktiverat, men unik ägar-ID-spärr och separat backend saknas. Inga Vercel-miljövariabler fanns vid kontrollen.
+- Första detaljerade mini-audit skapad för MNT: `AI-WEBBYRAN-MINI-AUDIT-001-MNT.md`. Fortfarande ingen kontakt skickad.
+- Första utkastet till byråns publika webbplats finns på `/byra/` i förhandsvisningen. Det är inte lanseringsklart; kontaktväg och juridiska sidor återstår.
