@@ -126,3 +126,41 @@ Aktivera återkommande rapporter och bevakningar först när datakällor, behör
 ## Rekommenderad byggordning
 
 Börja med steg 1–8 och få kalkylerna att stämma. Därefter steg 9–16. Genomför steg 17–19 före import av verkliga ekonomiska data. Steg 20 först efter godkänd testning.
+
+
+## Genomförandestatus efter byggpasset
+
+| Steg | Status | Vad som faktiskt finns |
+|---|---|---|
+| 1. Ekonomimodell | **Grund klar** | Avgränsad till AI-WEBBYRÅN; andra projekt är uteslutna. |
+| 2. Kategorier | **Grund klar** | Kategorier för webbprojekt, support, AI, hosting, licenser, marknadsföring, underkonsult, bankavgift och övrigt. |
+| 3. Intäktsregister | **Prototyp klar** | Lokal registrering av intäkter med datum, kategori, belopp och moms. |
+| 4. Kostnadsregister | **Prototyp klar** | Lokal registrering av kostnader med samma grundfält. |
+| 5. Tolvmånadersbudget | **Delvis** | Månadsbudget och försäljningsmål finns; 12-månaders scenario saknas. |
+| 6. Projektlönsamhet | **Prototyp klar** | Kalkyl för pris, timmar, intern timkostnad, externa kostnader och avgifter. |
+| 7. Täckningsbidrag | **Grund klar** | Visar täckningsbidrag, marginal och bidrag per arbetstimme. |
+| 8. Kassaflöde | **Återstår** | Behöver ingående saldo och daterade planerade in-/utbetalningar. |
+| 9. Momsöversikt | **Delvis** | Moms kan registreras per post; periodisk momsavstämning och kontroll saknas. |
+| 10. Skatt/årshjul | **Dokumenterat** | Kontrollpunkt finns i planen; datum och bolagsdata behöver verifieras. |
+| 11. Fakturaflöde | **Delvis** | Fakturaregister finns; fakturadokument och godkänd utskickskoppling saknas. |
+| 12. Kundfordringar | **Prototyp klar** | Obetalda belopp och förfallodatum kan följas lokalt. |
+| 13. Abonnemang | **Delvis** | Kostnader kan kategoriseras; särskild förnyelse-/uppsägningsbevakning saknas. |
+| 14. Löneplanering | **Återstår** | Kräver verifierade bolagsförutsättningar och aktuella skatte-/avgiftsregler. |
+| 15. Varningar | **Delvis** | Obetalda fakturor syns; automatiska tröskelbaserade varningar saknas. |
+| 16. Månadsrapport | **Delvis** | Periodsammanställning och CSV-export finns; färdig rapport med kassaflöde/budgetjämförelse saknas. |
+| 17. Säkerhet | **Blockerad före riktiga data** | Nuvarande inloggning kontrollerar adminroll men är inte låst till en unik ägaridentitet. Lokal lagring är inte lämplig för känsliga ekonomiska uppgifter. |
+| 18. Bokföringsintegration | **Ej ansluten** | Kräver valt bokföringssystem och godkänd säker integration. |
+| 19. Avstämning | **Ej utförd** | Kräver verkliga, avstämda testperioder från bokföring/bank. |
+| 20. Driftsättning | **Ej produktionsklar** | Förutsätter steg 17–19 och ägarens uttryckliga godkännande. |
+
+### Vad som byggdes i senaste versionen
+
+- Intäkts- och kostnadsregister med lokal lagring i webbläsaren.
+- Fakturaregister med fakturareferens, kund, datum, förfallodatum, belopp och status.
+- Projektkalkyl med täckningsbidrag, marginal och bidrag per arbetstimme.
+- Månadsbudget med antal projekt som krävs för omsättningsmålet.
+- Periodfilter, sammanställning och CSV-export av transaktionsregistret.
+- Radera-funktioner för lokala register.
+- Ingen automatisk kundkontakt, fakturering, bokföring, bankåtgärd eller skattedeklaration.
+
+**Viktig säkerhetsgräns:** Den publicerade previewn är fortsatt en prototyp. Använd inte riktiga känsliga kund- eller bankuppgifter. Nästa tekniska block är unik ägarspärr och separat säker datalagring; nuvarande adminrollskontroll är inte tillräcklig för att påstå att bara en specifik ägare kan komma in.
