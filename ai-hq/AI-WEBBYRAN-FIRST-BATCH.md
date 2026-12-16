@@ -11,7 +11,7 @@ Läge: Aktiv research och förberedelse. Inga kundkontakter skickade.
 - [x] Skapa första erbjudande- och kontaktutkast.
 - [x] Skapa gemensam arbetsstandard för teamroller och överlämningar.
 - [x] Genomföra första researchrundan och dokumentera tre leadspår.
-- [ ] Färdigställa 30 verifierade prospekt (4 researchspår dokumenterade, alla behöver kvalificering).
+- [ ] Färdigställa 30 verifierade prospekt (5 researchspår dokumenterade, alla behöver kvalificering).
 - [ ] Göra visuella/tekniska QA-kontroller av de prioriterade webbplatserna.
 - [ ] Förbereda fem personliga mini-audits och kontaktutkast.
 - [ ] Kalkylera faktisk leveranskostnad och kapacitet.
@@ -25,6 +25,7 @@ Läge: Aktiv research och förberedelse. Inga kundkontakter skickade.
 2. Hello Clean – blandat språk och upprepad text i den engelska kontaktsidan; visuell kontroll krävs eftersom viss duplicering kan komma från sidans markup. Fil: AI-WEBBYRAN-LEAD-002-HELLO-CLEAN.md
 3. Cowell Business Development AB – kontaktuppgifter/formatering behöver verifieras; startsidan kunde inte hämtas i researchen. Fil: AI-WEBBYRAN-LEAD-003-COWELL.md
 4. Pickupcenter Småland – kontaktintroduktionen återkommer i textutdraget; kan vara responsiv markup och kräver visuell kontroll. Fil: AI-WEBBYRAN-LEAD-004-PICKUPCENTER.md
+5. Qlok Bygg AB – recensionssektionen returnerar API-fel i hämtat sidinnehåll på startsida och kontaktsida; visuell QA krävs. Fil: AI-WEBBYRAN-LEAD-005-QLOK-BYGG.md
 
 Leadspåren är inte likvärdigt kvalificerade. Inget företag har kontaktats och inget av dem har bekräftat köpintresse.
 
@@ -57,3 +58,5 @@ AI HQ:s panel är fortfarande en prototyp med lokal demodata. Teamets arbetsstan
 - Första utkastet till byråns publika webbplats finns på `/byra/` i förhandsvisningen. Det är inte lanseringsklart; kontaktväg och juridiska sidor återstår.
 
 - Kalkylmodell för leveranskostnad, täckningsbidrag och marginal skapad: `AI-WEBBYRAN-DELIVERY-COST-MODEL.md`. Priser förblir preliminära tills faktiska timmar och direkta kostnader är kända.
+
+- Mini-audit 002 för Qlok Bygg AB skapad: `AI-WEBBYRAN-MINI-AUDIT-002-QLOK.md`. Rekommenderad ingång är en avgränsad teknisk punktinsats om felet bekräftas visuellt.
