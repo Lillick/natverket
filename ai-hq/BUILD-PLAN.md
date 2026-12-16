@@ -3,11 +3,7 @@
 Status: arbetsdokument för preview-grenen `ai-hq-foundation`. Detta dokument är inte en produktionsrelease.
 
 ## Mål
-Ett gemensamt ägarnav för två separata verksamheter:
-- NÄTVERKET — svensk tjänste- och uppdragsförmedling.
-- AI-WEBBYRÅN — webb, digital utveckling, AI och automation.
-
-Gemensam kontrollpanel, men separata kundregister, projekt, erbjudanden, ekonomi, rapporter och behörigheter.
+Ett privat ägarnav. **Endast AI-WEBBYRÅN är aktiv i nuläget.** NÄTVERKET och HÄNG ligger utanför AI HQ:s arbetsomfång och får inte anslutas eller bearbetas. En eventuell framtida utökning kräver ett uttryckligt ägarbeslut och separat dataseparation.
 
 ## Godkännandemodell
 Agenter får självständigt göra offentlig research, analysera, skapa utkast, bygga isolerade prototyper och förbereda förslag.
@@ -57,3 +53,7 @@ Alla verksamhetsbundna poster ska ha `business_unit_id` och kontrolleras mot äg
 
 ## Begränsning i nuläget
 Masterprompt, preview-deployment och daglig researchautomation finns. Detta betyder ännu inte att en persistent multi-agent-runtime, databas, autentisering eller fullständig kontrollpanel är färdig. Inga hemligheter eller kunddata ska läggas i Git.
+
+
+## Kommersiell startplan
+Se `AI-WEBBYRAN-20-STEG.md`, `AI-WEBBYRAN-OFFER.md`, `AI-WEBBYRAN-MARKNADSANALYS.md` och `AI-WEBBYRAN-FIRST-BATCH.md`. Dashboarden är fortsatt en prototyp; inga riktiga kundregister eller agentkörningar är anslutna.
