@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = [ROOT / "index.html", ROOT / "byra" / "index.html"]
+PAGES = [ROOT / "index.html", ROOT / "byra" / "index.html", ROOT / "preview" / "index.html"]
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
 class PageParser(HTMLParser):
