@@ -11,7 +11,7 @@ Läge: Aktiv research och förberedelse. Inga kundkontakter skickade.
 - [x] Skapa första erbjudande- och kontaktutkast.
 - [x] Skapa gemensam arbetsstandard för teamroller och överlämningar.
 - [x] Genomföra första researchrundan och dokumentera tre leadspår.
-- [ ] Färdigställa 30 verifierade prospekt.
+- [ ] Färdigställa 30 verifierade prospekt (4 researchspår dokumenterade, alla behöver kvalificering).
 - [ ] Göra visuella/tekniska QA-kontroller av de prioriterade webbplatserna.
 - [ ] Förbereda fem personliga mini-audits och kontaktutkast.
 - [ ] Kalkylera faktisk leveranskostnad och kapacitet.
@@ -24,6 +24,7 @@ Läge: Aktiv research och förberedelse. Inga kundkontakter skickade.
 1. MNT Växjö Bud & Transport – tydliga mallrester på den publika webbplatsen; webb-/mobilkontroll återstår. Fil: AI-WEBBYRAN-LEAD-001-MNT.md
 2. Hello Clean – blandat språk och upprepad text i den engelska kontaktsidan; visuell kontroll krävs eftersom viss duplicering kan komma från sidans markup. Fil: AI-WEBBYRAN-LEAD-002-HELLO-CLEAN.md
 3. Cowell Business Development AB – kontaktuppgifter/formatering behöver verifieras; startsidan kunde inte hämtas i researchen. Fil: AI-WEBBYRAN-LEAD-003-COWELL.md
+4. Pickupcenter Småland – kontaktintroduktionen återkommer i textutdraget; kan vara responsiv markup och kräver visuell kontroll. Fil: AI-WEBBYRAN-LEAD-004-PICKUPCENTER.md
 
 Leadspåren är inte likvärdigt kvalificerade. Inget företag har kontaktats och inget av dem har bekräftat köpintresse.
 
@@ -47,3 +48,6 @@ AI HQ:s panel är fortfarande en prototyp med lokal demodata. Teamets arbetsstan
 - **Inget har skickats.** Alla externa kontakter kräver ägarens uttryckliga godkännande.
 
 - Säljplan skapad: `AI-WEBBYRAN-GTM-PLAN.md` med målgrupper, mini-audit, instegsjobb, leadpoäng, veckomål och stoppregler.
+
+- Lead 004 dokumenterad med tydlig varning om att observationen ännu inte är visuellt bekräftad.
+- Kontrollpanelen länkar nu direkt till säljplan, researchbatch och kontaktutkast.
