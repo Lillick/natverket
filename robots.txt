@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /foretag.html
+Sitemap: https://natverket-app.vercel.app/sitemap.xml
