@@ -38,3 +38,10 @@ Svenska prisexempel visar ett brett spann: mindre hemsidor säljs för låga eng
 
 ## Viktig teknisk status
 AI HQ:s panel är fortfarande en prototyp med lokal demodata. Teamets arbetsstandard och researchunderlag är dokumenterade i GitHub, men en riktig agentmotor, beständig säker databas, automatiskt samarbete mellan agenter och fungerande prospektpipeline är inte driftsatta ännu. Riktiga kunduppgifter ska inte registreras i prototypens lokala lagring.
+
+
+## Uppdatering 17 december 2026
+- AI HQ-kontrollpanelen har uppdaterats så att agentroller inte längre visas som redo när agentmotorn saknas.
+- Kontrollpanelen visar nu 3 dokumenterade researchspår, tydligt märkta som dokumentation och inte som ett färdigt säkert leadregister.
+- Tre personliga kontaktutkast har skapats i `AI-WEBBYRAN-FIRST-CONTACT-DRAFTS.md`.
+- **Inget har skickats.** Alla externa kontakter kräver ägarens uttryckliga godkännande.
