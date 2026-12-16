@@ -20,6 +20,31 @@ input,textarea,select{width:100%;padding:11px 12px;border:1px solid #ccd8e3;bord
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hidden{display:none!important}.scroll{overflow:auto;border:1px solid #e5edf2;border-radius:10px}table{border-collapse:collapse;width:100%;min-width:620px;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #e7edf2;vertical-align:top}th{background:#f5f8fa;color:#40566c}
 .note{background:#f1f1f1;border:1px solid #dedede;border-radius:11px;padding:13px 15px;color:#333333;font-size:13px}.msg{font-weight:650;color:#111111;min-height:22px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:1fr}main{margin:18px auto}.panel{padding:16px}header{padding:15px 17px}}
+
+/* NÄTVERKET PRO arbetsyta – varm och tydlig färgidentitet */
+:root{--navy:#263a2d;--navy2:#385b43;--teal:#426b50;--teal-dark:#31563f;--ink:#252a25;--muted:#626b62;--line:#e6e5dc;--bg:#fbfaf7;--white:#fffefa}
+body{background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(115deg,#20342a,#385b43);border-bottom:3px solid #dce7d9}
+.brand small{color:#d0e4d1}
+a{color:#31563f}
+button{background:#426b50;color:white}
+button:hover{background:#31563f}
+button.secondary{background:#e8f0e7;color:#294a34}
+main .panel{background:#fffefa;border-color:#e6e5dc;box-shadow:0 7px 22px #26372b08}
+h1,h2,h3{color:#263a2d}
+label{color:#405a45}
+input,textarea,select{background:#fffefa;border-color:#d9e1d7;color:#252a25}
+input:focus,textarea:focus,select:focus{outline:2px solid #9ab99c;border-color:#426b50}
+.grid .stat{background:#f0f5ef;border-color:#dce7d9;color:#626b62}
+.grid .stat b{color:#31563f}
+.tabs{background:#edf2eb;border:1px solid #dce7d9}
+.tabs button{background:#dce8da;color:#304b36}
+.tabs button.active{background:#31563f;color:#fff}
+.scroll{border-color:#e6e5dc}
+th{background:#eef3ec;color:#405a45}
+th,td{border-bottom-color:#e8e9e1}
+.note{background:#eef4ed;border-color:#dce7d9;color:#405a45}
+.msg{color:#31563f}
 </style>
 </head>
 <body>
