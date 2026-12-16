@@ -64,3 +64,15 @@ AI HQ:s panel är fortfarande en prototyp med lokal demodata. Teamets arbetsstan
 - Statisk smoke-test utan externa beroenden skapad i `scripts/check_site.py`, med körinstruktion och manuell QA-checklista i `AI-HQ-QA.md`. Testet är manuellt, inte automatiskt i CI.
 
 - Kundbrief och offertmall skapade: `AI-WEBBYRAN-CUSTOMER-BRIEF.md` och `AI-WEBBYRAN-OFFER-TEMPLATE.md`. De samlar in minsta nödvändiga information och kräver ägarens godkännande före offertutskick.
+
+
+## Samlad status – 17 december 2026, arbetsbatch fortsättning
+- **5 researchspår:** MNT, Hello Clean, Cowell, Pickupcenter Småland och Qlok Bygg AB. Kvaliteten varierar; Qlok/Pickupcenter kräver visuell bekräftelse. Ingen är bekräftad köpare.
+- **2 mini-audits:** MNT och Qlok.
+- **4 kontaktutkast:** MNT, Hello Clean, Cowell och Qlok. Qlok-utkastet får endast användas om felet bekräftas visuellt.
+- **Byråwebb:** Förhandsutkast finns i `byra/index.html`; ingen kontaktväg är ansluten och sidan är inte godkänd för lansering.
+- **Säljmaterial:** Säljplan, leveranskostnadsmodell, kundbrief och offertmall finns dokumenterade.
+- **QA:** Statisk smoke-testkod och manuell QA-checklista finns.
+- **Säkerhet:** Vercel SSO är på, men owner-ID allowlist och backend saknas. Inga riktiga kund- eller ekonomidata ska läggas in.
+- **Distribution:** Senaste verifierade Vercel deployment är commit `9ca8e9c`. Senare branchändringar är sparade i GitHub men ännu inte verifierat publicerade. Vercels kostnadsfria API-deploymentkvot har nåtts; ingen uppgradering görs.
+- **Extern aktivitet:** 0 kontakter skickade, 0 offerter skickade, 0 kundköp bekräftade.
