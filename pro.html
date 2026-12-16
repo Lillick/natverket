@@ -42,6 +42,39 @@ button:hover{background:#31563f}
 .video{background:linear-gradient(125deg,#20342a,#385b43);color:#e3eee3;border-color:#78947a}
 .video .play{border-color:#dcebdd;color:#fff}
 footer{background:#20342a;color:#d0dfd0}
+
+/* Sammanhållen PRO-identitet: varmvit, grafitgrön, salvia och sand */
+:root{--pro-cream:#f6f4ee;--pro-forest:#29382f;--pro-sage:#a9bda8;--pro-pale:#e5ede4;--pro-sand:#d8c6a7;--pro-clay:#c77c5c}
+body{background:var(--pro-cream)}
+header{background:var(--pro-forest)}
+.hero{background:linear-gradient(115deg,rgba(41,56,47,.96),rgba(41,56,47,.82)),url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85') center/cover}
+.cta{background:var(--pro-sage);color:#20342a}
+.cta:hover{background:#c1d0bd}
+.section h2{color:var(--pro-forest)}
+.feature{border-radius:18px}
+.symbol{background:var(--pro-pale);color:var(--pro-forest)}
+.how{background:#e9eee6}
+.video-section{max-width:1120px;margin:34px auto 0;display:grid;grid-template-columns:.9fr 1.1fr;gap:32px;align-items:center;text-align:left;background:#29382f;border:1px solid #536a58;border-radius:22px;padding:30px}
+.video-copy h2{color:#fff;font-size:clamp(27px,3vw,38px);margin:10px 0}
+.video-copy p{color:#e0e9df;max-width:430px}
+.video-copy .eyebrow{color:#c6d8c3}
+.video-frame{background:#17251c;border-radius:16px;overflow:hidden;box-shadow:0 16px 42px #101c1540}
+.video-frame video{display:block;width:100%;max-height:520px;object-fit:contain;background:#111}
+.photo-section{background:#f6f4ee}
+.photo-heading{max-width:680px}
+.photo-heading .eyebrow{color:#55735a}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.photo-card{overflow:hidden;background:#fffefa;border:1px solid #e6e5dc;border-radius:18px;box-shadow:0 10px 28px #26372b0a}
+.photo-card img{display:block;width:100%;height:205px;object-fit:cover}
+.photo-card div{padding:18px}
+.photo-card h3{margin:0 0 7px;color:#29382f}
+.photo-card p{margin:0;font-size:14px;color:#626b62}
+.signup{background:#fffefa}
+.signup .cta{background:#426b50;color:#fff}
+.signup .cta:hover{background:#31563f}
+footer{background:#29382f}
+@media(max-width:780px){.video-section{grid-template-columns:1fr;padding:22px;margin:20px 18px 0}.photo-grid{grid-template-columns:1fr}.photo-card img{height:220px}}
+
 </style>
 </head>
 <body>
@@ -57,8 +90,16 @@ footer{background:#20342a;color:#d0dfd0}
 <div class="feature"><div class="symbol">▦</div><h3>Översikt</h3><p>Se antal kontakter, öppna affärer, uppgifter och uppskattat affärsvärde.</p></div>
 <div class="feature"><div class="symbol">⌂</div><h3>Din egen arbetsyta</h3><p>Företagets uppgifter hålls åtskilda från andra företags arbetsytor.</p></div>
 </div></div></section>
+<section class="section photo-section"><div class="wrap"><div class="photo-heading"><span class="eyebrow">Mer tid till verksamheten</span><h2>En arbetsdag med bättre flyt.</h2><p class="lead">NÄTVERKET PRO är byggt för företagare som vill lägga mindre tid på att leta – och mer tid på kunder, samarbeten och nästa affär.</p></div><div class="photo-grid">
+<article class="photo-card"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1000&q=85" alt="Ljust och välorganiserat kontor" loading="lazy"><div><h3>Samla allt på ett ställe</h3><p>Kontakter, anteckningar och historik blir enklare att hitta.</p></div></article>
+<article class="photo-card"><img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1000&q=85" alt="Företagsteam som samarbetar kring ett projekt" loading="lazy"><div><h3>Håll relationerna levande</h3><p>Följ upp samtal, samarbeten och nya möjligheter i rätt tid.</p></div></article>
+<article class="photo-card"><img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1000&q=85" alt="Företagare som planerar och samarbetar" loading="lazy"><div><h3>Se nästa steg</h3><p>Få koll på vad som väntar och vad som behöver göras.</p></div></article>
+</div></div></section>
 <section class="section how"><div class="wrap"><h2>Kom igång i tre steg</h2><p class="lead">Skapa ett konto och bygg upp din egen företagsöversikt.</p><div class="steps"><div class="step"><b>1 · Registrera</b><p>Ange företagets uppgifter och skapa din inloggning.</p></div><div class="step"><b>2 · Bekräfta</b><p>Bekräfta e-postadressen och aktivera företagets arbetsyta.</p></div><div class="step"><b>3 · Börja samla</b><p>Lägg in kontakter, affärer och uppgifter i NÄTVERKET PRO.</p></div></div>
-<div class="signup" style="max-width:760px;text-align:center;margin-top:30px"><div style="font-size:12px;letter-spacing:2px;font-weight:800;color:#111">TYDLIG PRISSÄTTNING</div><h3 style="font-size:30px;margin:8px 0">149 kr första månaden</h3><p style="font-size:16px;color:#333">Därefter 199 kr per månad. Priser exklusive 25 % moms. Moms läggs till i kassan enligt gällande skatteregler.</p><p class="fine">Abonnemanget startar först när du har slutfört betalningen i Stripe Checkout.</p><a class="cta" href="#konto" style="background:#111;color:#fff">Skapa konto och fortsätt till köp</a></div><div class="video"><div class="play">▶</div><b>Produktfilm på väg</b><p style="max-width:560px;margin:8px auto 0;color:#b9cbd8">Här lägger vi in den färdiga genomgången med verkliga skärminspelningar från NÄTVERKET PRO. Vi visar bara funktioner som är testade och fungerar.</p></div></div></section>
+<div class="signup" style="max-width:760px;text-align:center;margin-top:30px"><div style="font-size:12px;letter-spacing:2px;font-weight:800;color:#111">TYDLIG PRISSÄTTNING</div><h3 style="font-size:30px;margin:8px 0">149 kr första månaden</h3><p style="font-size:16px;color:#333">Därefter 199 kr per månad. Priser exklusive 25 % moms. Moms läggs till i kassan enligt gällande skatteregler.</p><p class="fine">Abonnemanget startar först när du har slutfört betalningen i Stripe Checkout.</p><a class="cta" href="#konto" style="background:#111;color:#fff">Skapa konto och fortsätt till köp</a></div><div class="video-section">
+  <div class="video-copy"><span class="eyebrow">Se hur det fungerar</span><h2>Från spridda anteckningar till tydlig överblick.</h2><p>Upptäck hur NÄTVERKET PRO hjälper dig att samla kontakter, hålla koll på affärsmöjligheter och komma ihåg nästa uppföljning.</p></div>
+  <div class="video-frame"><video controls playsinline preload="metadata" poster="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1100&q=85" aria-label="Presentation av NÄTVERKET PRO"><source src="https://cdn.creativeclaw.co/u/ed6dbeb2/videos/8b3ce04d-c741-46cd-a745-2a4f502c3202.mp4" type="video/mp4">Din webbläsare kan inte spela upp videon. <a href="https://cdn.creativeclaw.co/u/ed6dbeb2/videos/8b3ce04d-c741-46cd-a745-2a4f502c3202.mp4">Öppna presentationen</a>.</video></div>
+</div></div></section>
 <section class="section" id="konto"><div class="wrap" style="text-align:center"><h2>Skapa ditt företagskonto</h2><p class="lead" style="margin:auto">Registreringen öppnar ett konto och en separat arbetsyta för företaget.</p>
 <div class="signup"><h3 id="formTitle">Registrera företag</h3><p id="formIntro">Använd en e-postadress du har tillgång till. Du behöver bekräfta adressen innan arbetsytan skapas.</p>
 <form id="signupForm"><div class="fields"><div><label for="legal">Företagets juridiska namn *</label><input id="legal" required minlength="2" maxlength="180" autocomplete="organization"></div><div><label for="display">Visningsnamn *</label><input id="display" required minlength="2" maxlength="120" autocomplete="organization"></div><div><label for="orgno">Organisationsnummer</label><input id="orgno" maxlength="30" autocomplete="off"></div><div><label for="city">Ort</label><input id="city" maxlength="100" autocomplete="address-level2"></div></div>
