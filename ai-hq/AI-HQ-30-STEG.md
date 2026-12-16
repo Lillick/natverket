@@ -65,3 +65,16 @@ AI HQ får självständigt förbereda analyser, förslag, kodutkast, rapporter o
 ## Definition av färdig AI HQ
 
 AI HQ räknas inte som färdig förrän ägarspärr, separat säker datalagring, revisionslogg, backup/återställning, fungerande jobbkö, godkännandeflöde, testad ekonomi och end-to-end QA är verifierade. En snygg dashboard eller en plan räcker inte.
+
+
+## Statusuppdatering 17 december 2026
+- AI HQ-kontrollpanelens statusetiketter har korrigerats så att inga agentroller felaktigt framstår som driftsatta.
+- Byråns webbplats finns som förhandsutkast i `ai-hq/byra/index.html`; kontaktformulär, juridiska sidor och publiceringsgodkännande återstår.
+- Fem researchspår är dokumenterade. De är inte fem verifierade köpare och inget företag har kontaktats.
+- Två mini-audits är framtagna: MNT Växjö Bud & Transport och Qlok Bygg AB. Qlok-observationen kräver visuell bekräftelse.
+- Säljplan och leveranskostnadsmodell är dokumenterade.
+- Vercel SSO-skydd är aktiverat för alla deploymentmiljöer enligt projektinställningarna. Det är inte i sig en verifierad ägarunik spärr.
+- Vercel-projektet saknade miljövariabler vid kontrollen. Ingen separat AI HQ-backend/databas är ansluten.
+- Vercel API-deploymentkvoten för Hobby-teamet nåddes under denna arbetsbatch; senaste kodändringar efter deploymenten med commit `9ca8e9c` har inte fått en verifierad ny deployment. Ingen betald uppgradering görs.
+
+**Slutsats:** Fortsatt research och utkast kan förberedas. Skarp drift, verklig CRM/ekonomi, autonom agentkörning och ägarunik åtkomst är fortfarande blockerade av säker backend och verifierad identitet.
