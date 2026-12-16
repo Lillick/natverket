@@ -79,43 +79,75 @@
 <section class="section" id="approvals"><div class="welcome"><div><div class="eyebrow">DU HAR SISTA ORDET</div><h1>Godkännanden</h1><p>Alla åtgärder som påverkar kunder, pengar eller publicering ska passera här.</p></div></div><div class="panel"><div class="approval" id="approval-list-full"></div></div></section>
 <section class="section" id="business"><div class="welcome"><div><div class="eyebrow">TVÅ AFFÄRER</div><h1>AI-WEBBYRÅN</h1><p>Detta är den enda verksamheten teamet får arbeta med i nuläget.</p></div></div><div class="businesses"><div class="business"><span class="pill">NY VERKSAMHET</span><h3>AI-webbyrån</h3><p>Eget kundflöde: prospekt → analys → webbplatsutkast → offert → ditt godkännande → leverans → supportavtal.</p></div></div></section>
 <section class="section" id="finance">
-  <div class="welcome"><div><div class="eyebrow">AI CFO · EKONOMISTYRNING</div><h1>Ekonomiavdelningen</h1><p>En samlad vy för intäkter, kostnader, marginaler, moms och fakturor för AI-WEBBYRÅN.</p></div><div class="date"><span class="pill demo">MANUELL PROTOTYP · EJ BOKFÖRING</span></div></div>
-  <div class="stats">
-    <div class="stat"><div class="stat-top"><span>Omsättning exkl. moms</span><span class="stat-icon">↗</span></div><div class="stat-num" id="fin-revenue-view">0 kr</div><div class="stat-note">Manuellt inmatad period</div></div>
-    <div class="stat"><div class="stat-top"><span>Rörelseresultat före skatt</span><span class="stat-icon">▤</span></div><div class="stat-num" id="fin-profit-view">0 kr</div><div class="stat-note">Omsättning minus kostnader</div></div>
-    <div class="stat"><div class="stat-top"><span>Beräknad nettomoms</span><span class="stat-icon">%</span></div><div class="stat-num" id="fin-vat-view">0 kr</div><div class="stat-note">Utgående moms minus ingående moms</div></div>
-    <div class="stat"><div class="stat-top"><span>Obetalda kundfakturor</span><span class="stat-icon">⌛</span></div><div class="stat-num" id="fin-invoices-view">0 kr</div><div class="stat-note">Manuellt registrerat belopp</div></div>
-  </div>
-  <div class="grid-main">
-    <div class="panel">
-      <div class="panel-head"><div><h2>Periodens siffror</h2><div class="sub">Fyll i belopp i kronor exklusive moms där det anges. Uppgifterna sparas lokalt i denna webbläsare.</div></div></div>
-      <div class="fin-form">
-        <label for="fin-period">Period</label><input id="fin-period" type="month">
-        <label for="fin-revenue">Försäljning / intäkter exkl. moms (kr)</label><input id="fin-revenue" type="number" min="0" step="0.01" value="0">
-        <label for="fin-costs">Rörelsekostnader exkl. moms (kr)</label><input id="fin-costs" type="number" min="0" step="0.01" value="0">
-        <label for="fin-output-vat">Utgående moms enligt underlag (kr)</label><input id="fin-output-vat" type="number" min="0" step="0.01" value="0">
-        <label for="fin-input-vat">Avdragsgill ingående moms enligt underlag (kr)</label><input id="fin-input-vat" type="number" min="0" step="0.01" value="0">
-        <label for="fin-invoices">Obetalda kundfakturor inkl. moms (kr)</label><input id="fin-invoices" type="number" min="0" step="0.01" value="0">
-        <div class="actions"><button class="btn primary" id="fin-save">Spara och beräkna</button><button class="btn" id="fin-reset">Nollställ formulär</button></div>
-      </div>
-      <div class="notice">Detta är en enkel intern kalkyl, inte ett bokföringssystem. Resultatet är före bolagsskatt, löner och eventuella periodiseringar om dessa inte ingår i kostnaderna. Momsbelopp måste hämtas från riktiga underlag; nettomoms är inte samma sak som fritt kassasaldo.</div>
-    </div>
-    <div>
-      <div class="panel"><div class="panel-head"><div><h2>AI CFO – uppföljning</h2><div class="sub">Beslutsstöd baserat på siffrorna du matar in</div></div></div>
-        <div class="approval-item"><strong>Resultatmarginal</strong><p id="fin-margin">0 % · Fyll i intäkter och kostnader för att beräkna.</p></div>
-        <div class="approval-item"><strong>Enkel försäljningsplan</strong><p id="fin-target">Ange månadsintäkter för att se hur mycket som återstår till målet.</p></div>
-        <label for="fin-goal">Mål för månadsomsättning exkl. moms (kr)</label><input id="fin-goal" type="number" min="0" step="1000" value="50000">
-        <div class="notice">AI CFO ska senare kunna analysera verifierade bokföringsdata, prognoser och kassaflöde. I denna version sker ingen bankkoppling eller automatisk bokföring.</div><p><a href="https://github.com/Lillick/natverket/blob/ai-hq-foundation/ai-hq/AI-EKONOMI-20-STEG.md" target="_blank" rel="noopener">Öppna ekonomiavdelningens 20-stegsplan →</a></p>
-      </div>
-      <div class="panel"><h2>Ekonomiteamets ansvarsområden</h2><div class="activity">
-        <div class="event"><div class="event-icon">◈</div><div><strong>AI CFO</strong><small>Budget, lönsamhet, prognos och beslutsunderlag.</small></div></div>
-        <div class="event"><div class="event-icon">▤</div><div><strong>Bokföringsassistent</strong><small>Sorterar och förbereder verifikationer för granskning.</small></div></div>
-        <div class="event"><div class="event-icon">↗</div><div><strong>Fakturering</strong><small>Fakturautkast, kundfordringar och betalningsuppföljning.</small></div></div>
-        <div class="event"><div class="event-icon">%</div><div><strong>Moms och skatt</strong><small>Kontroller och beräkningsunderlag – deklaration kräver granskning.</small></div></div>
-        <div class="event"><div class="event-icon">✓</div><div><strong>Controller</strong><small>Marginaler, kostnadsanalys och avvikelsekontroll.</small></div></div>
-      </div></div>
-    </div>
-  </div>
+<div class="welcome"><div><div class="eyebrow">AI CFO · EKONOMISTYRNING</div><h1>Ekonomiavdelningen</h1><p>Arbetsyta för AI-WEBBYRÅN – budget, projektkalkyl, intäkter, kostnader och fakturauppföljning.</p></div><div class="date"><span class="pill demo">LOKAL PROTOTYP · EJ BOKFÖRING</span></div></div>
+<div class="notice"><strong>Viktigt om uppgifterna:</strong> Det du registrerar sparas endast i den här webbläsaren. Det är inte säker molnlagring, bokföring eller en bankkoppling. Lägg inte in personnummer, bankuppgifter, kundhemligheter eller andra känsliga uppgifter. Exportera och säkerhetskopiera vid behov.</div>
+<div class="stats">
+<div class="stat"><div class="stat-top"><span>Registrerade intäkter</span><span class="stat-icon">↗</span></div><div class="stat-num" id="fin-revenue-view">0 kr</div><div class="stat-note">Exklusive moms · valda poster</div></div>
+<div class="stat"><div class="stat-top"><span>Registrerade kostnader</span><span class="stat-icon">▤</span></div><div class="stat-num" id="fin-cost-view">0 kr</div><div class="stat-note">Exklusive moms · valda poster</div></div>
+<div class="stat"><div class="stat-top"><span>Resultat före skatt</span><span class="stat-icon">◈</span></div><div class="stat-num" id="fin-profit-view">0 kr</div><div class="stat-note">Intäkter minus kostnader i registret</div></div>
+<div class="stat"><div class="stat-top"><span>Obetalda fakturor</span><span class="stat-icon">⌛</span></div><div class="stat-num" id="fin-unpaid-view">0 kr</div><div class="stat-note">Registrerat fakturabelopp inkl. moms</div></div>
+</div>
+<div class="panel">
+<div class="panel-head"><div><h2>Ekonomisk överblick</h2><div class="sub">Välj period för sammanställning av registrerade intäkter och kostnader.</div></div><input id="fin-filter-month" type="month" aria-label="Välj period"></div>
+<div class="stats" style="margin:0">
+<div class="stat"><div class="stat-top"><span>Periodens intäkter</span></div><div class="stat-num" id="fin-month-income">0 kr</div></div>
+<div class="stat"><div class="stat-top"><span>Periodens kostnader</span></div><div class="stat-num" id="fin-month-cost">0 kr</div></div>
+<div class="stat"><div class="stat-top"><span>Periodens resultat</span></div><div class="stat-num" id="fin-month-result">0 kr</div></div>
+<div class="stat"><div class="stat-top"><span>Resultatmarginal</span></div><div class="stat-num" id="fin-month-margin">–</div></div>
+</div></div>
+<div class="grid-main">
+<div>
+<div class="panel"><div class="panel-head"><div><h2>Registrera intäkt eller kostnad</h2><div class="sub">Använd belopp exklusive moms. Registrera endast verkliga poster med underlag.</div></div></div>
+<div class="fin-form">
+<label for="fin-entry-type">Typ</label><select id="fin-entry-type"><option value="income">Intäkt</option><option value="cost">Kostnad</option></select>
+<label for="fin-entry-date">Datum</label><input id="fin-entry-date" type="date">
+<label for="fin-entry-name">Beskrivning / referens</label><input id="fin-entry-name" type="text" maxlength="100" placeholder="Exempel: Webbprojekt – delbetalning">
+<label for="fin-entry-category">Kategori</label><select id="fin-entry-category"><option>Webbprojekt</option><option>Supportavtal</option><option>AI och automation</option><option>Hosting och domän</option><option>Programvara och licenser</option><option>Marknadsföring</option><option>Underkonsult</option><option>Bankavgift</option><option>Övrigt</option></select>
+<label for="fin-entry-net">Belopp exkl. moms (kr)</label><input id="fin-entry-net" type="number" min="0.01" step="0.01" placeholder="0">
+<label for="fin-entry-vat">Momsbelopp (kr)</label><input id="fin-entry-vat" type="number" min="0" step="0.01" placeholder="0">
+<div class="actions"><button class="btn primary" id="fin-add-entry">Lägg till post</button><button class="btn" id="fin-export">Exportera CSV</button></div>
+</div></div>
+<div class="panel"><div class="panel-head"><div><h2>Transaktionsregister</h2><div class="sub">Lokalt register – inte verifikationer i ett bokföringssystem.</div></div><button class="btn" id="fin-clear-ledger">Rensa register</button></div>
+<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:8px">Datum</th><th style="text-align:left;padding:8px">Post</th><th style="text-align:left;padding:8px">Typ</th><th style="text-align:right;padding:8px">Exkl. moms</th><th style="text-align:right;padding:8px">Moms</th><th></th></tr></thead><tbody id="fin-ledger-body"><tr><td colspan="6" class="empty">Inga poster registrerade.</td></tr></tbody></table></div></div>
+<div class="panel"><div class="panel-head"><div><h2>Fakturabevakning</h2><div class="sub">Registrera fakturor och håll koll på förfallodatum. Inget skickas härifrån.</div></div></div>
+<div class="fin-form">
+<label for="fin-inv-number">Fakturanummer / referens</label><input id="fin-inv-number" maxlength="60" placeholder="Exempel: F-1001">
+<label for="fin-inv-customer">Kund / företag</label><input id="fin-inv-customer" maxlength="80" placeholder="Kundnamn">
+<label for="fin-inv-date">Fakturadatum</label><input id="fin-inv-date" type="date">
+<label for="fin-inv-due">Förfallodatum</label><input id="fin-inv-due" type="date">
+<label for="fin-inv-amount">Belopp inkl. moms (kr)</label><input id="fin-inv-amount" type="number" min="0.01" step="0.01">
+<label for="fin-inv-status">Status</label><select id="fin-inv-status"><option value="unpaid">Obetald</option><option value="paid">Betald</option><option value="draft">Utkast / ej skickad</option></select>
+<div class="actions"><button class="btn primary" id="fin-add-invoice">Registrera faktura</button></div>
+</div>
+<div style="overflow:auto;margin-top:16px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:8px">Faktura</th><th style="text-align:left;padding:8px">Förfallo</th><th style="text-align:right;padding:8px">Belopp</th><th style="text-align:left;padding:8px">Status</th><th></th></tr></thead><tbody id="fin-invoice-body"><tr><td colspan="5" class="empty">Inga fakturor registrerade.</td></tr></tbody></table></div></div>
+</div>
+<div>
+<div class="panel"><div class="panel-head"><div><h2>Projektkalkyl</h2><div class="sub">Räkna på marginalen innan du lämnar offert.</div></div></div>
+<div class="fin-form">
+<label for="fin-project-price">Försäljningspris exkl. moms (kr)</label><input id="fin-project-price" type="number" min="0" value="9900">
+<label for="fin-project-hours">Arbetstid (timmar)</label><input id="fin-project-hours" type="number" min="0" step="0.5" value="12">
+<label for="fin-project-hour-cost">Intern timkostnad (kr)</label><input id="fin-project-hour-cost" type="number" min="0" value="300">
+<label for="fin-project-external">Externa kostnader/licenser (kr)</label><input id="fin-project-external" type="number" min="0" value="500">
+<label for="fin-project-fee">Övriga avgifter (kr)</label><input id="fin-project-fee" type="number" min="0" value="0">
+</div>
+<div class="approval-item" style="margin-top:14px"><strong>Täckningsbidrag</strong><h2 id="fin-project-tb">5 800 kr</h2><p id="fin-project-margin">58,6 % marginal enligt angivna antaganden.</p><p id="fin-project-hourly">Effektiv intäkt per arbetstimme: –</p></div>
+</div>
+<div class="panel"><div class="panel-head"><div><h2>Månadsbudget och försäljningsmål</h2><div class="sub">Enkel planeringskalkyl – inte en prognos baserad på bokföring.</div></div></div>
+<div class="fin-form">
+<label for="fin-budget-sales">Mål omsättning exkl. moms (kr)</label><input id="fin-budget-sales" type="number" min="0" value="50000">
+<label for="fin-budget-costs">Planerade kostnader exkl. moms (kr)</label><input id="fin-budget-costs" type="number" min="0" value="10000">
+<label for="fin-budget-average">Genomsnittligt projektpris (kr)</label><input id="fin-budget-average" type="number" min="1" value="15000">
+</div>
+<div class="approval-item" style="margin-top:14px"><strong>Försäljningsplan</strong><p id="fin-budget-result">Du behöver sälja cirka 4 projekt för att nå målet.</p><p id="fin-budget-profit">Planerat resultat före skatt: 40 000 kr.</p></div></div>
+<div class="panel"><h2>AI-ekonomiteamet</h2><div class="activity">
+<div class="event"><div class="event-icon">◈</div><div><strong>AI CFO</strong><small>Ekonomisk överblick, budget och prognosunderlag.</small></div></div>
+<div class="event"><div class="event-icon">▤</div><div><strong>Bokföringsassistent</strong><small>Förbereder kategorisering – bokför inte.</small></div></div>
+<div class="event"><div class="event-icon">↗</div><div><strong>Fakturering</strong><small>Register och utkast – skickar inte.</small></div></div>
+<div class="event"><div class="event-icon">%</div><div><strong>Moms och skatt</strong><small>Beräkningsunderlag – deklarerar inte.</small></div></div>
+<div class="event"><div class="event-icon">✓</div><div><strong>Controller</strong><small>Marginaler, kostnader och avvikelsekontroll.</small></div></div>
+</div></div>
+<div class="panel"><h2>20-stegsplan</h2><p class="sub">Arbetsplanen täcker budget, moms, kassaflöde, säkerhet och framtida integrationer.</p><a href="https://github.com/Lillick/natverket/blob/ai-hq-foundation/ai-hq/AI-EKONOMI-20-STEG.md" target="_blank" rel="noopener">Öppna hela planen →</a></div>
+</div></div>
 </section>
 <section class="section" id="roadmap"><div class="welcome"><div><div class="eyebrow">GENOMFÖRANDE</div><h1>20 steg framåt</h1><p>Planen prioriterar första betalande kunden, kvalitet och återkommande intäkter.</p></div></div><div class="panel"><h2>Arbetsordning</h2><p class="sub">Fullständig plan, erbjudande och första arbetsbatch finns i projektets AI-WEBBYRÅN-dokument.</p><div class="notice">Steg 1–4 är förberedda som utkast. Prissättning, leveranskapacitet, kundprospekt och teknisk setup ska verifieras innan försäljning.</div><ol><li>Positionering och marknadsanalys</li><li>Kundsegment och erbjudande</li><li>Pris- och marginalkalkyl</li><li>Säljmaterial och egen webbplats</li><li>Demoexempel och prospektkriterier</li><li>30 verifierade prospekt och fem mini-audits</li><li>Ägarens godkända kundkontakt</li><li>Kundbrief, offert och leverans</li><li>Kvalitet, avtal och återkommande support</li><li>Mätning och skalning</li></ol><p><a href="https://github.com/Lillick/natverket/blob/ai-hq-foundation/ai-hq/AI-WEBBYRAN-20-STEG.md" target="_blank" rel="noopener">Öppna hela 20-stegsplanen på GitHub</a></p><p><a href="https://github.com/Lillick/natverket/blob/ai-hq-foundation/ai-hq/AI-WEBBYRAN-OFFER.md" target="_blank" rel="noopener">Öppna erbjudande- och säljutkastet</a></p></div></section>
 <section class="section" id="leads"><div class="welcome"><div><div class="eyebrow">KUNDRELATIONER</div><h1>Leads & kunder</h1><p>Vi kopplar på riktiga register först när behörigheter och dataskydd är verifierade.</p></div></div><div class="panel"><div class="empty">Inga riktiga kunduppgifter visas i prototypen. Demodata används enbart för att visa strukturen.</div></div></section>
@@ -158,5 +190,37 @@ document.getElementById("fin-reset").addEventListener("click",()=>{finIds.forEac
 document.getElementById("fin-goal").addEventListener("input",renderFinance);
 renderFinance();
 
+
+/* AI CFO local workspace. All data remains in this browser only. */
+const finStoreKey="aihq-finance-ledger-v2", invStoreKey="aihq-finance-invoices-v2";
+let finLedger=[],finInvoices=[];
+try{finLedger=JSON.parse(localStorage.getItem(finStoreKey)||"[]");if(!Array.isArray(finLedger))finLedger=[]}catch(e){finLedger=[]}
+try{finInvoices=JSON.parse(localStorage.getItem(invStoreKey)||"[]");if(!Array.isArray(finInvoices))finInvoices=[]}catch(e){finInvoices=[]}
+const finFmt=n=>new Intl.NumberFormat("sv-SE",{maximumFractionDigits:2}).format(n)+" kr";
+const finVal=id=>{const n=Number(document.getElementById(id)?.value);return Number.isFinite(n)&&n>0?n:0};
+const finEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function finPersist(){localStorage.setItem(finStoreKey,JSON.stringify(finLedger));localStorage.setItem(invStoreKey,JSON.stringify(finInvoices));finRender()}
+function finRender(){
+ const income=finLedger.filter(x=>x.type==="income").reduce((s,x)=>s+x.net,0),cost=finLedger.filter(x=>x.type==="cost").reduce((s,x)=>s+x.net,0);
+ const unpaid=finInvoices.filter(x=>x.status==="unpaid").reduce((s,x)=>s+x.amount,0);
+ document.getElementById("fin-revenue-view").textContent=finFmt(income);document.getElementById("fin-cost-view").textContent=finFmt(cost);document.getElementById("fin-profit-view").textContent=finFmt(income-cost);document.getElementById("fin-unpaid-view").textContent=finFmt(unpaid);
+ const month=document.getElementById("fin-filter-month").value,rows=finLedger.filter(x=>!month||x.date.startsWith(month)),mi=rows.filter(x=>x.type==="income").reduce((s,x)=>s+x.net,0),mc=rows.filter(x=>x.type==="cost").reduce((s,x)=>s+x.net,0);
+ document.getElementById("fin-month-income").textContent=finFmt(mi);document.getElementById("fin-month-cost").textContent=finFmt(mc);document.getElementById("fin-month-result").textContent=finFmt(mi-mc);document.getElementById("fin-month-margin").textContent=mi?(100*(mi-mc)/mi).toLocaleString("sv-SE",{maximumFractionDigits:1})+" %":"–";
+ const lb=document.getElementById("fin-ledger-body");lb.innerHTML=finLedger.length?finLedger.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<tr><td style="padding:8px;border-top:1px solid #e4eae6">'+finEsc(x.date)+'</td><td style="padding:8px;border-top:1px solid #e4eae6">'+finEsc(x.name)+'<small style="display:block;color:#718078">'+finEsc(x.category)+'</small></td><td style="padding:8px;border-top:1px solid #e4eae6">'+(x.type==="income"?"Intäkt":"Kostnad")+'</td><td style="padding:8px;text-align:right;border-top:1px solid #e4eae6">'+finFmt(x.net)+'</td><td style="padding:8px;text-align:right;border-top:1px solid #e4eae6">'+finFmt(x.vat)+'</td><td style="padding:8px;border-top:1px solid #e4eae6"><button class="btn" data-ledger-delete="'+finEsc(x.id)+'">Ta bort</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">Inga poster registrerade.</td></tr>';
+ const ib=document.getElementById("fin-invoice-body");ib.innerHTML=finInvoices.length?finInvoices.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(x=>'<tr><td style="padding:8px;border-top:1px solid #e4eae6">'+finEsc(x.number)+'<small style="display:block;color:#718078">'+finEsc(x.customer)+'</small></td><td style="padding:8px;border-top:1px solid #e4eae6">'+finEsc(x.due)+'</td><td style="padding:8px;text-align:right;border-top:1px solid #e4eae6">'+finFmt(x.amount)+'</td><td style="padding:8px;border-top:1px solid #e4eae6"><select data-invoice-status="'+finEsc(x.id)+'"><option value="unpaid" '+(x.status==="unpaid"?"selected":"")+'>Obetald</option><option value="paid" '+(x.status==="paid"?"selected":"")+'>Betald</option><option value="draft" '+(x.status==="draft"?"selected":"")+'>Utkast</option></select></td><td style="padding:8px;border-top:1px solid #e4eae6"><button class="btn" data-invoice-delete="'+finEsc(x.id)+'">Ta bort</button></td></tr>').join(""):'<tr><td colspan="5" class="empty">Inga fakturor registrerade.</td></tr>';
+}
+function finCalcProject(){const price=finVal("fin-project-price"),hours=finVal("fin-project-hours"),internal=finVal("fin-project-hour-cost"),external=finVal("fin-project-external"),fees=finVal("fin-project-fee"),tb=price-hours*internal-external-fees,margin=price?100*tb/price:0;document.getElementById("fin-project-tb").textContent=finFmt(tb);document.getElementById("fin-project-margin").textContent=(margin.toLocaleString("sv-SE",{maximumFractionDigits:1}))+" % täckningsbidrag i förhållande till priset.";document.getElementById("fin-project-hourly").textContent="Täckningsbidrag per arbetstimme: "+(hours?finFmt(tb/hours):"–")}
+function finCalcBudget(){const sales=finVal("fin-budget-sales"),costs=finVal("fin-budget-costs"),avg=finVal("fin-budget-average"),n=avg?Math.ceil(sales/avg):0;document.getElementById("fin-budget-result").textContent="Du behöver sälja cirka "+n+" projekt à "+finFmt(avg)+" för att nå omsättningsmålet.";document.getElementById("fin-budget-profit").textContent="Planerat resultat före skatt, före andra ej angivna kostnader: "+finFmt(sales-costs)+". Försäljningsmålet motsvarar "+finFmt(sales)+" exkl. moms."}
+document.getElementById("fin-add-entry").addEventListener("click",()=>{const name=document.getElementById("fin-entry-name").value.trim(),date=document.getElementById("fin-entry-date").value,net=finVal("fin-entry-net"),vat=finVal("fin-entry-vat");if(!name||!date||!net){alert("Fyll i datum, beskrivning och ett belopp större än noll.");return}finLedger.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),type:document.getElementById("fin-entry-type").value,date,name,category:document.getElementById("fin-entry-category").value,net,vat});document.getElementById("fin-entry-name").value="";document.getElementById("fin-entry-net").value="";document.getElementById("fin-entry-vat").value="";finPersist()});
+document.getElementById("fin-ledger-body").addEventListener("click",e=>{const b=e.target.closest("[data-ledger-delete]");if(!b)return;finLedger=finLedger.filter(x=>x.id!==b.dataset.ledgerDelete);finPersist()});
+document.getElementById("fin-add-invoice").addEventListener("click",()=>{const number=document.getElementById("fin-inv-number").value.trim(),customer=document.getElementById("fin-inv-customer").value.trim(),date=document.getElementById("fin-inv-date").value,due=document.getElementById("fin-inv-due").value,amount=finVal("fin-inv-amount");if(!number||!customer||!date||!due||!amount){alert("Fyll i fakturareferens, kund, datum, förfallodatum och belopp.");return}finInvoices.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),number,customer,date,due,amount,status:document.getElementById("fin-inv-status").value});["fin-inv-number","fin-inv-customer","fin-inv-date","fin-inv-due","fin-inv-amount"].forEach(id=>document.getElementById(id).value="");finPersist()});
+document.getElementById("fin-invoice-body").addEventListener("change",e=>{const id=e.target.dataset.invoiceStatus;if(!id)return;const x=finInvoices.find(v=>v.id===id);if(x){x.status=e.target.value;finPersist()}});
+document.getElementById("fin-invoice-body").addEventListener("click",e=>{const b=e.target.closest("[data-invoice-delete]");if(!b)return;finInvoices=finInvoices.filter(x=>x.id!==b.dataset.invoiceDelete);finPersist()});
+document.getElementById("fin-clear-ledger").addEventListener("click",()=>{if(confirm("Radera alla poster i det lokala transaktionsregistret?")){finLedger=[];finPersist()}});
+document.getElementById("fin-export").addEventListener("click",()=>{const rows=[["Datum","Typ","Beskrivning","Kategori","Belopp exkl moms","Moms"],...finLedger.map(x=>[x.date,x.type,x.name,x.category,x.net,x.vat])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="ai-webbyran-ekonomiregister.csv";a.click();URL.revokeObjectURL(a.href)});
+["fin-project-price","fin-project-hours","fin-project-hour-cost","fin-project-external","fin-project-fee"].forEach(id=>document.getElementById(id).addEventListener("input",finCalcProject));
+["fin-budget-sales","fin-budget-costs","fin-budget-average"].forEach(id=>document.getElementById(id).addEventListener("input",finCalcBudget));
+document.getElementById("fin-filter-month").addEventListener("change",finRender);
+finCalcProject();finCalcBudget();finRender();
 </script>
 </body></html>
