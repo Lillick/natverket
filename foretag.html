@@ -265,7 +265,7 @@ async function loadActivities(){
  if(error){$("activitiesTable").textContent="Kunde inte läsa aktivitetsloggen. Kontrollera att PRO-abonnemanget är aktivt. "+(error.message||"");return}
  $("activitiesTable").innerHTML=table(["Aktivitet","Typ","Datum"],(data||[]).map(x=>'<tr><td><b>'+esc(x.subject)+'</b><br>'+esc(x.details)+'</td><td>'+esc(({note:"Anteckning",call:"Samtal",email:"E-post",meeting:"Möte",status_change:"Status"})[x.activity_type])+'</td><td>'+new Date(x.created_at).toLocaleString("sv-SE")+'</td></tr>'));
 }
-async function saveActivity(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const {error}=await db.from("crm_activities").insert({...d,organization_id:org});setMsg("activityMsg",error?"Kunde inte spara aktiviteten.":"Aktiviteten sparades.");if(!error){f.reset();await loadActivities()}}
+async function saveActivity(e){e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const {error}=await db.from("crm_activities").insert({...d,organization_id:org,created_by:user.id});setMsg("activityMsg",error?"Kunde inte spara aktiviteten.":"Aktiviteten sparades.");if(!error){f.reset();await loadActivities()}}
 db.auth.getSession().then(({data})=>{if(data.session){user=data.session.user;loadMembership()}});
 </script>
 </body></html>
