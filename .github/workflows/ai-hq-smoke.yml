@@ -1,0 +1,31 @@
+name: AI HQ static smoke checks
+
+on:
+  push:
+    branches:
+      - ai-hq-foundation
+    paths:
+      - "ai-hq/**"
+      - ".github/workflows/ai-hq-smoke.yml"
+  pull_request:
+    paths:
+      - "ai-hq/**"
+      - ".github/workflows/ai-hq-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-smoke:
+    name: Check AI HQ pages and local links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run static smoke checks
+        run: python ai-hq/scripts/check_site.py
