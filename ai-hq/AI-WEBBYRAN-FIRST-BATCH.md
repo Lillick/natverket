@@ -76,3 +76,13 @@ AI HQ:s panel är fortfarande en prototyp med lokal demodata. Teamets arbetsstan
 - **Säkerhet:** Vercel SSO är på, men owner-ID allowlist och backend saknas. Inga riktiga kund- eller ekonomidata ska läggas in.
 - **Distribution:** Senaste verifierade Vercel deployment är commit `9ca8e9c`. Senare branchändringar är sparade i GitHub men ännu inte verifierat publicerade. Vercels kostnadsfria API-deploymentkvot har nåtts; ingen uppgradering görs.
 - **Extern aktivitet:** 0 kontakter skickade, 0 offerter skickade, 0 kundköp bekräftade.
+
+
+## Intäktsfokus – samordnad arbetsbatch 17 december 2026
+- Befintliga roller har använts som ett gemensamt arbetsflöde: research → analys → sälj → leverans → ekonomi → QA.
+- Ny leverans skapad: `AI-WEBBYRAN-FIRST-REVENUE-SPRINT.md`.
+- Prioritering: Qlok Bygg endast om recensionsfelet bekräftas visuellt; MNT som alternativ med tydligare textobservation men osäker köpbenägenhet.
+- Förslag till första betalda leverans: en liten, avgränsad webbplatsfix. Prisram 2 900–4 900 kr exkl. moms är en intern hypotes, inte godkänt kundpris.
+- Ett befintligt kundresearch-automationsjobb har startats manuellt i ChatGPT; körningen behöver genomföras i den här konversationen och är inte ett fristående nattarbetande säljteam.
+- **Ingen outreach, offert eller faktura har skickats.** Kundintresse saknas tills en mottagare svarar.
+- Säkerhets- och kostnadsgränser oförändrade: inga nya betalda tjänster, ingen användning av NÄTVERKET/HÄNG-databaser, inga kunduppgifter i prototypen.
