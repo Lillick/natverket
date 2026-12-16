@@ -790,7 +790,7 @@ input:focus,textarea:focus,select:focus{border-color:#426b50;box-shadow:0 0 0 3p
 <label>Beskrivning (undvik onödiga känsliga uppgifter)</label><textarea id="gdetails" maxlength="3000"></textarea>
 <button onclick="addPrivacyRequest()">Registrera ärende</button><button class="alt" onclick="loadPrivacy()">Uppdatera ärenden</button><div id="privacylist" class="scroll"></div>
 <h2 style="margin-top:28px">Administrativ händelselogg</h2><p>Visar ändringar i centrala register. Loggen lagrar inte gamla eller nya personuppgiftsvärden.</p><button class="alt" onclick="loadAudit()">Ladda händelselogg</button><div id="auditlist" class="scroll"></div></div>
-<div id="matches" class="box view hidden"><h2>Matchningsmotor</h2><label>Kundförfrågan</label><select id="mr" onchange="loadMatches()"></select><button onclick="runMatch()">Kör / uppdatera matchning</button><button class="alt" onclick="loadMatches()">Uppdatera resultat</button><div id="match-summary" class="grid"></div><div id="matchlist" class="scroll"></div><p>Matchningspoäng sorterar förslagen. Kontaktgodkännande är separat från matchningsstatus och krävs innan kontaktuppgifter används.</p></div><p id="msg"></p></section></main>
+<div id="matches" class="box view hidden"><h2>Matchningsmotor</h2><label>Kundförfrågan</label><select id="mr" onchange="loadMatches();loadCompanyMatches()"></select><button onclick="runMatch()">Matcha personer</button><button class="alt" onclick="loadMatches()">Uppdatera personmatchningar</button><div id="match-summary" class="grid"></div><div id="matchlist" class="scroll"></div><p>Kontaktuppgifter hanteras separat och visas endast i administratörsvyn efter godkännande.</p><hr style="margin:24px 0;border:0;border-top:1px solid #dce5ee"><h2>Företagsmatchning</h2><p>Hitta godkända företag vars registrerade tjänster och bransch passar kundens förfrågan. Endast ansökningar som du har godkänt ingår.</p><button onclick="runCompanyMatch()">Matcha företag</button><button class="alt" onclick="loadCompanyMatches()">Uppdatera företagsmatchningar</button><div id="company-match-summary" class="grid"></div><div id="company-match-list" class="scroll"></div></div><p id="msg"></p></section></main>
 <script>
 let db;const $=x=>document.getElementById(x),msg=x=>$('msg').textContent=x;
 const adminMode=new URLSearchParams(location.search).get('admin')==='1';
@@ -997,6 +997,58 @@ async function toggleMatchContact(id,approved){
  const {error}=await db.from('request_matches').update(changes).eq('id',id);
  msg(error?.message||(approved?'Kontakt godkänd.':'Kontaktgodkännande återkallat.'));
  if(!error)loadMatches();
+}
+
+
+async function runCompanyMatch(){
+ const id=$('mr').value;
+ if(!id)return msg('Välj en kundförfrågan först.');
+ const {data,error}=await db.rpc('generate_company_request_matches',{p_request_id:id});
+ if(error){msg('Företagsmatchningen misslyckades: '+error.message);return}
+ msg('Företagsmatchningen är klar. Nya förslag: '+data);
+ await loadCompanyMatches();
+}
+async function loadCompanyMatches(){
+ const id=$('mr')?.value,box=$('company-match-list');
+ if(!id||!box)return;
+ box.textContent='Laddar företagsmatchningar…';
+ const {data,error}=await db.from('company_request_matches')
+  .select('id,company_application_id,status,match_score,match_reason,contact_approved,created_at')
+  .eq('request_id',id).order('match_score',{ascending:false});
+ if(error){box.textContent='Kunde inte läsa företagsmatchningar: '+error.message;return}
+ const ids=[...new Set((data||[]).map(x=>x.company_application_id))];
+ let companies=[];
+ if(ids.length){
+  const result=await db.from('company_applications')
+   .select('id,company_name,contact_name,email,phone,city,industry,services')
+   .in('id',ids);
+  if(result.error){box.textContent='Kunde inte läsa företagsuppgifter: '+result.error.message;return}
+  companies=result.data||[];
+ }
+ const byId=Object.fromEntries(companies.map(x=>[x.id,x]));
+ const rows=(data||[]).map(x=>({...x,company:byId[x.company_application_id]}));
+ const approved=rows.filter(x=>x.contact_approved).length;
+ $('company-match-summary').innerHTML=[['Företag',rows.length],['Kontakt godkänd',approved],['Ej kontaktgodkända',rows.length-approved]].map(x=>'<div class="stat"><b>'+x[1]+'</b>'+x[0]+'</div>').join('');
+ if(!rows.length){box.innerHTML='<p>Inga företagsmatchningar ännu. Godkänn företagsansökningar med beskrivna tjänster och kör sedan matchningen.</p>';return}
+ const labels={suggested:'Föreslagen',approved:'Godkänd för nästa steg',contacted:'Kontaktad',accepted:'Accepterad',declined:'Avböjd'};
+ box.innerHTML='<table><thead><tr><th>Företag</th><th>Match</th><th>Varför</th><th>Status</th><th>Kontakt</th><th>Åtgärd</th></tr></thead><tbody>'+
+ rows.map(x=>{
+  const c=x.company||{};
+  return '<tr><td><b>'+esc(c.company_name||'Företag saknas')+'</b><br>'+esc(c.city||'')+' · '+esc(c.industry||'')+'<br><small>'+esc(c.services||'')+'</small><br><small>'+esc(c.contact_name||'')+' · '+(x.contact_approved?esc(c.email||''):'Kontaktuppgifter dolda')+(x.contact_approved&&c.phone?' · '+esc(c.phone):'')+'</small></td><td><b>'+esc(x.match_score)+'/100</b></td><td>'+esc(x.match_reason||'Relevant tjänst')+'</td><td><select id="company-match-status-'+x.id+'">'+Object.entries(labels).map(([k,v])=>'<option value="'+k+'" '+(x.status===k?'selected':'')+'>'+v+'</option>').join('')+'</select></td><td>'+(x.contact_approved?'Godkänd':'Ej godkänd')+'</td><td><button class="alt" onclick="saveCompanyMatch(\''+x.id+'\')">Spara status</button> <button class="alt" onclick="toggleCompanyMatchContact(\''+x.id+'\','+(!x.contact_approved)+')">'+(x.contact_approved?'Dölj kontakt':'Godkänn kontakt')+'</button></td></tr>';
+ }).join('')+'</tbody></table>';
+}
+async function saveCompanyMatch(id){
+ const status=$('company-match-status-'+id)?.value;
+ const allowed=['suggested','approved','contacted','accepted','declined'];
+ if(!allowed.includes(status))return msg('Ogiltig matchningsstatus.');
+ const {error}=await db.from('company_request_matches').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+ msg(error?.message||'Företagsmatchning uppdaterad.');
+ if(!error)await loadCompanyMatches();
+}
+async function toggleCompanyMatchContact(id,approved){
+ const {error}=await db.from('company_request_matches').update({contact_approved:approved,contact_approved_at:approved?new Date().toISOString():null,updated_at:new Date().toISOString()}).eq('id',id);
+ msg(error?.message||(approved?'Kontakt godkänd.':'Kontaktgodkännande återkallat.'));
+ if(!error)await loadCompanyMatches();
 }
 
 const inspirationSlides=[
