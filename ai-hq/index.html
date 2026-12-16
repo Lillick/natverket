@@ -169,58 +169,5 @@ function renderOverviewApprovals(){document.querySelectorAll("#approval-list .ap
 function renderActivity(){const root=document.getElementById("activity-log");if(!root)return;root.innerHTML="";[...demoState.events,...demoState.tasks.map(t=>({title:"Ny testuppgift skapad: "+t.title,when:t.when}))].forEach(e=>{const row=document.createElement("div");row.className="event";row.innerHTML='<div class="event-icon">↗</div><div><strong></strong><small></small></div>';row.querySelector("strong").textContent=e.title;row.querySelector("small").textContent=e.when+" · Lokal demo";root.appendChild(row)});if(!root.children.length)root.innerHTML='<div class="empty">Inga nya aktiviteter ännu.</div>'}
 document.getElementById("new-task").addEventListener("click",()=>showPage("roadmap"));
 renderApprovals();renderOverviewApprovals();renderActivity();
-// AI CFO local calculator – illustrative only; no accounting or payment actions.
-const finIds=["period","revenue","costs","output-vat","input-vat","invoices","goal"];
-const finKey="aihq-finance-v1";
-function finNum(id){const n=Number(document.getElementById("fin-"+id).value);return Number.isFinite(n)&&n>0?n:0}
-function finMoney(n){return new Intl.NumberFormat("sv-SE",{maximumFractionDigits:0}).format(n)+" kr"}
-function renderFinance(){
- const revenue=finNum("revenue"),costs=finNum("costs"),out=finNum("output-vat"),inn=finNum("input-vat"),invoices=finNum("invoices"),goal=finNum("goal"),profit=revenue-costs,margin=revenue?profit/revenue*100:0;
- document.getElementById("fin-revenue-view").textContent=finMoney(revenue);
- document.getElementById("fin-profit-view").textContent=finMoney(profit);
- document.getElementById("fin-vat-view").textContent=finMoney(out-inn);
- document.getElementById("fin-invoices-view").textContent=finMoney(invoices);
- document.getElementById("fin-margin").textContent=revenue?margin.toLocaleString("sv-SE",{maximumFractionDigits:1})+" % i resultatmarginal före skatt.": "0 % · Fyll i intäkter och kostnader för att beräkna.";
- document.getElementById("fin-target").textContent=goal? (revenue>=goal?"Målet för perioden är uppnått.":"Återstår "+finMoney(goal-revenue)+" till omsättningsmålet."):"Ange ett omsättningsmål.";
-}
-function saveFinance(){const d={};finIds.forEach(id=>d[id]=document.getElementById("fin-"+id).value);try{localStorage.setItem(finKey,JSON.stringify(d))}catch(e){}renderFinance()}
-try{const saved=JSON.parse(localStorage.getItem(finKey)||"{}");finIds.forEach(id=>{if(saved[id]!==undefined)document.getElementById("fin-"+id).value=saved[id]})}catch(e){}
-document.getElementById("fin-save").addEventListener("click",saveFinance);
-document.getElementById("fin-reset").addEventListener("click",()=>{finIds.forEach(id=>document.getElementById("fin-"+id).value=id==="goal"?"50000":id==="period"?"": "0");saveFinance()});
-document.getElementById("fin-goal").addEventListener("input",renderFinance);
-renderFinance();
-
-
-/* AI CFO local workspace. All data remains in this browser only. */
-const finStoreKey="aihq-finance-ledger-v2", invStoreKey="aihq-finance-invoices-v2";
-let finLedger=[],finInvoices=[];
-try{finLedger=JSON.parse(localStorage.getItem(finStoreKey)||"[]");if(!Array.isArray(finLedger))finLedger=[]}catch(e){finLedger=[]}
-try{finInvoices=JSON.parse(localStorage.getItem(invStoreKey)||"[]");if(!Array.isArray(finInvoices))finInvoices=[]}catch(e){finInvoices=[]}
-const finFmt=n=>new Intl.NumberFormat("sv-SE",{maximumFractionDigits:2}).format(n)+" kr";
-const finVal=id=>{const n=Number(document.getElementById(id)?.value);return Number.isFinite(n)&&n>0?n:0};
-const finEsc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function finPersist(){localStorage.setItem(finStoreKey,JSON.stringify(finLedger));localStorage.setItem(invStoreKey,JSON.stringify(finInvoices));finRender()}
-function finRender(){
- const income=finLedger.filter(x=>x.type==="income").reduce((s,x)=>s+x.net,0),cost=finLedger.filter(x=>x.type==="cost").reduce((s,x)=>s+x.net,0);
- const unpaid=finInvoices.filter(x=>x.status==="unpaid").reduce((s,x)=>s+x.amount,0);
- document.getElementById("fin-revenue-view").textContent=finFmt(income);document.getElementById("fin-cost-view").textContent=finFmt(cost);document.getElementById("fin-profit-view").textContent=finFmt(income-cost);document.getElementById("fin-unpaid-view").textContent=finFmt(unpaid);
- const month=document.getElementById("fin-filter-month").value,rows=finLedger.filter(x=>!month||x.date.startsWith(month)),mi=rows.filter(x=>x.type==="income").reduce((s,x)=>s+x.net,0),mc=rows.filter(x=>x.type==="cost").reduce((s,x)=>s+x.net,0);
- document.getElementById("fin-month-income").textContent=finFmt(mi);document.getElementById("fin-month-cost").textContent=finFmt(mc);document.getElementById("fin-month-result").textContent=finFmt(mi-mc);document.getElementById("fin-month-margin").textContent=mi?(100*(mi-mc)/mi).toLocaleString("sv-SE",{maximumFractionDigits:1})+" %":"–";
- const lb=document.getElementById("fin-ledger-body");lb.innerHTML=finLedger.length?finLedger.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>'<tr><td style="padding:8px;border-top:1px solid #e4eae6">'+finEsc(x.date)+'</td><td style="padding:8px;border-top:1px solid #e4eae6">'+finEsc(x.name)+'<small style="display:block;color:#718078">'+finEsc(x.category)+'</small></td><td style="padding:8px;border-top:1px solid #e4eae6">'+(x.type==="income"?"Intäkt":"Kostnad")+'</td><td style="padding:8px;text-align:right;border-top:1px solid #e4eae6">'+finFmt(x.net)+'</td><td style="padding:8px;text-align:right;border-top:1px solid #e4eae6">'+finFmt(x.vat)+'</td><td style="padding:8px;border-top:1px solid #e4eae6"><button class="btn" data-ledger-delete="'+finEsc(x.id)+'">Ta bort</button></td></tr>').join(""):'<tr><td colspan="6" class="empty">Inga poster registrerade.</td></tr>';
- const ib=document.getElementById("fin-invoice-body");ib.innerHTML=finInvoices.length?finInvoices.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(x=>'<tr><td style="padding:8px;border-top:1px solid #e4eae6">'+finEsc(x.number)+'<small style="display:block;color:#718078">'+finEsc(x.customer)+'</small></td><td style="padding:8px;border-top:1px solid #e4eae6">'+finEsc(x.due)+'</td><td style="padding:8px;text-align:right;border-top:1px solid #e4eae6">'+finFmt(x.amount)+'</td><td style="padding:8px;border-top:1px solid #e4eae6"><select data-invoice-status="'+finEsc(x.id)+'"><option value="unpaid" '+(x.status==="unpaid"?"selected":"")+'>Obetald</option><option value="paid" '+(x.status==="paid"?"selected":"")+'>Betald</option><option value="draft" '+(x.status==="draft"?"selected":"")+'>Utkast</option></select></td><td style="padding:8px;border-top:1px solid #e4eae6"><button class="btn" data-invoice-delete="'+finEsc(x.id)+'">Ta bort</button></td></tr>').join(""):'<tr><td colspan="5" class="empty">Inga fakturor registrerade.</td></tr>';
-}
-function finCalcProject(){const price=finVal("fin-project-price"),hours=finVal("fin-project-hours"),internal=finVal("fin-project-hour-cost"),external=finVal("fin-project-external"),fees=finVal("fin-project-fee"),tb=price-hours*internal-external-fees,margin=price?100*tb/price:0;document.getElementById("fin-project-tb").textContent=finFmt(tb);document.getElementById("fin-project-margin").textContent=(margin.toLocaleString("sv-SE",{maximumFractionDigits:1}))+" % täckningsbidrag i förhållande till priset.";document.getElementById("fin-project-hourly").textContent="Täckningsbidrag per arbetstimme: "+(hours?finFmt(tb/hours):"–")}
-function finCalcBudget(){const sales=finVal("fin-budget-sales"),costs=finVal("fin-budget-costs"),avg=finVal("fin-budget-average"),n=avg?Math.ceil(sales/avg):0;document.getElementById("fin-budget-result").textContent="Du behöver sälja cirka "+n+" projekt à "+finFmt(avg)+" för att nå omsättningsmålet.";document.getElementById("fin-budget-profit").textContent="Planerat resultat före skatt, före andra ej angivna kostnader: "+finFmt(sales-costs)+". Försäljningsmålet motsvarar "+finFmt(sales)+" exkl. moms."}
-document.getElementById("fin-add-entry").addEventListener("click",()=>{const name=document.getElementById("fin-entry-name").value.trim(),date=document.getElementById("fin-entry-date").value,net=finVal("fin-entry-net"),vat=finVal("fin-entry-vat");if(!name||!date||!net){alert("Fyll i datum, beskrivning och ett belopp större än noll.");return}finLedger.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),type:document.getElementById("fin-entry-type").value,date,name,category:document.getElementById("fin-entry-category").value,net,vat});document.getElementById("fin-entry-name").value="";document.getElementById("fin-entry-net").value="";document.getElementById("fin-entry-vat").value="";finPersist()});
-document.getElementById("fin-ledger-body").addEventListener("click",e=>{const b=e.target.closest("[data-ledger-delete]");if(!b)return;finLedger=finLedger.filter(x=>x.id!==b.dataset.ledgerDelete);finPersist()});
-document.getElementById("fin-add-invoice").addEventListener("click",()=>{const number=document.getElementById("fin-inv-number").value.trim(),customer=document.getElementById("fin-inv-customer").value.trim(),date=document.getElementById("fin-inv-date").value,due=document.getElementById("fin-inv-due").value,amount=finVal("fin-inv-amount");if(!number||!customer||!date||!due||!amount){alert("Fyll i fakturareferens, kund, datum, förfallodatum och belopp.");return}finInvoices.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),number,customer,date,due,amount,status:document.getElementById("fin-inv-status").value});["fin-inv-number","fin-inv-customer","fin-inv-date","fin-inv-due","fin-inv-amount"].forEach(id=>document.getElementById(id).value="");finPersist()});
-document.getElementById("fin-invoice-body").addEventListener("change",e=>{const id=e.target.dataset.invoiceStatus;if(!id)return;const x=finInvoices.find(v=>v.id===id);if(x){x.status=e.target.value;finPersist()}});
-document.getElementById("fin-invoice-body").addEventListener("click",e=>{const b=e.target.closest("[data-invoice-delete]");if(!b)return;finInvoices=finInvoices.filter(x=>x.id!==b.dataset.invoiceDelete);finPersist()});
-document.getElementById("fin-clear-ledger").addEventListener("click",()=>{if(confirm("Radera alla poster i det lokala transaktionsregistret?")){finLedger=[];finPersist()}});
-document.getElementById("fin-export").addEventListener("click",()=>{const rows=[["Datum","Typ","Beskrivning","Kategori","Belopp exkl moms","Moms"],...finLedger.map(x=>[x.date,x.type,x.name,x.category,x.net,x.vat])];const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="ai-webbyran-ekonomiregister.csv";a.click();URL.revokeObjectURL(a.href)});
-["fin-project-price","fin-project-hours","fin-project-hour-cost","fin-project-external","fin-project-fee"].forEach(id=>document.getElementById(id).addEventListener("input",finCalcProject));
-["fin-budget-sales","fin-budget-costs","fin-budget-average"].forEach(id=>document.getElementById(id).addEventListener("input",finCalcBudget));
-document.getElementById("fin-filter-month").addEventListener("change",finRender);
-finCalcProject();finCalcBudget();finRender();
 </script>
 </body></html>
