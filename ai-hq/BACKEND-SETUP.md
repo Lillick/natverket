@@ -25,7 +25,7 @@ Do not populate these with NÄTVERKET or HÄNG credentials.
 
 ## Server API
 - `GET /api/ai-hq-health` reports configuration presence only.
-- `GET /api/ai-hq-data?resource=tasks|leads|approvals|finance`
+- `GET /api/ai-hq-data?resource=tasks|leads|approvals|finance|jobs`
 - `POST /api/ai-hq-data?resource=tasks|leads|approvals|finance`
 - `PATCH /api/ai-hq-data?resource=...&id=<uuid>`
 - `DELETE /api/ai-hq-data?resource=...&id=<uuid>`
@@ -36,5 +36,5 @@ Every request requires `Authorization: Bearer <Supabase access token>`. The serv
 - This API persists owner workspace records; it does not run AI agents.
 - Approval records are a ledger only. They do not send email, publish content, issue invoices, buy services, or make production changes.
 - Finance entries are planning data, not statutory bookkeeping.
-- No AI provider key or model runtime is configured yet.
+- No AI provider key or model runtime is configured yet. Agent jobs can be persisted once the database is connected, but no worker executes them yet.
 - Keep secrets out of Git and browser code.
