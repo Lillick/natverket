@@ -113,7 +113,7 @@ def main():
     migration = ROOT / "supabase" / "migrations" / "202612170001_ai_hq_private_workspace.sql"
     if migration.exists():
         sql = migration.read_text(encoding="utf-8").lower()
-        for table in ("ai_hq_tasks", "ai_hq_leads", "ai_hq_approvals", "ai_hq_finance_entries", "ai_hq_activity"):
+        for table in ("ai_hq_tasks", "ai_hq_leads", "ai_hq_approvals", "ai_hq_finance_entries", "ai_hq_activity", "ai_hq_jobs"):
             if f"alter table public.{table} enable row level security" not in sql:
                 errors.append(f"RLS NOT ENABLED: {table}")
         if "revoke all on public.ai_hq_tasks" not in sql:
