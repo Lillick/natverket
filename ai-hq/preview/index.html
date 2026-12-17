@@ -11,13 +11,30 @@
 @media(max-width:900px){.shell{grid-template-columns:72px 1fr}.side{padding:20px 9px}.brand{justify-content:center}.brand .word,.nav-label,.nav div span,.side-note{display:none}.nav div{text-align:center;padding:11px 5px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}}
 @media(max-width:600px){.top{padding:0 15px}.content{padding:22px 14px}.welcome{display:block}.welcome h1{font-size:25px}.stats{gap:8px}.stat,.panel{padding:13px}.num{font-size:23px}.agents{grid-template-columns:repeat(2,1fr)}.modules{grid-template-columns:1fr}.pill{font-size:10px}}
 </style>
+
+<style>
+.nav button{width:100%;text-align:left;border:0;background:transparent;cursor:pointer;font:inherit;padding:10px 12px;border-radius:9px;color:#c5d5cb;font-size:13px}
+.nav button:hover,.nav button:focus-visible{background:#315447;color:#fff;outline:2px solid #9bb9a7}
+.nav button.active{background:#27473b;color:#fff}
+.action{border:1px solid #d6e1d9;background:#f7faf7;color:#183c31;padding:9px 13px;border-radius:9px;cursor:pointer;font-weight:650;font-size:12px}
+.action.primary{background:#183c31;color:#fff;border-color:#183c31}.action.warn{background:#fff7e8;color:#805d20}
+.action:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #497e67;outline-offset:2px}
+.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:12px;color:#65736b}.field input,.field select,.field textarea{width:100%;padding:10px;border:1px solid #dfe7e1;border-radius:8px;font:inherit;background:#fff;color:#17231f}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}.data-table th,.data-table td{text-align:left;padding:11px 8px;border-bottom:1px solid #e8eee9;vertical-align:top}.data-table th{color:#718078;font-size:11px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}.tag{display:inline-block;background:#edf3ee;border-radius:99px;padding:4px 8px;font-size:11px;color:#40584b}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{background:#f7faf7;border:1px solid #e5ece6;border-radius:12px;padding:14px}.metric b{font-size:22px;display:block}
+.muted{color:#718078;font-size:12px}.empty{padding:24px;text-align:center;color:#718078;background:#f8faf8;border-radius:10px}
+.toast{position:fixed;bottom:18px;right:18px;background:#183c31;color:white;padding:12px 16px;border-radius:10px;box-shadow:0 6px 24px #0002;z-index:10}
+@media(max-width:700px){.two,.three{grid-template-columns:1fr}.data-table{display:block;overflow:auto}}
+</style>
 </head>
 <body>
 <div class="shell">
 <aside class="side">
 <div class="brand"><div class="mark">H</div><div class="word"><strong>AI HQ</strong><small>OPERATIONS CENTER</small></div></div>
-<div><div class="nav-label">FÖRHANDSVISNING</div><nav class="nav">
-<div class="active">◫ <span>Kontrollpanel</span></div><div>✳ <span>AI-teamet</span></div><div>✓ <span>Godkännanden</span></div><div>⌂ <span>AI-WEBBYRÅN</span></div><div>▦ <span>30-stegsplan</span></div><div>▤ <span>Ekonomiavdelning</span></div><div>◎ <span>Leads & kunder</span></div>
+<div><div class="nav-label">INTERAKTIV DEMO</div><nav class="nav" id="mainNav">
+<button class="active" data-page="home">◫ <span>Kontrollpanel</span></button><button data-page="team">✳ <span>AI-teamet</span></button><button data-page="approvals">✓ <span>Godkännanden</span></button><button data-page="agency">⌂ <span>AI-WEBBYRÅN</span></button><button data-page="roadmap">▦ <span>30-stegsplan</span></button><button data-page="finance">▤ <span>Ekonomiavdelning</span></button><button data-page="leads">◎ <span>Leads & kunder</span></button>
 </nav></div>
 <div class="side-note">Endast en visuell demo.<br>Inga privata register eller verkliga kunduppgifter visas.</div>
 </aside>
@@ -70,5 +87,62 @@
 </div>
 </main>
 </div>
+
+<script>
+(function(){
+const root=document.querySelector('.content');
+const initial=root.innerHTML;
+const key='aihq_preview_v2';
+const defaults={
+tasks:[
+{id:1,role:'Research',title:'Verifiera fem svenska prospekt',status:'Planerad'},
+{id:2,role:'Analys',title:'Prioritera prospekt efter tydligt kundvärde',status:'Pågår'},
+{id:3,role:'Försäljning',title:'Förbered personliga kontaktutkast',status:'Utkast'},
+{id:4,role:'Webbproduktion',title:'Skissa ett avgränsat webbfix-pilotjobb',status:'Planerad'},
+{id:5,role:'AI-ekonomi',title:'Räkna tid, kostnad och täckningsbidrag',status:'Planerad'},
+{id:6,role:'Kvalitet',title:'Kontrollera fakta, risker och leverans',status:'Planerad'}
+],
+approvals:[
+{id:1,title:'Kontaktutkast – prospektbatch 1',detail:'Fyra utkast finns dokumenterade. Inget skickat.',status:'Väntar'},
+{id:2,title:'Prisförslag för webbfix-pilot',detail:'Pris behöver verifieras mot omfattning och arbetstid.',status:'Väntar'}
+],
+leads:[
+{name:'MNT Växjö Bud & Transport',stage:'Research',note:'Möjlig webbplatsstädning; lämplighet behöver bedömas.'},
+{name:'Hello Clean',stage:'Research',note:'Språk- och konverteringskontroll behöver visuell verifiering.'},
+{name:'Cowell Business Development',stage:'Research',note:'Kontaktuppgifter och sidinnehåll behöver verifieras.'},
+{name:'Pickupcenter Småland',stage:'Research',note:'Observation kräver visuell kontroll.'},
+{name:'Qlok Bygg',stage:'Research',note:'Widgetfel observerat i text; kontrollera i vanlig webbläsare.'}
+],
+steps:Array.from({length:25},(_,i)=>({id:i+1,title:[
+'Fastställ tre säljbara kärnerbjudanden','Definiera ideal kundprofil per erbjudande','Skapa kvalificeringskriterier för leads','Verifiera fem första prospekt visuellt','Dokumentera källa och datum för varje observation',
+'Skapa personliga kontaktutkast','Definiera möteskvalificering och pilotvillkor','Räkna leveranstid och direktkostnad','Fastställ prisgolv och marginalkrav','Skapa offertmall med tydlig avgränsning',
+'Skapa kundbrief och onboarding','Skapa leveranschecklista för webbprojekt','Skapa QA-test för mobil och desktop','Skapa rutin för ändringsönskemål','Skapa rutin för överlämning och support',
+'Skapa leadpipeline med nästa aktivitet','Skapa veckovis sälj- och leveransrapport','Skapa kapacitetsplan per uppdrag','Skapa fakturaunderlag med ägargodkännande','Skapa uppföljning av betalstatus',
+'Fastställ unik ägaridentitet','Bygg serverbaserad ägarbehörighet','Skapa separat AI HQ-databas','Lägg till RLS och granskningslogg','Testa återställning, säkerhet och lanseringsbeslut'
+][i],done:false}))
+};
+let data;try{data=JSON.parse(localStorage.getItem(key))||defaults}catch(e){data=defaults}
+function save(){localStorage.setItem(key,JSON.stringify(data))}
+function toast(s){let n=document.createElement('div');n.className='toast';n.textContent=s;document.body.appendChild(n);setTimeout(()=>n.remove(),2400)}
+function panel(title,sub,body){return '<div class="panel"><h2>'+title+'</h2><div class="sub">'+sub+'</div>'+body+'</div>'}
+function table(headers,rows){return '<table class="data-table"><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'}
+function home(){root.innerHTML=initial}
+function team(){root.innerHTML='<div class="welcome"><div><div class="eyebrow">ARBETSYTA</div><h1>AI-teamet</h1><p>Uppgifter kan fördelas och följas upp här. Inga AI-jobb körs automatiskt i denna demo.</p></div></div>'+panel('Uppgiftskö','Lägg till och uppdatera uppgifter. Ändringar sparas lokalt i den här webbläsaren.','<form id="taskForm" class="toolbar"><input name="title" required placeholder="Ny konkret uppgift" style="flex:1;min-width:190px;padding:10px;border:1px solid #dfe7e1;border-radius:8px"><select name="role" class="action"><option>Research</option><option>Analys</option><option>Försäljning</option><option>Webbproduktion</option><option>Marknadsföring</option><option>AI-ekonomi</option><option>Kvalitet</option></select><button class="action primary">Lägg till uppgift</button></form><div class="rows">'+data.tasks.map(t=>'<div class="item"><div><b>'+esc(t.title)+'</b><small>'+esc(t.role)+'</small></div><select class="action" data-task="'+t.id+'">'+['Planerad','Pågår','Klar','Blockerad'].map(s=>'<option '+(s===t.status?'selected':'')+'>'+s+'</option>').join('')+'</select></div>').join('')+'</div>')}
+function approvals(){root.innerHTML='<div class="welcome"><div><div class="eyebrow">ÄGARBESLUT</div><h1>Godkännanden</h1><p>Här visas interna förslag. Godkännande här skickar ingenting externt.</p></div></div>'+panel('Väntande beslut','Demoåtgärder sparas bara lokalt.','<div class="rows">'+data.approvals.map(a=>'<div class="item"><div><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small><small>Status: '+esc(a.status)+'</small></div><div class="toolbar"><button class="action primary" data-approval="'+a.id+'" data-status="Godkänd internt">Godkänn internt</button><button class="action warn" data-approval="'+a.id+'" data-status="Avvisad">Avvisa</button></div></div>').join('')+'</div>')}
+function agency(){root.innerHTML='<div class="welcome"><div><div class="eyebrow">ERBJUDANDEN</div><h1>AI-WEBBYRÅN</h1><p>Produktiserade tjänster – arbetsutkast, inte publicerade erbjudanden.</p></div></div><div class="three">'+[['Mötesbokning','Prospektresearch, kvalificering och mötesunderlag.','Pilot kräver tydlig målgrupp och mötesdefinition.'],['Webb & e-handel','Avgränsade förbättringar, mobilkontroll och konverteringsflöden.','Börja med ett litet fast scope.'],['AI-marknadsföring','Innehållsplan, SEO-underlag och kampanjutkast.','Publicering kräver kundens godkännande.']].map(x=>'<div class="panel"><h2>'+x[0]+'</h2><p class="muted">'+x[1]+'</p><span class="tag">'+x[2]+'</span></div>').join('')+'</div>'+panel('Säljprincip','Så arbetar byrån','<ul><li>Visa verifierat problem, inte påhittad kritik.</li><li>Beskriv exakt leverans och vad som inte ingår.</li><li>Räkna arbetstid och kostnader före pris.</li><li>Inget kontaktas eller publiceras utan ägarens uttryckliga godkännande.</li></ul>')}
+function roadmap(){root.innerHTML='<div class="welcome"><div><div class="eyebrow">GENOMFÖRANDE</div><h1>25 byggsteg</h1><p>Markera manuellt när ett steg är färdigbyggt och verifierat. Planen är inte bevis på genomförande.</p></div></div>'+panel('Byggplan','Lokala checklistmarkeringar i den här webbläsaren.','<div class="rows">'+data.steps.map(s=>'<label class="item" style="align-items:center"><span><b>'+String(s.id).padStart(2,'0')+'. '+esc(s.title)+'</b></span><input type="checkbox" data-step="'+s.id+'" '+(s.done?'checked':'')+'></label>').join('')+'</div>')}
+function finance(){root.innerHTML='<div class="welcome"><div><div class="eyebrow">AI CFO</div><h1>Ekonomiavdelning</h1><p>En enkel kalkylator för planering. Ingen bokförings- eller bankkoppling finns.</p></div></div><div class="two">'+panel('Projektkalkyl','Fyll i uppskattad tid och kostnad.','<div class="field"><label>Pris exkl. moms (kr)</label><input id="price" type="number" min="0" value="4900"></div><div class="field"><label>Arbetstid (timmar)</label><input id="hours" type="number" min="0" step=".5" value="6"></div><div class="field"><label>Intern timkostnad (kr)</label><input id="rate" type="number" min="0" value="250"></div><div class="field"><label>Övriga kostnader (kr)</label><input id="cost" type="number" min="0" value="200"></div><div class="metric"><span class="muted">Beräknat täckningsbidrag före skatt och fasta kostnader</span><b id="margin">3 200 kr</b></div>')+panel('Ekonomiska spärrar','Viktiga begränsningar','<ul><li>50 000 kr/mån är ett mål, inte en prognos eller intäkt.</li><li>Moms, skatt, fasta kostnader och kundförluster måste räknas separat.</li><li>Fakturor skapas eller skickas inte från denna demo.</li><li>Inga köp eller abonnemang aktiveras.</li></ul>')+'</div>';['price','hours','rate','cost'].forEach(id=>document.getElementById(id).addEventListener('input',calc));calc()}
+function calc(){let p=+document.getElementById('price').value,h=+document.getElementById('hours').value,r=+document.getElementById('rate').value,c=+document.getElementById('cost').value;document.getElementById('margin').textContent=Math.round(p-h*r-c).toLocaleString('sv-SE')+' kr'}
+function leads(){root.innerHTML='<div class="welcome"><div><div class="eyebrow">CRM · DEMODATA</div><h1>Leads & kunder</h1><p>Endast interna researchspår. Inga kontakter har skickats från systemet.</p></div></div>'+panel('Lägg till lead','Spara ett eget internt prospekt i denna webbläsare.','<form id="leadForm" class="two"><div class="field"><label>Företag</label><input name="name" required></div><div class="field"><label>Steg</label><select name="stage"><option>Research</option><option>Kvalificerad</option><option>Kontaktutkast</option><option>Kontaktad manuellt</option><option>Kund</option><option>Avslutad</option></select></div><div class="field" style="grid-column:1/-1"><label>Anteckning</label><textarea name="note" rows="2"></textarea></div><button class="action primary">Spara lead lokalt</button></form>')+panel('Pipeline','Exempeldata från dokumenterat researcharbete.','<div class="rows">'+data.leads.map((l,i)=>'<div class="item"><div><b>'+esc(l.name)+'</b><small>'+esc(l.note)+'</small></div><select class="action" data-lead="'+i+'">'+['Research','Kvalificerad','Kontaktutkast','Kontaktad manuellt','Kund','Avslutad'].map(s=>'<option '+(s===l.stage?'selected':'')+'>'+s+'</option>').join('')+'</select></div>').join('')+'</div>')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const pages={home,team,approvals,agency,roadmap,finance,leads};
+function show(page){document.querySelectorAll('#mainNav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelector('.crumb').textContent='AI HQ / '+({home:'Kontrollpanel',team:'AI-teamet',approvals:'Godkännanden',agency:'AI-WEBBYRÅN',roadmap:'25 byggsteg',finance:'Ekonomiavdelning',leads:'Leads & kunder'}[page]||'Kontrollpanel'));pages[page]();window.scrollTo(0,0)}
+document.getElementById('mainNav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)show(b.dataset.page)});
+root.addEventListener('submit',e=>{if(e.target.id==='taskForm'){e.preventDefault();let fd=new FormData(e.target);data.tasks.push({id:Date.now(),role:fd.get('role'),title:fd.get('title'),status:'Planerad'});save();team();toast('Uppgift sparad lokalt')}if(e.target.id==='leadForm'){e.preventDefault();let fd=new FormData(e.target);data.leads.push({name:fd.get('name'),stage:fd.get('stage'),note:fd.get('note')});save();leads();toast('Lead sparad lokalt')}});
+root.addEventListener('change',e=>{if(e.target.dataset.task){let t=data.tasks.find(x=>x.id==e.target.dataset.task);if(t){t.status=e.target.value;save();toast('Uppgift uppdaterad')}}if(e.target.dataset.step){let s=data.steps.find(x=>x.id==e.target.dataset.step);if(s){s.done=e.target.checked;save()}}if(e.target.dataset.lead!==undefined){data.leads[+e.target.dataset.lead].stage=e.target.value;save();toast('Pipeline uppdaterad')}});
+root.addEventListener('click',e=>{let b=e.target.closest('[data-approval]');if(b){let a=data.approvals.find(x=>x.id==b.dataset.approval);a.status=b.dataset.status;save();approvals();toast('Beslut sparat lokalt – inget skickades externt')}});
+save();show('home');
+})();
+</script>
 </body>
 </html>
