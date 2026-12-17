@@ -94,6 +94,7 @@ def main():
     # Backend foundation checks: fail closed and keep secrets server-side.
     backend_files = [
         ROOT.parent / "api" / "ai-hq" / "data.js",
+        ROOT.parent / "api" / "ai-hq" / "health.js",
         ROOT.parent / "api" / "ai-hq" / "_lib" / "owner.js",
         ROOT / "supabase" / "migrations" / "202612170001_ai_hq_private_workspace.sql",
         ROOT / "BACKEND-SETUP.md",
