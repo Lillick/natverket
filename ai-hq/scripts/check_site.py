@@ -93,9 +93,9 @@ def main():
 
     # Backend foundation checks: fail closed and keep secrets server-side.
     backend_files = [
-        ROOT.parent / "api" / "ai-hq" / "data.js",
-        ROOT.parent / "api" / "ai-hq" / "health.js",
-        ROOT.parent / "api" / "ai-hq" / "_lib" / "owner.js",
+        ROOT / "api" / "ai-hq-data.js",
+        ROOT / "api" / "ai-hq-health.js",
+        ROOT / "api" / "_lib" / "owner.js",
         ROOT / "supabase" / "migrations" / "202612170001_ai_hq_private_workspace.sql",
         ROOT / "BACKEND-SETUP.md",
     ]
@@ -103,7 +103,7 @@ def main():
         if not path.exists():
             errors.append(f"MISSING BACKEND FILE: {path.relative_to(ROOT.parent)}")
 
-    owner_api = ROOT.parent / "api" / "ai-hq" / "_lib" / "owner.js"
+    owner_api = ROOT / "api" / "_lib" / "owner.js"
     if owner_api.exists():
         source = owner_api.read_text(encoding="utf-8")
         for required in ("AI_HQ_OWNER_USER_ID", "/auth/v1/user", "Owner access only", "SUPABASE_SERVICE_ROLE_KEY"):
