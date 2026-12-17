@@ -1,4 +1,4 @@
-const TABLES = {
+const TABLES = {\n  jobs: { table: "ai_hq_jobs", fields: ["agent_role","task_name","input","output","status","attempts","scheduled_at","started_at","finished_at","error_summary"], required: ["agent_role","task_name"] },
   tasks: { table: "ai_hq_tasks", fields: ["title","description","department","status","priority","due_at"], required: ["title"] },
   leads: { table: "ai_hq_leads", fields: ["company_name","website","source_url","evidence","stage","next_action","next_action_at"], required: ["company_name"] },
   approvals: { table: "ai_hq_approvals", fields: ["action_type","title","payload","status","decided_at"], required: ["action_type","title"] },
