@@ -24,10 +24,11 @@ Do not populate these with NÄTVERKET or HÄNG credentials.
 7. Do not load real customer, bank, or accounting data until restore and access tests pass.
 
 ## Server API
-- `GET /api/ai-hq/data?resource=tasks|leads|approvals|finance`
-- `POST /api/ai-hq/data?resource=tasks|leads|approvals|finance`
-- `PATCH /api/ai-hq/data?resource=...&id=<uuid>`
-- `DELETE /api/ai-hq/data?resource=...&id=<uuid>`
+- `GET /api/ai-hq-health` reports configuration presence only.
+- `GET /api/ai-hq-data?resource=tasks|leads|approvals|finance`
+- `POST /api/ai-hq-data?resource=tasks|leads|approvals|finance`
+- `PATCH /api/ai-hq-data?resource=...&id=<uuid>`
+- `DELETE /api/ai-hq-data?resource=...&id=<uuid>`
 
 Every request requires `Authorization: Bearer <Supabase access token>`. The server validates the token with Supabase Auth, compares its user ID to `AI_HQ_OWNER_USER_ID`, and only then uses the server-only secret key. Missing configuration fails closed with HTTP 503. Non-owner sessions receive HTTP 403.
 
