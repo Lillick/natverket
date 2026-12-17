@@ -55,9 +55,9 @@ När en autentiserad ägarsession finns tillgänglig behöver servern läsa och 
 
 
 ## Backend foundation – kod förberedd 17 december 2026
-- Separat SQL-migration skapad under `ai-hq/supabase/migrations/` för tasks, leads, approvals, finance entries och activity.
-- Alla fem tabeller får RLS och saknar direkta grants till `anon` och `authenticated`; server-API:t är avsedd åtkomstväg.
-- Server-API finns under `/api/ai-hq/`. Det validerar access token via Supabase Auth och jämför användarens UUID med `AI_HQ_OWNER_USER_ID` innan servernyckeln används.
+- Separat SQL-migration skapad under `ai-hq/supabase/migrations/` för tasks, leads, approvals, finance entries, agent jobs och activity.
+- Alla sex tabeller får RLS och saknar direkta grants till `anon` och `authenticated`; server-API:t är avsedd åtkomstväg.
+- Server-API finns under `/api/` med CRUD för tasks, leads, approvals, finance och agent-jobb. Det validerar access token via Supabase Auth och jämför användarens UUID med `AI_HQ_OWNER_USER_ID` innan servernyckeln används.
 - API:t failar stängt med 503 om någon miljövariabel saknas och 403 för annan användare.
 - Health endpoint visar endast om konfiguration finns, aldrig nycklar eller användardata.
 - Utökade smoke checks verifierar API-filer, ägarkontroll, RLS och att servernyckelreferenser inte hamnar i klientens HTML.
