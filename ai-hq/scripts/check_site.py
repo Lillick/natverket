@@ -91,10 +91,43 @@ def main():
             if required_notice not in dashboard_source:
                 errors.append(f"MISSING SAFETY NOTICE in index.html: {required_notice}")
 
+    # Backend foundation checks: fail closed and keep secrets server-side.
+    backend_files = [
+        ROOT.parent / "api" / "ai-hq" / "data.js",
+        ROOT.parent / "api" / "ai-hq" / "_lib" / "owner.js",
+        ROOT / "supabase" / "migrations" / "202612170001_ai_hq_private_workspace.sql",
+        ROOT / "BACKEND-SETUP.md",
+    ]
+    for path in backend_files:
+        if not path.exists():
+            errors.append(f"MISSING BACKEND FILE: {path.relative_to(ROOT.parent)}")
+
+    owner_api = ROOT.parent / "api" / "ai-hq" / "_lib" / "owner.js"
+    if owner_api.exists():
+        source = owner_api.read_text(encoding="utf-8")
+        for required in ("AI_HQ_OWNER_USER_ID", "/auth/v1/user", "Owner access only", "SUPABASE_SERVICE_ROLE_KEY"):
+            if required not in source:
+                errors.append(f"MISSING OWNER API GUARD: {required}")
+
+    migration = ROOT / "supabase" / "migrations" / "202612170001_ai_hq_private_workspace.sql"
+    if migration.exists():
+        sql = migration.read_text(encoding="utf-8").lower()
+        for table in ("ai_hq_tasks", "ai_hq_leads", "ai_hq_approvals", "ai_hq_finance_entries", "ai_hq_activity"):
+            if f"alter table public.{table} enable row level security" not in sql:
+                errors.append(f"RLS NOT ENABLED: {table}")
+        if "revoke all on public.ai_hq_tasks" not in sql:
+            errors.append("MISSING EXPLICIT DATA API REVOKE")
+
+    for path in (ROOT / "index.html", ROOT / "preview" / "index.html", ROOT / "byra" / "index.html"):
+        if path.exists():
+            source = path.read_text(encoding="utf-8")
+            if "SUPABASE_SERVICE_ROLE_KEY" in source or "service_role" in source.lower():
+                errors.append(f"SERVER SECRET REFERENCE IN CLIENT PAGE: {path.relative_to(ROOT)}")
+
     if errors:
         print("\n".join(errors))
         return 1
-    print("AI HQ static smoke checks passed.")
+    print("AI HQ static and backend-foundation smoke checks passed.")
     for page, parser in parsed_pages.items():
         print(f"- {page.relative_to(ROOT)}: {len(parser.ids)} IDs, {len(parser.hrefs)} links, {parser.forms} forms, {parser.buttons} buttons")
     return 0
