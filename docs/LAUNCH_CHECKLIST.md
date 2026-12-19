@@ -2,9 +2,9 @@
 
 Senast tekniskt kontrollerad: 2026-11-23. Detta dokument skiljer mellan kontroller som faktiskt har körts och sådant som fortfarande kräver mänsklig eller juridisk verifiering.
 
-## Status: kontrollerad pilot är inte ännu godkänd
+## Status: öppna intagsflöden – bred lansering kräver fortsatt kontroll
 
-Publik intresseanmälan är avsiktligt stängd. Ingen publik registrering eller kundförfrågan ska aktiveras innan alla blockerande punkter nedan är klara.
+Produktionssidan har tekniskt aktiva formulär för företagsintresse, person/TALANG och kundförfrågningar. Inkomna registreringar och kontaktuppgifter hanteras privat i adminflödet; de blir inte automatiskt godkända konton eller offentliga profiler. Öppna formulär är inte samma sak som juridiskt GDPR-godkännande. Granska inkomna uppgifter manuellt och slutför kvarvarande punkter nedan innan större marknadsföring eller automatiserad publicering.
 
 ## Genomfört och verifierat tekniskt
 
@@ -13,8 +13,8 @@ Publik intresseanmälan är avsiktligt stängd. Ingen publik registrering eller 
 - [x] 0 publika SECURITY DEFINER-funktioner kan köras av rollen `anon`.
 - [x] Publika intags-RPC:er kan inte köras direkt av anon eller vanliga inloggade användare; Edge Function använder server-side service key.
 - [x] Sju admin-RPC:er är ändrade från SECURITY DEFINER till SECURITY INVOKER och använder tabellernas admin-only RLS. Endast is_admin() är kvar som SECURITY DEFINER för att undvika rekursiv RLS-kontroll mot profiles.
-- [x] Edge Function `public-intake` finns aktiv, men `INTAKE_ENABLED = false`.
-- [x] Webbplatsens `PUBLIC_INTAKE_ENDPOINT` är tom. Formulären skickar därför inte personuppgifter.
+- [x] Edge Function `public-intake` är aktiv med `INTAKE_ENABLED = true`; server-side validering, samtycke, honeypot och rate-limit finns.
+- [x] Webbplatsens `PUBLIC_INTAKE_ENDPOINT` är konfigurerad. Formulären skickar personuppgifter till Edge Function; klienten har ingen direkt anonym tabellåtkomst.
 - [x] Företagsansökningar är endast åtkomliga för plattformsadministratör via RLS. Ingen direkt anonym åtkomst.
 - [x] Adminvyn har flik för företagsintresse, statusgranskning och intern granskningsanteckning. Godkänd status skapar inte automatiskt konto.
 - [x] Adminvyn kan registrera och uppdatera GDPR-rättighetsärenden.
@@ -58,14 +58,14 @@ Följande uppgifter kan inte fyllas i korrekt genom kod utan beslut från verksa
 - [ ] Dokumentera incidentrutin, register över behandlingar och bedöm om DPIA krävs.
 - [ ] Låt integritetspolicy och användarvillkor granskas juridiskt innan publik lansering.
 
-## Pilotupplägg som rekommenderas
+## Rekommenderad drift med öppna formulär
 
-1. Börja med en sluten pilot för ett fåtal företag som kontaktas manuellt.
-2. Ta emot företagsintresse först när integritetstext, rättslig grund, lagring och server-side rate-limit är färdiga.
-3. Granska företagen manuellt och verifiera kontaktperson/bolag innan konto skapas.
-4. Skapa företagskonto och medlemskap manuellt. Ingen självregistrering eller automatiskt godkännande i första piloten.
-5. Testa två separata företag och dokumentera att dataisoleringen fungerar.
-6. Öppna därefter för en begränsad pilot. Publik kund-/personregistrering och betalningar är separata beslut.
+1. Ta emot företagsintresse, person/TALANG och kundförfrågningar via de aktiva formulären.
+2. Granska ansökningar manuellt och verifiera företag/kontaktperson innan ett företagskonto aktiveras.
+3. Publicera aldrig leverantörsuppgifter automatiskt; företaget ska uttryckligen godkänna vad som visas offentligt.
+4. Dela endast nödvändiga kontaktuppgifter när en relevant matchning har granskats och godkänts.
+5. Testa två separata företagskonton och dokumentera dataisoleringen innan bredare CRM-pilot.
+6. Kontrollera Stripe livekonto, pris, rabattkod, momsinställningar, kvitto och webhook i ett end-to-end-test innan PRO-köp marknadsförs som färdigöppnat.
 
 ## Viktigt
 
