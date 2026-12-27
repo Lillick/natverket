@@ -101,6 +101,11 @@ create policy business_opportunities_admin_all on public.business_opportunities
   using ((select private.is_admin()))
   with check ((select private.is_admin()));
 
+drop policy if exists business_opportunities_published_read on public.business_opportunities;
+create policy business_opportunities_published_read on public.business_opportunities
+  for select to anon, authenticated
+  using (publication_status = 'published');
+
 drop policy if exists opportunity_watchlists_org_access on public.opportunity_watchlists;
 create policy opportunity_watchlists_org_access on public.opportunity_watchlists
   for all to authenticated
@@ -155,8 +160,11 @@ revoke all on public.business_opportunities, public.opportunity_watchlists,
   public.opportunity_partner_requests, public.bid_workspaces, public.bid_requirements
   from anon, public;
 
-grant select, insert, update, delete on public.business_opportunities,
-  public.opportunity_watchlists, public.opportunity_partner_requests,
-  public.bid_workspaces, public.bid_requirements to authenticated;
+grant insert, update, delete on public.business_opportunities to authenticated;
+grant select (id, source_kind, title, buyer_name, category, description, region, deadline,
+  estimated_value_sek, source_name, source_url, verified_at)
+  on public.business_opportunities to anon, authenticated;
+grant select, insert, update, delete on public.opportunity_watchlists,
+  public.opportunity_partner_requests, public.bid_workspaces, public.bid_requirements to authenticated;
 
 commit;
