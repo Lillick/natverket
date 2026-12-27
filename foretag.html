@@ -91,7 +91,7 @@ button{white-space:normal;max-width:100%}
 </style>
 </head>
 <body>
-<header><div class="brand">NÄTVERKET <small>PRO · Företagets arbetsyta</small></div><nav style="display:flex;gap:14px;align-items:center"><a href="/personal.html" style="color:#d6e8ef;text-decoration:none;font-size:13px">Personalportal ↗</a><a href="/" style="color:#d6e8ef;text-decoration:none;font-size:13px">Till webbplatsen ↗</a></nav></header>
+<header><div class="brand">NÄTVERKET <small>PRO · Företagets arbetsyta</small></div><nav style="display:flex;gap:14px;align-items:center"><a href="/personal.html" style="color:#d6e8ef;text-decoration:none;font-size:13px">Personalportal ↗</a><a href="/affarer.html" style="color:#d6e8ef;text-decoration:none;font-size:13px">Affärer ↗</a><a href="/" style="color:#d6e8ef;text-decoration:none;font-size:13px">Till webbplatsen ↗</a></nav></header>
 <main>
 <section id="login" class="panel" style="max-width:520px;margin:8vh auto">
 <div class="note">Logga in med företagskontot du skapade på NÄTVERKET PRO. <a href="/pro.html">Skapa nytt företagskonto</a>.</div>
@@ -112,6 +112,7 @@ button{white-space:normal;max-width:100%}
 <button class="active" data-tab="overview" onclick="showTab('overview',this)">Översikt</button>
 <button data-tab="contacts" onclick="showTab('contacts',this)">Kontakter</button>
 <button data-tab="leads" onclick="showTab('leads',this)">Affärer</button>
+<button data-tab="procurement" onclick="showTab('procurement',this)">Upphandlingar</button>
 <button data-tab="tasks" onclick="showTab('tasks',this)">Uppgifter</button>
 <button data-tab="activities" onclick="showTab('activities',this)">Aktiviteter</button>
 </div>
@@ -128,6 +129,27 @@ button{white-space:normal;max-width:100%}
 <div class="topline"><h2>Affärsmöjligheter</h2><button onclick="toggleForm('leadForm')">+ Ny affär</button></div>
 <form id="leadForm" class="hidden" onsubmit="saveLead(event)"><label>Rubrik *</label><input name="title" required maxlength="180"><label>Beskrivning</label><textarea name="description" maxlength="3000"></textarea><div class="row"><div><label>Uppskattat värde (kr)</label><input name="estimated_value" type="number" min="0" step="0.01"></div><div><label>Förväntat avslut</label><input name="expected_close_date" type="date"></div></div><div class="row"><div><label>Källa</label><input name="source" placeholder="Ex. NÄTVERKET, rekommendation"></div><div><label>Steg</label><select name="pipeline_stage"><option value="new">Ny</option><option value="contacted">Kontaktad</option><option value="meeting">Möte bokat</option><option value="proposal">Offert skickad</option><option value="won">Vunnen</option><option value="lost">Förlorad</option></select></div></div><button type="submit">Spara affär</button><span id="leadMsg" class="msg"></span></form>
 <div id="leadsTable" class="scroll"></div>
+</section>
+<section id="tab-procurement" class="panel hidden">
+<div class="topline"><div><h2>Upphandlingar & samarbeten</h2><p style="margin:0">Spara möjligheter, skapa anbudsutrymmen och be om hjälp att hitta samarbetspartner.</p></div><a href="/affarer.html" target="_blank" rel="noopener" class="secondary" style="padding:10px 13px;border-radius:9px;text-decoration:none">Utforska AFFÄRER ↗</a></div>
+<h3 style="margin-top:20px">Sparade möjligheter</h3><div id="procurementSaved" class="scroll"></div>
+<h3 style="margin-top:22px">Mina anbudsutrymmen</h3><div id="bidWorkspaces" class="scroll"></div>
+<h3 style="margin-top:22px">Kravlista</h3>
+<form id="bidRequirementForm" onsubmit="saveBidRequirement(event)">
+<label>Anbudsutrymme *</label><select name="bid_workspace_id" id="bidWorkspaceSelect" required><option value="">Välj anbudsutrymme</option></select>
+<label>Krav *</label><textarea name="requirement_text" required minlength="5" maxlength="2000" placeholder="Beskriv kravet från upphandlingsunderlaget"></textarea>
+<div class="row"><div><label>Typ</label><select name="requirement_type"><option value="mandatory">Obligatoriskt krav</option><option value="evaluation">Utvärderingskriterium</option><option value="administrative">Administrativt</option><option value="other">Övrigt</option></select></div><div><label>Bevis/dokument som behövs</label><input name="evidence_needed" maxlength="1000" placeholder="Ex. referensuppdrag, certifikat"></div></div>
+<label>Intern anteckning</label><textarea name="notes" maxlength="1500"></textarea><button type="submit">Lägg till krav</button><span id="bidRequirementMsg" class="msg"></span>
+</form>
+<div id="bidRequirementsTable" class="scroll" style="margin-top:12px"></div>
+<form id="partnerRequestForm" class="hidden" onsubmit="savePartnerRequest(event)" style="margin-top:22px">
+<h3>Begär hjälp att hitta samarbetspartner</h3><input type="hidden" name="opportunity_id">
+<label>Vilken kompetens eller kapacitet behöver ni? *</label><textarea name="needed_capabilities" required minlength="10" maxlength="3000"></textarea>
+<div class="row"><div><label>Ort/region</label><input name="region" maxlength="120"></div><div><label>Kapacitet eller övriga krav</label><input name="capacity_notes" maxlength="1500"></div></div>
+<button type="submit">Skicka partnerförfrågan till NÄTVERKET</button><button type="button" class="secondary" onclick="toggleForm('partnerRequestForm')">Avbryt</button><span id="partnerRequestMsg" class="msg"></span>
+<p class="fine">Förfrågan granskas av NÄTVERKET. Kontaktuppgifter delas inte automatiskt.</p>
+</form>
+<div id="procurementMsg" class="msg" role="status"></div>
 </section>
 <section id="tab-tasks" class="panel hidden">
 <div class="topline"><h2>Uppgifter och uppföljning</h2><button onclick="toggleForm('taskForm')">+ Ny uppgift</button></div>
@@ -171,7 +193,7 @@ async function logout(){await db.auth.signOut();user=null;org=null;location.relo
 function showTab(name,button){document.querySelectorAll('[id^="tab-"]').forEach(el=>el.classList.add("hidden"));$("tab-"+name).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));button.classList.add("active")}
 function toggleForm(id){$(id).classList.toggle("hidden")}
 function table(headers,rows){if(!rows.length)return '<p style="padding:14px;color:#63758a">Inget att visa ännu. Lägg till din första post.</p>';return '<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>'}
-async function refreshAll(){await Promise.all([loadStats(),loadContacts(),loadLeads(),loadTasks(),loadActivities()])}
+async function refreshAll(){await Promise.all([loadStats(),loadContacts(),loadLeads(),loadTasks(),loadActivities(),loadProcurement()])}
 async function loadStats(){
  const [c,l,t,v]=await Promise.all([
  db.from("crm_contacts").select("id",{count:"exact",head:true}).eq("organization_id",org),
@@ -260,6 +282,44 @@ async function saveTask(e){
  setMsg("taskMsg","Uppgiften sparades.");editingTaskId=null;f.reset();f.classList.add("hidden");f.querySelector('button[type="submit"]').textContent="Spara uppgift";await loadTasks();await loadStats();
 }
 async function completeTask(id){const {error}=await db.from("crm_tasks").update({task_status:"done"}).eq("id",id).eq("organization_id",org);if(error)setMsg("globalMsg","Kunde inte uppdatera uppgiften.");else{await loadTasks();await loadStats()}}
+async function loadProcurement(){
+ const [saved,bids,requirements]=await Promise.all([
+  db.from("opportunity_watchlists").select("id,status,created_at,business_opportunities(id,title,buyer_name,category,region,deadline,source_url)").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
+  db.from("bid_workspaces").select("id,title,status,opportunity_id,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(100),
+  db.from("bid_requirements").select("id,bid_workspace_id,requirement_text,requirement_type,evidence_needed,status,notes,bid_workspaces(title)").order("created_at",{ascending:false}).limit(200)
+ ]);
+ const err=saved.error||bids.error||requirements.error;
+ if(err){$("procurementSaved").textContent="AFFÄRER/ANBUD aktiveras när den nya databasversionen är installerad.";return}
+ const rows=saved.data||[];
+ $("procurementSaved").innerHTML=table(["Möjlighet","Uppdragsgivare","Deadline","Åtgärd"],rows.map(x=>{const o=x.business_opportunities||{};return '<tr><td><b>'+esc(o.title||"Möjlighet")+'</b><br>'+esc(o.category||"")+' · '+esc(o.region||"")+'</td><td>'+esc(o.buyer_name||"—")+'</td><td>'+esc(o.deadline||"Ej angivet")+'</td><td><button type="button" onclick="createBidWorkspace(\''+x.opportunity_id+'\')">Skapa anbudsutrymme</button> <button type="button" class="secondary" onclick="openPartnerRequest(\''+x.opportunity_id+'\')">Hitta partner</button></td></tr>'}}));
+ const bidRows=bids.data||[];
+ $("bidWorkspaces").innerHTML=table(["Anbudsarbete","Status","Skapat"],bidRows.map(x=>'<tr><td><b>'+esc(x.title)+'</b></td><td>'+esc(({reviewing:"Granskas",preparing:"Förbereds",ready_for_review:"Klar för granskning",submitted:"Inlämnat",won:"Vunnen",lost:"Förlorad",withdrawn:"Avbruten"})[x.status]||x.status)+'</td><td>'+new Date(x.created_at).toLocaleDateString("sv-SE")+'</td></tr>'));
+ $("bidWorkspaceSelect").innerHTML='<option value="">Välj anbudsutrymme</option>'+bidRows.map(x=>'<option value="'+x.id+'">'+esc(x.title)+'</option>').join("");
+ $("bidRequirementsTable").innerHTML=table(["Anbudsarbete","Krav","Bevis","Status"],(requirements.data||[]).map(x=>'<tr><td>'+esc(x.bid_workspaces?.title||"")+'</td><td>'+esc(x.requirement_text)+'</td><td>'+esc(x.evidence_needed||"—")+'</td><td>'+esc(({not_checked:"Ej kontrollerat",met:"Uppfyllt",missing:"Saknas",needs_review:"Behöver granskas",not_applicable:"Ej tillämpligt"})[x.status]||x.status)+'</td></tr>'));
+}
+async function createBidWorkspace(opportunityId){
+ const {data:opportunity,error:readError}=await db.from("business_opportunities").select("title").eq("id",opportunityId).single();
+ if(readError||!opportunity){setMsg("procurementMsg","Kunde inte öppna möjligheten.");return}
+ const {data,error}=await db.from("bid_workspaces").upsert({organization_id:org,opportunity_id:opportunityId,title:opportunity.title+" – anbudsarbete",created_by:user.id},{onConflict:"organization_id,opportunity_id"}).select("id").single();
+ if(error){setMsg("procurementMsg","Anbudsutrymmet kunde inte skapas. Kontrollera PRO-behörigheten.");return}
+ setMsg("procurementMsg","Anbudsutrymmet är skapat. Lägg till kraven i kravlistan nedan.");
+ await loadProcurement();$("bidWorkspaceSelect").value=data.id;
+}
+function openPartnerRequest(opportunityId){
+ const form=$("partnerRequestForm");form.elements.opportunity_id.value=opportunityId;form.classList.remove("hidden");form.scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function savePartnerRequest(event){
+ event.preventDefault();const form=event.currentTarget;const d=Object.fromEntries(new FormData(form));
+ const {error}=await db.from("opportunity_partner_requests").insert({...d,organization_id:org,created_by:user.id});
+ setMsg("partnerRequestMsg",error?"Partnerförfrågan kunde inte skickas. Kontrollera PRO-behörigheten.":"Partnerförfrågan har skickats till NÄTVERKET för granskning.");
+ if(!error){form.reset();form.classList.add("hidden");await loadProcurement();}
+}
+async function saveBidRequirement(event){
+ event.preventDefault();const form=event.currentTarget;const d=Object.fromEntries(new FormData(form));
+ const {error}=await db.from("bid_requirements").insert(d);
+ setMsg("bidRequirementMsg",error?"Kravet kunde inte sparas. Kontrollera att anbudsutrymmet tillhör företaget.":"Kravet har lagts till.");
+ if(!error){form.elements.requirement_text.value="";form.elements.evidence_needed.value="";form.elements.notes.value="";await loadProcurement();}
+}
 async function loadActivities(){
  const {data,error}=await db.from("crm_activities").select("id,subject,details,activity_type,created_at").eq("organization_id",org).order("created_at",{ascending:false}).limit(100);
  if(error){$("activitiesTable").textContent="Kunde inte läsa aktivitetsloggen. Kontrollera att PRO-abonnemanget är aktivt. "+(error.message||"");return}
