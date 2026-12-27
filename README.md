@@ -5,6 +5,7 @@ NÄTVERKET är en statisk webb-MVP med publik informationssida, separat administ
 ## Lokal struktur
 - `index.html` – publik webbplats och befintlig admin-MVP.
 - `foretag.html` – inloggad företagsyta för kontakter, affärsmöjligheter, uppgifter och aktivitetslogg.
+- `affarer.html` – publik AFFÄRER-yta för granskade upphandlingar och företagsmöjligheter (under utveckling).
 - `supabase/SECURITY_AUDIT.sql` – read-only SQL-kontroller av RLS, policyer, funktioner och privilegier.
 - `supabase/PRODUCTION_HARDENING.sql` – tidigare säkerhetsarbete för anonym åtkomst, RPC-behörigheter, GDPR-register och revisionslogg.
 - `docs/CRM_ARCHITECTURE.md` – datamodell, behörighetsmodell och begränsningar för NÄTVERKET PRO.
