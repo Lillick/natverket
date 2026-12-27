@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFFÄRER – Nya uppdrag och upphandlingar | NÄTVERKET</title>
+<meta name="description" content="Hitta offentliga upphandlingar, företagsuppdrag och samarbeten i NÄTVERKET.">
+<meta name="theme-color" content="#29382f">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--forest:#29382f;--green:#426b50;--sage:#a9bda8;--cream:#f6f4ee;--paper:#fffefa;--ink:#252a25;--muted:#626b62;--line:#e6e5dc}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--green)}header{background:var(--forest);color:#fff;padding:17px max(20px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:900;letter-spacing:2px}.brand small{display:block;color:#d0dfd0;font-size:11px;letter-spacing:1px}
+nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:#e2eee2;text-decoration:none;font-size:14px;font-weight:650}
+main{max-width:1120px;margin:auto;padding:30px 18px 70px}
+.hero{background:linear-gradient(120deg,#20342a,#426b50);color:white;border-radius:22px;padding:clamp(28px,6vw,58px)}
+.eyebrow{font-size:12px;letter-spacing:1.8px;font-weight:850;color:#cfe4d0}.hero h1{font-size:clamp(36px,6vw,58px);line-height:1.05;letter-spacing:-1.6px;margin:12px 0}.hero p{max-width:700px;color:#e5eee4;font-size:17px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.button{display:inline-block;border:0;border-radius:10px;background:var(--sage);color:#20342a;text-decoration:none;font:inherit;font-weight:800;padding:12px 17px;cursor:pointer}.button.secondary{background:#fffefa;color:var(--forest)}
+.section{margin-top:30px}.section h2{color:var(--forest);font-size:27px;margin:0 0 7px}.muted{color:var(--muted)}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:22px}
+input,select{width:100%;border:1px solid #d5ddd3;border-radius:9px;padding:12px;background:white;color:var(--ink);font:inherit}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:17px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 7px 22px #26372b08;display:flex;flex-direction:column;gap:10px}
+.card h3{margin:0;color:var(--forest);font-size:20px}.meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.pill{display:inline-block;background:#e8f0e7;color:#31563f;border-radius:30px;padding:4px 9px;font-size:12px;font-weight:750}
+.card p{margin:0;color:#505d52;white-space:pre-line}.card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:9px}
+.source{font-size:12px;color:#6b756c}.empty,.notice{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;color:var(--muted)}
+.notice{background:#edf3eb;border-color:#d6e4d3;color:#405a45}
+@media(max-width:720px){.filters{grid-template-columns:1fr}.cards{grid-template-columns:1fr}main{padding:18px 13px 45px}.hero{border-radius:16px}}
+</style>
+</head>
+<body>
+<header><div class="brand">NÄTVERKET <small>AFFÄRER · UPPDRAG · UPPHANDLINGAR</small></div><nav><a href="/">Startsida</a><a href="/foretag.html">NÄTVERKET PRO</a></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">FÖR FÖRETAG I HELA SVERIGE</div><h1>Hitta nästa affär.<br>Hitta rätt partner.</h1><p>Upptäck upphandlingar och företagsuppdrag, bevaka möjligheter och hitta företag som kompletterar din kapacitet. NÄTVERKET samlar affären och relationerna på samma plats.</p><div class="actions"><a class="button" href="#lista">Utforska affärer</a><a class="button secondary" href="/foretag.html">Öppna NÄTVERKET PRO</a></div></section>
+<section class="section" id="lista"><h2>Aktuella möjligheter</h2><p class="muted">Vi visar endast granskade och publicerade möjligheter med länk till ursprungskällan.</p>
+<form class="filters" id="filters"><input id="q" placeholder="Sök upphandling eller uppdrag"><select id="category"><option value="">Alla kategorier</option><option>Bygg & hantverk</option><option>IT & teknik</option><option>Bemanning & rekrytering</option><option>Transport & logistik</option><option>Event & restaurang</option><option>Konsulttjänster</option><option>Fastighet & service</option><option>Övrigt</option></select><input id="region" placeholder="Ort eller region"><button class="button" type="submit">Sök</button></form>
+<div id="status" class="notice" role="status" aria-live="polite" style="margin-top:15px">Hämtar publicerade möjligheter…</div><div id="cards" class="cards"></div>
+</section>
+<section class="section"><div class="notice"><b>Vill du samarbeta kring en affär?</b><br>Öppna NÄTVERKET PRO för att spara möjligheter, bygga en anbudschecklista och be om hjälp att hitta en samarbetspartner. Kontaktuppgifter delas aldrig automatiskt.</div></section>
+</main>
+<script>
+const SUPABASE_URL="https://xocavmntkdwwukcrrzml.supabase.co";
+const SUPABASE_KEY="sb_publishable_2iLhLhJ2I2gwHmLOYQg_LQ_VRsICg3D";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ENDPOINT=SUPABASE_URL+"/functions/v1/public-affairs";
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const date=value=>value?new Intl.DateTimeFormat("sv-SE",{day:"numeric",month:"short",year:"numeric"}).format(new Date(value+"T00:00:00")):"Ej angivet";
+const money=value=>value==null?"":new Intl.NumberFormat("sv-SE",{style:"currency",currency:"SEK",maximumFractionDigits:0}).format(Number(value));
+function card(x){const url=String(x.source_url||"");const safeUrl=url.startsWith("https://")?url:"#";return '<article class="card"><div class="meta"><span class="pill">'+esc(x.category)+'</span><span>'+esc(x.region||"Hela Sverige")+'</span></div><h3>'+esc(x.title)+'</h3><div class="meta"><b>'+esc(x.buyer_name||"Uppdragsgivare ej angiven")+'</b><span>· Sista dag: '+esc(date(x.deadline))+'</span></div><p>'+esc(x.description||"Se originalannonsen för fullständig information.")+'</p><div class="card-footer"><span class="source">'+esc(x.source_name)+(x.estimated_value_sek!=null?" · "+esc(money(x.estimated_value_sek)):"")+'</span><a class="button" href="'+esc(safeUrl)+'" target="_blank" rel="noopener noreferrer">Se originalannons</a></div></article>'}
+async function load(){const params=new URLSearchParams();if($("q").value.trim())params.set("q",$("q").value.trim());if($("category").value)params.set("category",$("category").value);if($("region").value.trim())params.set("region",$("region").value.trim());$("status").textContent="Hämtar möjligheter…";$("cards").innerHTML="";try{const response=await fetch(ENDPOINT+"?"+params.toString(),{headers:{"apikey":SUPABASE_KEY}});const result=await response.json();if(!response.ok)throw new Error(result.error||"Kunde inte hämta listan.");const rows=result.opportunities||[];if(!rows.length){$("status").textContent="Inga granskade möjligheter matchar sökningen ännu. Nya möjligheter publiceras efter kontroll av källa och deadline.";return}$("status").textContent=rows.length+" publicerade möjligheter";$("cards").innerHTML=rows.map(card).join("")}catch(error){$("status").textContent="Listan kunde inte hämtas just nu. Försök igen senare.";}}
+$("filters").addEventListener("submit",event=>{event.preventDefault();load()});load();
+</script>
+</body></html>
