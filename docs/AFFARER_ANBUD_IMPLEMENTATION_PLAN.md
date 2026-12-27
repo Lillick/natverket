@@ -55,3 +55,11 @@ AFFÄRER och ANBUD blir funktioner i befintliga NÄTVERKET – inte en separat a
 - Exakt pris för AFFÄRER/ANBUD och vilka funktioner som ingår i PRO.
 - Vilken officiell/licensierad upphandlingskälla som ska användas för automatisk import.
 - Vilka första branscher som ska ingå i piloten.
+
+## Första implementationen i utvecklingsgrenen
+- `affarer.html`: publik lista med sökning, kategorifilter, regionfilter och originalkällor.
+- `index.html?admin=1`: administratör kan registrera, granska, publicera och arkivera möjligheter samt granska partnerförfrågningar.
+- `foretag.html`: PRO-flik för sparade möjligheter, anbudsutrymmen, kravlista och partnerförfrågningar.
+- `supabase/ADD_AFFARER_ANBUD.sql`: föreslagen tabell- och RLS-migration. **Inte applicerad på liveprojektet.**
+- Vercel preview byggs från grenen. Ingen produktionsdeploy har gjorts.
+- AI HQ: fem planerade uppgifter har lagts i `ai_hq_tasks` (Research, Analysis, QA, Web, COO). De är planerade, inte automatiskt körda.
