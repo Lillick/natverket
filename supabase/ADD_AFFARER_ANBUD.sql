@@ -20,6 +20,8 @@ create table if not exists public.business_opportunities (
   publication_status text not null default 'draft'
     check (publication_status in ('draft','pending_review','published','closed','archived')),
   verified_at timestamptz,
+  constraint business_opportunities_published_verified_check
+    check (publication_status <> 'published' or verified_at is not null),
   last_checked_at timestamptz,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
@@ -125,6 +127,12 @@ create policy opportunity_partner_requests_org_access on public.opportunity_part
     and public.is_org_manager(organization_id)
     and public.has_active_pro_subscription(organization_id)
   );
+
+drop policy if exists opportunity_partner_requests_admin_all on public.opportunity_partner_requests;
+create policy opportunity_partner_requests_admin_all on public.opportunity_partner_requests
+  for all to authenticated
+  using ((select private.is_admin()))
+  with check ((select private.is_admin()));
 
 drop policy if exists bid_workspaces_org_access on public.bid_workspaces;
 create policy bid_workspaces_org_access on public.bid_workspaces
