@@ -162,7 +162,7 @@ revoke all on public.business_opportunities, public.opportunity_watchlists,
 
 grant insert, update, delete on public.business_opportunities to authenticated;
 grant select (id, source_kind, title, buyer_name, category, description, region, deadline,
-  estimated_value_sek, source_name, source_url, verified_at)
+  estimated_value_sek, source_name, source_url, verified_at, publication_status)
   on public.business_opportunities to anon, authenticated;
 grant select, insert, update, delete on public.opportunity_watchlists,
   public.opportunity_partner_requests, public.bid_workspaces, public.bid_requirements to authenticated;
